@@ -15,6 +15,9 @@ if [ -n "$pids" ]; then
   pkill -9 -f CarlaUnreal-Linux-Shipping 2>/dev/null
   sleep 2
 fi
-DETACH=1 bash "$S/run_server.sh" package | tail -1
+# Epic (the default) peaks at ~13.7 GB of VRAM with 3 cameras and traffic and, next to the ~9 GB
+# policy, crashed with a Vulkan OOM. High peaks at ~11.5 GB and looks nearly identical at the
+# model's 420x224 input. QUALITY=Epic to override.
+QUALITY="${QUALITY:-High}" DETACH=1 bash "$S/run_server.sh" package | tail -1
 bash "$S/run_server.sh" probe | grep -E "PASS map|FAIL"
 nvidia-smi --query-gpu=memory.used --format=csv,noheader

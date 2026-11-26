@@ -591,10 +591,17 @@ def main():
                   f"{len(vehicles)} vehicles, {len(walkers)} walkers {desc}", flush=True)
             try:
                 res = run_episode(client, world, policy, route, args, ep_dir, tm)
-            finally:
-                for c in wctrls:
-                    c.stop()
-                client.apply_batch_sync([carla.command.DestroyActor(a) for a in vehicles + walkers + wctrls], True)
+            except BaseException:
+                # Don't tick in cleanup: if the server died (e.g. Vulkan OOM), a ticking batch
+                # blocks forever and hides the original error.
+                try:
+                    client.apply_batch([carla.command.DestroyActor(a) for a in vehicles + walkers + wctrls])
+                except RuntimeError:
+                    pass
+                raise
+            for c in wctrls:
+                c.stop()
+            client.apply_batch_sync([carla.command.DestroyActor(a) for a in vehicles + walkers + wctrls], True)
             res["route"] = r
             if specs is not None:
                 res.update(category=spec["category"], maneuvers=spec["maneuvers"], weather=spec["weather"]["name"])
