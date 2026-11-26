@@ -1,0 +1,691 @@
+{
+ "town": "Town10HD_Opt",
+ "routes": [
+  {
+   "id": 0,
+   "town": "Town10HD_Opt",
+   "category": "straight",
+   "maneuvers": "SS",
+   "length_m": 195.0,
+   "lead_in_m": 70.7,
+   "junction_ids": [
+    189,
+    841
+   ],
+   "start": {
+    "x": -110.19779968261719,
+    "y": -9.84222412109375,
+    "z": 0.5999999642372131,
+    "yaw": 90.6422348022461
+   },
+   "end": {
+    "x": 59.81299591064453,
+    "y": 24.850223541259766,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    11,
+    107
+   ],
+   "weather": {
+    "name": "ClearNoon",
+    "base": "ClearNoon"
+   }
+  },
+  {
+   "id": 1,
+   "town": "Town10HD_Opt",
+   "category": "straight",
+   "maneuvers": "SS",
+   "length_m": 194.5,
+   "lead_in_m": 98.2,
+   "junction_ids": [
+    664,
+    532
+   ],
+   "start": {
+    "x": 48.546077728271484,
+    "y": 140.9755401611328,
+    "z": 0.6000009179115295,
+    "yaw": 0.32044801115989685
+   },
+   "end": {
+    "x": 109.94696807861328,
+    "y": -17.187952041625977,
+    "z": 0.5999987721443176
+   },
+   "spawn_idx": [
+    20,
+    65
+   ],
+   "weather": {
+    "name": "CloudyNoon",
+    "base": "CloudyNoon"
+   }
+  },
+  {
+   "id": 2,
+   "town": "Town10HD_Opt",
+   "category": "straight",
+   "maneuvers": "SS",
+   "length_m": 244.2,
+   "lead_in_m": 23.9,
+   "junction_ids": [
+    719,
+    468
+   ],
+   "start": {
+    "x": -113.40350341796875,
+    "y": -25.76747703552246,
+    "z": 0.5999951362609863,
+    "yaw": 90.6422348022461
+   },
+   "end": {
+    "x": -9.175959587097168,
+    "y": 140.70989990234375,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    14,
+    113
+   ],
+   "weather": {
+    "name": "WetNoon",
+    "base": "WetNoon"
+   }
+  },
+  {
+   "id": 3,
+   "town": "Town10HD_Opt",
+   "category": "straight",
+   "maneuvers": "S",
+   "length_m": 155.2,
+   "lead_in_m": 80.7,
+   "junction_ids": [
+    23
+   ],
+   "start": {
+    "x": -106.68672943115234,
+    "y": -4.847458362579346,
+    "z": 0.5999999642372131,
+    "yaw": -89.35775756835938
+   },
+   "end": {
+    "x": 7.4111151695251465,
+    "y": -60.89999771118164,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    100,
+    61
+   ],
+   "weather": {
+    "name": "SoftRainNoon",
+    "base": "SoftRainNoon"
+   }
+  },
+  {
+   "id": 4,
+   "town": "Town10HD_Opt",
+   "category": "straight",
+   "maneuvers": "SS",
+   "length_m": 160.7,
+   "lead_in_m": 65.3,
+   "junction_ids": [
+    895,
+    189
+   ],
+   "start": {
+    "x": -18.385923385620117,
+    "y": 130.21006774902344,
+    "z": 0.5999999642372131,
+    "yaw": -179.64784240722656
+   },
+   "end": {
+    "x": -41.8338623046875,
+    "y": -16.555164337158203,
+    "z": 0.6000024080276489
+   },
+   "spawn_idx": [
+    70,
+    115
+   ],
+   "weather": {
+    "name": "MidRainyNoon",
+    "base": "MidRainyNoon"
+   }
+  },
+  {
+   "id": 5,
+   "town": "Town10HD_Opt",
+   "category": "straight",
+   "maneuvers": "S",
+   "length_m": 208.2,
+   "lead_in_m": 161.6,
+   "junction_ids": [
+    532
+   ],
+   "start": {
+    "x": -24.33677864074707,
+    "y": -57.78562545776367,
+    "z": 0.5999999642372131,
+    "yaw": 0.5967350006103516
+   },
+   "end": {
+    "x": 99.07855987548828,
+    "y": 42.14179992675781,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    10,
+    76
+   ],
+   "weather": {
+    "name": "ClearAfternoon",
+    "base": "ClearNoon",
+    "overrides": {
+     "sun_altitude_angle": 30.0,
+     "sun_azimuth_angle": 250.0
+    }
+   }
+  },
+  {
+   "id": 6,
+   "town": "Town10HD_Opt",
+   "category": "straight",
+   "maneuvers": "SS",
+   "length_m": 167.1,
+   "lead_in_m": 25.6,
+   "junction_ids": [
+    841,
+    189
+   ],
+   "start": {
+    "x": 83.07522583007812,
+    "y": 13.414804458618164,
+    "z": 0.5999999642372131,
+    "yaw": -179.84078979492188
+   },
+   "end": {
+    "x": -87.62303161621094,
+    "y": 12.967159271240234,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    105,
+    2
+   ],
+   "weather": {
+    "name": "MorningPartlyCloudy",
+    "base": "CloudyNoon",
+    "overrides": {
+     "sun_altitude_angle": 25.0,
+     "sun_azimuth_angle": 90.0,
+     "cloudiness": 35.0
+    }
+   }
+  },
+  {
+   "id": 7,
+   "town": "Town10HD_Opt",
+   "category": "straight",
+   "maneuvers": "S",
+   "length_m": 199.3,
+   "lead_in_m": 44.0,
+   "junction_ids": [
+    664
+   ],
+   "start": {
+    "x": 74.79875183105469,
+    "y": 28.34353256225586,
+    "z": 0.5999999642372131,
+    "yaw": 0.15919800102710724
+   },
+   "end": {
+    "x": 3.0477840900421143,
+    "y": 130.21006774902344,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    59,
+    17
+   ],
+   "weather": {
+    "name": "ClearNoon",
+    "base": "ClearNoon"
+   }
+  },
+  {
+   "id": 8,
+   "town": "Town10HD_Opt",
+   "category": "left",
+   "maneuvers": "L",
+   "length_m": 201.9,
+   "lead_in_m": 158.3,
+   "junction_ids": [
+    23
+   ],
+   "start": {
+    "x": 106.51315307617188,
+    "y": -21.554595947265625,
+    "z": 0.8999999761581421,
+    "yaw": -91.51957702636719
+   },
+   "end": {
+    "x": -48.83995056152344,
+    "y": -32.03491973876953,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    62,
+    139
+   ],
+   "weather": {
+    "name": "CloudyNoon",
+    "base": "CloudyNoon"
+   }
+  },
+  {
+   "id": 9,
+   "town": "Town10HD_Opt",
+   "category": "left",
+   "maneuvers": "L",
+   "length_m": 211.4,
+   "lead_in_m": 158.5,
+   "junction_ids": [
+    189
+   ],
+   "start": {
+    "x": -71.26968383789062,
+    "y": 132.3148956298828,
+    "z": 0.5999999642372131,
+    "yaw": -167.1270751953125
+   },
+   "end": {
+    "x": -41.8338623046875,
+    "y": -16.555164337158203,
+    "z": 0.6000024080276489
+   },
+   "spawn_idx": [
+    78,
+    115
+   ],
+   "weather": {
+    "name": "WetNoon",
+    "base": "WetNoon"
+   }
+  },
+  {
+   "id": 10,
+   "town": "Town10HD_Opt",
+   "category": "left",
+   "maneuvers": "L",
+   "length_m": 150.5,
+   "lead_in_m": 32.5,
+   "junction_ids": [
+    23
+   ],
+   "start": {
+    "x": -45.317440032958984,
+    "y": -11.64532470703125,
+    "z": 0.6000024080276489,
+    "yaw": -90.16121673583984
+   },
+   "end": {
+    "x": -113.64817810058594,
+    "y": -14.281184196472168,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    111,
+    12
+   ],
+   "weather": {
+    "name": "SoftRainNoon",
+    "base": "SoftRainNoon"
+   }
+  },
+  {
+   "id": 11,
+   "town": "Town10HD_Opt",
+   "category": "left",
+   "maneuvers": "LS",
+   "length_m": 234.5,
+   "lead_in_m": 69.1,
+   "junction_ids": [
+    719,
+    468
+   ],
+   "start": {
+    "x": -20.11511993408203,
+    "y": 16.749099731445312,
+    "z": 0.5999999642372131,
+    "yaw": -179.84078979492188
+   },
+   "end": {
+    "x": -54.34465789794922,
+    "y": 137.05099487304688,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    51,
+    16
+   ],
+   "weather": {
+    "name": "MidRainyNoon",
+    "base": "MidRainyNoon"
+   }
+  },
+  {
+   "id": 12,
+   "town": "Town10HD_Opt",
+   "category": "left",
+   "maneuvers": "SL",
+   "length_m": 158.4,
+   "lead_in_m": 51.1,
+   "junction_ids": [
+    841,
+    532
+   ],
+   "start": {
+    "x": -25.51629638671875,
+    "y": 24.613134384155273,
+    "z": 0.5999999642372131,
+    "yaw": 0.15919800102710724
+   },
+   "end": {
+    "x": 106.41629028320312,
+    "y": -12.711931228637695,
+    "z": 0.5999987721443176
+   },
+   "spawn_idx": [
+    93,
+    154
+   ],
+   "weather": {
+    "name": "ClearAfternoon",
+    "base": "ClearNoon",
+    "overrides": {
+     "sun_altitude_angle": 30.0,
+     "sun_azimuth_angle": 250.0
+    }
+   }
+  },
+  {
+   "id": 13,
+   "town": "Town10HD_Opt",
+   "category": "left",
+   "maneuvers": "SL",
+   "length_m": 234.4,
+   "lead_in_m": 148.6,
+   "junction_ids": [
+    664,
+    532
+   ],
+   "start": {
+    "x": -6.554497718811035,
+    "y": 137.2259521484375,
+    "z": 0.5999999642372131,
+    "yaw": 0.35211899876594543
+   },
+   "end": {
+    "x": 83.07522583007812,
+    "y": 13.414804458618164,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    66,
+    105
+   ],
+   "weather": {
+    "name": "MorningPartlyCloudy",
+    "base": "CloudyNoon",
+    "overrides": {
+     "sun_altitude_angle": 25.0,
+     "sun_azimuth_angle": 90.0,
+     "cloudiness": 35.0
+    }
+   }
+  },
+  {
+   "id": 14,
+   "town": "Town10HD_Opt",
+   "category": "right",
+   "maneuvers": "RS",
+   "length_m": 154.2,
+   "lead_in_m": 28.3,
+   "junction_ids": [
+    895,
+    134
+   ],
+   "start": {
+    "x": -41.491477966308594,
+    "y": 111.9452896118164,
+    "z": 0.5999999642372131,
+    "yaw": -90.16121673583984
+   },
+   "end": {
+    "x": 79.05529022216797,
+    "y": 69.8227767944336,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    129,
+    37
+   ],
+   "weather": {
+    "name": "ClearNoon",
+    "base": "ClearNoon"
+   }
+  },
+  {
+   "id": 15,
+   "town": "Town10HD_Opt",
+   "category": "right",
+   "maneuvers": "RSS",
+   "length_m": 230.2,
+   "lead_in_m": 65.2,
+   "junction_ids": [
+    23,
+    189,
+    895
+   ],
+   "start": {
+    "x": -103.17900085449219,
+    "y": -14.434906959533691,
+    "z": 0.5999999642372131,
+    "yaw": -89.35775756835938
+   },
+   "end": {
+    "x": -52.07392120361328,
+    "y": 100.18904876708984,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    4,
+    24
+   ],
+   "weather": {
+    "name": "CloudyNoon",
+    "base": "CloudyNoon"
+   }
+  },
+  {
+   "id": 16,
+   "town": "Town10HD_Opt",
+   "category": "right",
+   "maneuvers": "R",
+   "length_m": 184.9,
+   "lead_in_m": 141.1,
+   "junction_ids": [
+    719
+   ],
+   "start": {
+    "x": -52.07392120361328,
+    "y": 100.18904876708984,
+    "z": 0.5999999642372131,
+    "yaw": 89.83876037597656
+   },
+   "end": {
+    "x": -67.25457000732422,
+    "y": 27.96375846862793,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    24,
+    1
+   ],
+   "weather": {
+    "name": "WetNoon",
+    "base": "WetNoon"
+   }
+  },
+  {
+   "id": 17,
+   "town": "Town10HD_Opt",
+   "category": "right",
+   "maneuvers": "R",
+   "length_m": 215.7,
+   "lead_in_m": 67.9,
+   "junction_ids": [
+    664
+   ],
+   "start": {
+    "x": 40.38964080810547,
+    "y": 41.94549560546875,
+    "z": 0.5999999642372131,
+    "yaw": 89.24888610839844
+   },
+   "end": {
+    "x": 3.0477840900421143,
+    "y": 130.21006774902344,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    43,
+    17
+   ],
+   "weather": {
+    "name": "SoftRainNoon",
+    "base": "SoftRainNoon"
+   }
+  },
+  {
+   "id": 18,
+   "town": "Town10HD_Opt",
+   "category": "right",
+   "maneuvers": "SSR",
+   "length_m": 227.3,
+   "lead_in_m": 56.9,
+   "junction_ids": [
+    841,
+    189,
+    719
+   ],
+   "start": {
+    "x": 99.38441467285156,
+    "y": -6.305729389190674,
+    "z": 0.5999999642372131,
+    "yaw": 90.3907241821289
+   },
+   "end": {
+    "x": -103.21614074707031,
+    "y": -2.2083921432495117,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    21,
+    120
+   ],
+   "weather": {
+    "name": "MidRainyNoon",
+    "base": "MidRainyNoon"
+   }
+  },
+  {
+   "id": 19,
+   "town": "Town10HD_Opt",
+   "category": "right",
+   "maneuvers": "SR",
+   "length_m": 170.3,
+   "lead_in_m": 46.4,
+   "junction_ids": [
+    189,
+    23
+   ],
+   "start": {
+    "x": -41.66858673095703,
+    "y": 89.7454833984375,
+    "z": 0.5999999642372131,
+    "yaw": -90.16121673583984
+   },
+   "end": {
+    "x": -13.339423179626465,
+    "y": -61.05009078979492,
+    "z": 0.5999999642372131
+   },
+   "spawn_idx": [
+    28,
+    123
+   ],
+   "weather": {
+    "name": "ClearAfternoon",
+    "base": "ClearNoon",
+    "overrides": {
+     "sun_altitude_angle": 30.0,
+     "sun_azimuth_angle": 250.0
+    }
+   }
+  }
+ ],
+ "weathers": [
+  {
+   "name": "ClearNoon",
+   "base": "ClearNoon"
+  },
+  {
+   "name": "CloudyNoon",
+   "base": "CloudyNoon"
+  },
+  {
+   "name": "WetNoon",
+   "base": "WetNoon"
+  },
+  {
+   "name": "SoftRainNoon",
+   "base": "SoftRainNoon"
+  },
+  {
+   "name": "MidRainyNoon",
+   "base": "MidRainyNoon"
+  },
+  {
+   "name": "ClearAfternoon",
+   "base": "ClearNoon",
+   "overrides": {
+    "sun_altitude_angle": 30.0,
+    "sun_azimuth_angle": 250.0
+   }
+  },
+  {
+   "name": "MorningPartlyCloudy",
+   "base": "CloudyNoon",
+   "overrides": {
+    "sun_altitude_angle": 25.0,
+    "sun_azimuth_angle": 90.0,
+    "cloudiness": 35.0
+   }
+  }
+ ],
+ "criteria": {
+  "host": "localhost",
+  "port": 2000,
+  "town": "Town10HD_Opt",
+  "min_len": 150,
+  "max_len": 250,
+  "lead_in": 20.0,
+  "quota": "straight=8,left=6,right=6",
+  "max_overlap": 0.35,
+  "seed": 0
+ }
+}

@@ -177,6 +177,8 @@ class Episode:
         ])
         self._last_collision = {}   # other actor id -> ego location when it was counted
         self.t0 = 0.0                # sim time at episode start; events are logged relative to it
+        self.started = False         # set after the exposure warm-up
+        self._last_contact = {}      # other actor id -> time of its latest contact event
         self._red_lights_run = set()
         self._held = {}
         self._setup_sensors()
@@ -214,11 +216,19 @@ class Episode:
             kind = "collision_vehicle"
         else:
             kind = "collision_static"
+        if not self.started:          # contact during the exposure warm-up doesn't count
+            return
         key = other.id if other is not None else -1
         t = ev.timestamp - self.t0
         loc = self.ego.get_location()
-        # Leaderboard-style: contact with the same object counts once while the ego stays
-        # within 5 m of where it was counted (a car resting on a fence is one collision).
+        # Leaderboard-style debounce. Contact with the same object counts once while it keeps
+        # touching (every contact event refreshes the 5 s window, so a car shoving the ego
+        # several metres is one collision) and while the ego stays within 5 m of where it was
+        # counted (a car resting on a fence is one collision).
+        last = self._last_contact.get(key)
+        self._last_contact[key] = t
+        if last is not None and t - last < 5.0:
+            return
         if key in self._last_collision and loc.distance(self._last_collision[key]) < 5.0:
             return
         self._last_collision[key] = loc
@@ -289,6 +299,15 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
         raise RuntimeError("ego spawn blocked at route start for 2 s")
     world.tick()
     ep = Episode(world, ego, route, args, ep_dir)
+    # Exposure warm-up: CARLA's auto-exposure overshoots after cameras spawn and takes ~6 s
+    # (sim) to settle, so the first frames were washed out to white and then filled the 4-frame
+    # history. Hold the ego on the brake meanwhile. A multiple of POLICY_EVERY keeps the
+    # first policy step on a camera frame (cameras fire every 10 ticks from spawn).
+    n_warm = int(round(args.warmup_s / (SIM_DT * POLICY_EVERY))) * POLICY_EVERY
+    for _ in range(n_warm):
+        ego.apply_control(carla.VehicleControl(brake=1.0, hand_brake=True))
+        world.tick()
+    ep.started = True
     ctl = TrajectoryController()
     hist = {k: deque(maxlen=4) for k in ("front", "front_left", "front_right")}
     log = []
@@ -413,6 +432,14 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
     return result
 
 
+def apply_weather(world, weather):
+    """`weather`: {"name", "base": a carla.WeatherParameters preset name, "overrides": {field: value}}."""
+    w = getattr(carla.WeatherParameters, weather["base"])
+    for k, v in weather.get("overrides", {}).items():
+        setattr(w, k, v)
+    world.set_weather(w)
+
+
 def sample_route(world, grp, rng, min_len, max_len):
     sps = world.get_map().get_spawn_points()
     for _ in range(500):
@@ -473,7 +500,7 @@ def main():
     ap.add_argument("--port", type=int, default=2000)
     ap.add_argument("--tm-port", type=int, default=8000)
     ap.add_argument("--town", default=None)
-    ap.add_argument("--routes", type=int, default=5)
+    ap.add_argument("--routes", type=int, default=None, help="number of routes (default: 5 random, or all in --route-file)")
     ap.add_argument("--min-len", type=float, default=150)
     ap.add_argument("--max-len", type=float, default=400)
     ap.add_argument("--vehicles", type=int, default=30)
@@ -481,6 +508,11 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--timeout-factor", type=float, default=2.0)
     ap.add_argument("--blocked-s", type=float, default=30.0)
+    ap.add_argument("--warmup-s", type=float, default=8.0, help="exposure warm-up before the episode starts")
+    ap.add_argument("--route-file", default=None,
+                    help="JSON from curate_routes.py (fixed routes, weather and traffic seeds); "
+                         "--routes then caps how many are run")
+    ap.add_argument("--route-ids", default=None, help="comma-separated ids from --route-file")
     ap.add_argument("--stop-on-collision", action="store_true")
     ap.add_argument("--save-images", action="store_true")
     ap.add_argument("--no-cot", action="store_true")
@@ -525,16 +557,38 @@ def main():
 
     rng = random.Random(args.seed)
     grp = GlobalRoutePlanner(world.get_map(), 2.0)
+    specs = None
+    if args.route_file:
+        specs = json.loads(Path(args.route_file).read_text())["routes"]
+        if args.route_ids:
+            keep = {int(i) for i in args.route_ids.split(",")}
+            specs = [sp for sp in specs if sp["id"] in keep]
+        specs = specs[: args.routes] if args.routes else specs
     results = []
     try:
-        for r in range(args.routes):
-            route = sample_route(world, grp, rng, args.min_len, args.max_len)
+        for r in range(len(specs) if specs is not None else (args.routes or 5)):
+            if specs is not None:
+                spec = specs[r]
+                r = spec["id"]
+                route = grp.trace_route(carla.Location(**{k: spec["start"][k] for k in "xyz"}),
+                                        carla.Location(**spec["end"]))
+                length = sum(route[i][0].transform.location.distance(route[i + 1][0].transform.location)
+                             for i in range(len(route) - 1))
+                if abs(length - spec["length_m"]) > 2.0:
+                    print(f"  [warn] route {r} traced {length:.1f} m, file says {spec['length_m']} m", flush=True)
+                apply_weather(world, spec["weather"])
+                # Per-route seeds: a route's traffic doesn't depend on which routes ran before it.
+                rng = random.Random(args.seed * 1000 + r)
+                tm.set_random_device_seed(args.seed * 1000 + r)
+            else:
+                route = sample_route(world, grp, rng, args.min_len, args.max_len)
             ep_dir = out / f"route_{r:02d}"
             ep_dir.mkdir(exist_ok=True)
             vehicles, walkers, wctrls = spawn_traffic(client, world, tm, args.vehicles, args.walkers, rng,
                                                      keep_clear=route[0][0].transform.location)
+            desc = f"{spec['category']} {spec['maneuvers']}, {spec['weather']['name']}" if specs is not None else ""
             print(f"[route {r}] {len(route)} wps, start={route[0][0].transform.location}, "
-                  f"{len(vehicles)} vehicles, {len(walkers)} walkers", flush=True)
+                  f"{len(vehicles)} vehicles, {len(walkers)} walkers {desc}", flush=True)
             try:
                 res = run_episode(client, world, policy, route, args, ep_dir, tm)
             finally:
@@ -542,6 +596,8 @@ def main():
                     c.stop()
                 client.apply_batch_sync([carla.command.DestroyActor(a) for a in vehicles + walkers + wctrls], True)
             res["route"] = r
+            if specs is not None:
+                res.update(category=spec["category"], maneuvers=spec["maneuvers"], weather=spec["weather"]["name"])
             results.append(res)
             print(f"[route {r}] {res['status']} RC={res['route_completion']:.1f} "
                   f"IP={res['infraction_penalty']:.2f} DS={res['driving_score']:.1f}", flush=True)
@@ -573,7 +629,11 @@ def summarize(results):
         "infractions_per_km": {k: v / max(km, 1e-6) for k, v in ev.items()},
         "infraction_counts": ev,
         "per_route": [{k: r[k] for k in ("route", "status", "route_completion", "infraction_penalty",
-                                          "driving_score")} for r in results],
+                                          "driving_score", "category", "maneuvers", "weather") if k in r}
+                      for r in results],
+        **{f"driving_score_by_{g}": {v: float(np.mean([r["driving_score"] for r in results if r.get(g) == v]))
+                                     for v in sorted({r[g] for r in results if g in r})}
+           for g in ("category", "weather")},
     }
 
 
