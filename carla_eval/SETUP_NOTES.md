@@ -7,7 +7,7 @@ patch generation (see `../cs283_project_plan.md`).
 
 | Piece | Status |
 |---|---|
-| AutoVLA inference (`autovla_policy.py`) | Works on the L4 in bf16: 4.7 s per call warm (fast-thinking), 10.9 GB peak VRAM. `carla_eval/smoke_policy.py` tests it without CARLA |
+| AutoVLA inference (`autovla_policy.py`) | Works on the L4 in bf16 + FlashAttention-2: **1.35 s per call** with verified-draft decoding (3.0 s plain `generate`), 8.3 GB VRAM. `profile_policy.py` breaks latency down; `check_fast_decode.py` compares the fast path with `generate` |
 | CARLA 1.0 server | Runs on the L4 (`package` mode, `-RenderOffScreen`). Maps: EmptyMap, Town10HD_Opt, Town12, Town15. ~3.8 GB VRAM |
 | Eval harness (`run_eval.py`) | Runs end to end. `--oracle-policy` (follows the route at 6 m/s) completed a route with no infractions |
 
@@ -83,3 +83,16 @@ All commands need `export PYTHONPATH=~/carla/Carla-1.0-Linux-Shipping/PythonAPI/
 - Output: 10 poses at 0.5 s steps in the ego frame (x forward, y left). Pure-pursuit and PID control track them, with the policy called every 0.5 s at 20 Hz sim.
 - Metrics (Leaderboard definitions): Route Completion x infraction penalties (pedestrian collision 0.5, vehicle 0.6, static 0.65,
   red light 0.7). Off-road distance is subtracted from Route Completion.
+
+## Inference speed (2026-11-26)
+Plain `generate`: preprocessing 0.23 s, ViT 0.58 s (SDPA) / 0.22 s (FA2), LM prefill 0.15 s, and decoding 45 tokens
+at ~51 ms each (~2.3 s). About 30 of those tokens are the fixed fast-thinking preamble. `fast_decode=True` (default) feeds
+the learned preamble through the prefill as a draft, checks it against greedy decoding in that pass, and falls back
+to `generate` on any mismatch. Per call: 1.35 s.
+- With an empty draft, the decode loop matches `generate` bit for bit. With the draft, 19/24 outputs are identical. The
+  rest differ in low-confidence action tokens, because batched-prefill bf16 numerics flip near-ties. For scale, SDPA vs
+  FA2 under plain `generate` is 14/24 identical. AutoVLA's action tokens are near-ties: median chosen-token probability 0.51.
+- flash-attn: prebuilt wheel `flash_attn-2.6.3+cu123torch2.4cxx11abiFALSE-cp310`. The ViT rotary is patched to PyTorch
+  (a transformers 4.49 dtype bug, and Triton needs Python headers). `AUTOVLA_ATTN=sdpa` turns flash-attn off.
+- Not done yet: CUDA graphs / static cache for decode (~51 to ~25 ms/token), camera `sensor_tick` so CARLA doesn't render
+  3 cameras at 20 Hz when the policy only uses 2 Hz (~1 s of the ~4.2 s wall time per policy step in the last run).

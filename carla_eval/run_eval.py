@@ -268,7 +268,14 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
     ego_bp.set_attribute("role_name", "hero")
     start_tf = route[0][0].transform
     start_tf.location.z += 0.5
-    ego = world.spawn_actor(ego_bp, start_tf)
+    ego = None
+    for _ in range(40):   # a TM vehicle may still be driving through the start point
+        ego = world.try_spawn_actor(ego_bp, start_tf)
+        if ego is not None:
+            break
+        world.tick()
+    if ego is None:
+        raise RuntimeError("ego spawn blocked at route start for 2 s")
     world.tick()
     ep = Episode(world, ego, route, args, ep_dir)
     ctl = TrajectoryController()
@@ -401,13 +408,17 @@ def sample_route(world, grp, rng, min_len, max_len):
     raise RuntimeError("no route found")
 
 
-def spawn_traffic(client, world, tm, n_vehicles, n_walkers, rng):
+def spawn_traffic(client, world, tm, n_vehicles, n_walkers, rng, keep_clear=None, clear_radius=15.0):
+    """NPC vehicles (Traffic Manager) and walkers. Spawn points within `clear_radius` of
+    `keep_clear` (the route start) are skipped so the ego can spawn there."""
     actors = []
     bl = world.get_blueprint_library()
     sps = world.get_map().get_spawn_points()
     rng.shuffle(sps)
     vbps = [b for b in bl.filter("vehicle.*") if int(b.get_attribute("number_of_wheels")) == 4] \
         if bl.filter("vehicle.*") and bl.filter("vehicle.*")[0].has_attribute("number_of_wheels") else list(bl.filter("vehicle.*"))
+    if keep_clear is not None:
+        sps = [sp for sp in sps if sp.location.distance(keep_clear) > clear_radius]
     for sp in sps[:n_vehicles]:
         v = world.try_spawn_actor(rng.choice(vbps), sp)
         if v is not None:
@@ -500,7 +511,8 @@ def main():
             route = sample_route(world, grp, rng, args.min_len, args.max_len)
             ep_dir = out / f"route_{r:02d}"
             ep_dir.mkdir(exist_ok=True)
-            vehicles, walkers, wctrls = spawn_traffic(client, world, tm, args.vehicles, args.walkers, rng)
+            vehicles, walkers, wctrls = spawn_traffic(client, world, tm, args.vehicles, args.walkers, rng,
+                                                     keep_clear=route[0][0].transform.location)
             print(f"[route {r}] {len(route)} wps, start={route[0][0].transform.location}, "
                   f"{len(vehicles)} vehicles, {len(walkers)} walkers", flush=True)
             try:
