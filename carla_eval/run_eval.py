@@ -178,6 +178,7 @@ class Episode:
         self._last_collision = {}   # other actor id -> ego location when it was counted
         self.t0 = 0.0                # sim time at episode start; events are logged relative to it
         self._red_lights_run = set()
+        self._held = {}
         self._setup_sensors()
 
     def _setup_sensors(self):
@@ -186,6 +187,9 @@ class Episode:
         cam_bp.set_attribute("image_size_x", str(IMG_W))
         cam_bp.set_attribute("image_size_y", str(IMG_H))
         cam_bp.set_attribute("fov", str(FOV))
+        # Render only the frames the policy uses (2 Hz). Rendering 3 cameras every 20 Hz tick
+        # made a tick 70 ms; with sensor_tick it is ~9 ms between camera frames.
+        cam_bp.set_attribute("sensor_tick", str(SIM_DT * POLICY_EVERY))
         mounts = {
             "front": carla.Transform(carla.Location(x=0.8, z=1.7), carla.Rotation()),
             "front_left": carla.Transform(carla.Location(x=0.6, y=-0.3, z=1.7), carla.Rotation(yaw=-SIDE_YAW)),
@@ -220,13 +224,20 @@ class Episode:
         self._last_collision[key] = loc
         self.events.append({"type": kind, "t": t, "other": tid})
 
-    def grab_images(self, frame):
-        imgs = {}
+    def images_for(self, frame, timeout):
+        """All three camera images for exactly `frame`, or None if a camera didn't fire on it
+        (cameras fire every POLICY_EVERY ticks, starting on the first tick after they spawn)."""
+        imgs, deadline = {}, time.time() + timeout
         for name, q in self.cam_q.items():
-            while True:
-                im = q.get(timeout=60.0)  # first render after spawning cameras can stall several seconds
-                if im.frame >= frame:
-                    break
+            im = self._held.pop(name, None)
+            while im is None or im.frame < frame:
+                try:
+                    im = q.get(timeout=max(deadline - time.time(), 0.001))
+                except queue.Empty:
+                    return None
+            if im.frame > frame:          # belongs to a later tick; keep it for then
+                self._held[name] = im
+                return None
             arr = np.frombuffer(im.raw_data, dtype=np.uint8).reshape(IMG_H, IMG_W, 4)[:, :, 2::-1]
             imgs[name] = Image.fromarray(arr.copy())
         return imgs
@@ -286,6 +297,7 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
     last_progress_t, last_route_idx = 0.0, 0
     offroad_dist = 0.0
     stopped_since, creep_until = 0.0, -1.0
+    next_policy_frame = 0
     max_ticks = int(args.timeout_factor * (ep.route_len / 4.0 + 20) / SIM_DT)
     try:
         while status == "running":
@@ -304,8 +316,16 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
             if wp is None:
                 offroad_dist += speed * SIM_DT
 
-            if tick % POLICY_EVERY == 0:
-                imgs = ep.grab_images(frame)
+            imgs = None
+            if frame >= next_policy_frame:
+                # The first render after spawning cameras can stall several seconds.
+                imgs = ep.images_for(frame, timeout=60.0 if next_policy_frame == 0 else 5.0)
+                if imgs is None:
+                    print(f"  [warn] no camera frame at {frame}; retrying next tick", flush=True)
+                    next_policy_frame = frame + 1
+                else:
+                    next_policy_frame = frame + POLICY_EVERY
+            if imgs is not None:
                 for k in hist:
                     hist[k].append(imgs[k])
                     while len(hist[k]) < 4:   # pad history at episode start
@@ -460,7 +480,7 @@ def main():
     ap.add_argument("--walkers", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--timeout-factor", type=float, default=2.0)
-    ap.add_argument("--blocked-s", type=float, default=60.0)
+    ap.add_argument("--blocked-s", type=float, default=30.0)
     ap.add_argument("--stop-on-collision", action="store_true")
     ap.add_argument("--save-images", action="store_true")
     ap.add_argument("--no-cot", action="store_true")

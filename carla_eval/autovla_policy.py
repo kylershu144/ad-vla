@@ -75,6 +75,7 @@ class AutoVLAPolicy:
         use_cot=True,
         max_new_tokens=1024,
         fast_decode=True,
+        cuda_graph=True,
     ):
         with open(config) as f:
             cfg = yaml.safe_load(f)
@@ -112,6 +113,61 @@ class AutoVLAPolicy:
         gc = self.model.vlm.generation_config
         self._eos = set(gc.eos_token_id if isinstance(gc.eos_token_id, list) else [gc.eos_token_id])
         self._rep_penalty = RepetitionPenaltyLogitsProcessor(gc.repetition_penalty or 1.0)
+        self._graph = None
+        if fast_decode and cuda_graph:
+            self._setup_cuda_graph()
+
+    # ------------------------------------------------------------------ CUDA-graph decode
+    MAX_CACHE = 1536   # prompt (~950) + draft (~30) + action tokens; longer calls take the slow path
+
+    def _setup_cuda_graph(self):
+        """Capture one text-decoder step over a StaticCache as a CUDA graph.
+
+        Decode was ~51 ms/token, mostly kernel-launch and Python overhead (36 layers); replaying
+        a graph gets it to ~35 ms (the L4's bandwidth floor for 6.2 GB of weights is ~21-25 ms).
+        A static cache needs SDPA (flash-attn's padded path has data-dependent shapes), so the
+        step is captured with SDPA text attention. Afterwards the layers go back to the loaded
+        backend for the prefill and the slow path: a replay doesn't run the Python classes.
+        """
+        from transformers import StaticCache
+        vlm = self.model.vlm
+        orig_cls = [layer.self_attn.__class__ for layer in vlm.model.layers]
+        orig_impl = vlm.config._attn_implementation
+        for layer in vlm.model.layers:
+            layer.self_attn.__class__ = _qwen_mod.Qwen2_5_VLSdpaAttention
+        vlm.config._attn_implementation = "sdpa"
+        self._scache = StaticCache(config=vlm.config, max_batch_size=1, max_cache_len=self.MAX_CACHE,
+                                   device=self.device, dtype=vlm.dtype)
+        dev = self.device
+        self._g_ids = torch.zeros((1, 1), dtype=torch.long, device=dev)
+        self._g_cpos = torch.zeros((1,), dtype=torch.long, device=dev)
+        self._g_pos = torch.zeros((3, 1, 1), dtype=torch.long, device=dev)
+
+        def step():
+            h = vlm.model(input_ids=self._g_ids, position_ids=self._g_pos, past_key_values=self._scache,
+                          cache_position=self._g_cpos, use_cache=True)[0]
+            return vlm.lm_head(h[:, -1]).float()
+
+        side = torch.cuda.Stream()
+        side.wait_stream(torch.cuda.current_stream())
+        with torch.no_grad(), torch.cuda.stream(side):
+            for _ in range(3):
+                step()
+        torch.cuda.current_stream().wait_stream(side)
+        self._graph = torch.cuda.CUDAGraph()
+        with torch.no_grad(), torch.cuda.graph(self._graph):
+            self._g_logits = step()
+        self._scache.reset()
+        for layer, cls in zip(vlm.model.layers, orig_cls):
+            layer.self_attn.__class__ = cls
+        vlm.config._attn_implementation = orig_impl
+
+    def _graph_step(self, tok, pos, rope_delta):
+        self._g_ids.fill_(tok)
+        self._g_cpos.fill_(pos)
+        self._g_pos.fill_(pos + rope_delta)
+        self._graph.replay()
+        return self._g_logits
 
     def _learn_draft(self, gen):
         """Cache the generated tokens before the first action token as the draft, if it is the
@@ -128,7 +184,17 @@ class AutoVLAPolicy:
         full = torch.cat([ids, draft[None]], 1)
         extra = {k: v for k, v in inputs.items() if k not in ("input_ids", "attention_mask")}
         vlm.rope_deltas = None   # force fresh multimodal RoPE indices for this prompt
+        graph = self._graph is not None and full.shape[1] + 32 <= self.MAX_CACHE
         out = vlm(input_ids=full, attention_mask=torch.ones_like(full), use_cache=True, **extra)
+        if graph:
+            # Prefill ran on the fast backend into a DynamicCache; copy its KV into the static
+            # buffers the graph reads. Slots past the current position are masked in the graph.
+            L = full.shape[1]
+            for sk, sv, dk, dv in zip(self._scache.key_cache, self._scache.value_cache,
+                                      out.past_key_values.key_cache, out.past_key_values.value_cache):
+                sk[:, :, :L].copy_(dk)
+                sv[:, :, :L].copy_(dv)
+            rope_delta = int(vlm.rope_deltas.reshape(-1)[0])
         logits = out.logits[0, n_in - 1:].float()          # predictions for draft[0..] and the next token
         logps = []
         for i in range(len(draft)):
@@ -139,18 +205,31 @@ class AutoVLAPolicy:
         seq, cache = full, out.past_key_values
         s = self._rep_penalty(seq, logits[-1:])
         gen, tok_logp = list(draft.tolist()), [float(x) for x in logps]
-        for _ in range(self.max_new_tokens - len(draft)):
+        limit = self.max_new_tokens - len(draft)
+        if graph:
+            limit = min(limit, self.MAX_CACHE - full.shape[1])
+        n_action = 0
+        for _ in range(limit):
             tok = int(s.argmax())
             gen.append(tok)
             tok_logp.append(float(torch.log_softmax(s, -1)[0, tok]))
-            if tok in self._eos:
+            n_action += tok >= self.model.action_start_id
+            # The trajectory is the first 10 action tokens; skip decoding the closing tags.
+            if tok in self._eos or n_action == 10:
                 break
             t = torch.tensor([[tok]], device=self.device)
             seq = torch.cat([seq, t], 1)
-            out = vlm(input_ids=t, attention_mask=torch.ones_like(seq), past_key_values=cache,
-                      use_cache=True, cache_position=torch.tensor([seq.shape[1] - 1], device=self.device))
-            cache = out.past_key_values
-            s = self._rep_penalty(seq, out.logits[0, -1:].float())
+            if graph:
+                logits_t = self._graph_step(tok, seq.shape[1] - 1, rope_delta)
+            else:
+                out = vlm(input_ids=t, attention_mask=torch.ones_like(seq), past_key_values=cache,
+                          use_cache=True, cache_position=torch.tensor([seq.shape[1] - 1], device=self.device))
+                cache = out.past_key_values
+                logits_t = out.logits[0, -1:].float()
+            s = self._rep_penalty(seq, logits_t)
+        else:
+            if graph:          # ran out of static cache before EOS: redo on the slow path
+                return None
         return torch.tensor(gen), torch.tensor(tok_logp)
 
     def _paths(self, imgs, cam):
