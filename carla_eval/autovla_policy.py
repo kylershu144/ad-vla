@@ -23,6 +23,14 @@ _stub.PDM_Reward = _stub.TrajectorySampling = _stub.Trajectory = None
 sys.modules["models.utils.score"] = _stub
 
 from models.autovla import AutoVLA  # noqa: E402
+from transformers import Qwen2_5_VLForConditionalGeneration  # noqa: E402
+
+# AutoVLA's __init__ resizes the embeddings for the action tokens. The default mean-resizing
+# samples the new rows from a multivariate normal on the GPU (~3 GB transient), and the
+# checkpoint overwrites those rows right after, so skip it.
+_resize = Qwen2_5_VLForConditionalGeneration.resize_token_embeddings
+Qwen2_5_VLForConditionalGeneration.resize_token_embeddings = \
+    lambda self, *a, **k: _resize(self, *a, **{**k, "mean_resizing": False})
 
 
 def load_state_dict_cached(ckpt: Path, dtype=torch.bfloat16):
