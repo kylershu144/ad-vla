@@ -39,6 +39,16 @@ WEATHERS = [
 LANE_CHANGE = (RoadOption.CHANGELANELEFT, RoadOption.CHANGELANERIGHT)
 
 
+def trace_route(grp, origin, destination):
+    """grp.trace_route with the planner's turn-decision state reset first. CARLA's
+    GlobalRoutePlanner keeps _previous_decision / _intersection_end_node across calls, so the
+    first junction of a route could inherit the previous route's last decision (a route
+    starting 8 m before a left turn was labelled straight)."""
+    grp._previous_decision = RoadOption.VOID
+    grp._intersection_end_node = -1
+    return grp.trace_route(origin, destination)
+
+
 def describe(route):
     """Length, maneuver string (one letter per junction: L/R/S), junction ids, and distance to the first junction."""
     pts = np.array([[wp.transform.location.x, wp.transform.location.y] for wp, _ in route])
@@ -111,7 +121,7 @@ def main():
             d = sa.location.distance(sb.location)
             if a == b or d < 0.3 * args.min_len or d > args.max_len:
                 continue
-            route = grp.trace_route(sa.location, sb.location)
+            route = trace_route(grp, sa.location, sb.location)
             if len(route) < 10:
                 continue
             info = describe(route)
