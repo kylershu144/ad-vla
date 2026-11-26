@@ -25,14 +25,15 @@ sys.modules["models.utils.score"] = _stub
 from models.autovla import AutoVLA  # noqa: E402
 
 
-def load_state_dict_cached(ckpt: Path):
-    """Load the Lightning checkpoint; cache an fp16 safetensors copy for fast reloads."""
+def load_state_dict_cached(ckpt: Path, dtype=torch.bfloat16):
+    """Load the Lightning checkpoint; cache a safetensors copy in `dtype` for fast reloads."""
     from safetensors.torch import load_file, save_file
-    cache = ckpt.with_suffix(".fp16.safetensors")
+    tag = {torch.float16: "fp16", torch.bfloat16: "bf16"}[dtype]
+    cache = ckpt.with_suffix(f".{tag}.safetensors")
     if cache.exists():
         return load_file(str(cache))
     sd = torch.load(ckpt, map_location="cpu", mmap=True, weights_only=False)["state_dict"]
-    sd = {k.replace("autovla.", "", 1): v.half().contiguous() for k, v in sd.items()}
+    sd = {k.replace("autovla.", "", 1): v.to(dtype).contiguous() for k, v in sd.items()}
     save_file(sd, str(cache))
     return sd
 
@@ -43,7 +44,7 @@ class AutoVLAPolicy:
         checkpoint=REPO / "models/AutoVLA_PDMS_89.ckpt",
         base_model=REPO / "models/Qwen2.5-VL-3B-Instruct",
         config=AUTOVLA_DIR / "config/training/qwen2.5-vl-3B-nuplan-grpo-cot.yaml",
-        dtype=torch.float16,
+        dtype=torch.bfloat16,  # L4/Ada: native dtype (use float16 on V100)
         device="cuda",
         use_cot=True,
         max_new_tokens=1024,
@@ -54,13 +55,19 @@ class AutoVLAPolicy:
         cfg["model"]["codebook_cache_path"] = str(AUTOVLA_DIR / "codebook_cache/agent_vocab.pkl")
         cfg["model"]["use_cot"] = use_cot
 
-        self.model = AutoVLA(cfg, device="cpu")
-        sd = load_state_dict_cached(Path(checkpoint))
+        # Build the VLM directly on the GPU: a CPU copy plus the state dict doesn't fit in 15 GB of RAM.
+        self.model = AutoVLA(cfg, device=device)
+        sd = load_state_dict_cached(Path(checkpoint), dtype)
         missing, unexpected = self.model.load_state_dict(sd, strict=False)
         assert not unexpected, unexpected[:5]
         assert not [m for m in missing if "vlm" in m], missing[:5]
         del sd
         self.model.vlm.to(device=device, dtype=dtype).eval()
+        # Sharing the GPU with CARLA (~9 GB): release the ~3 GB load-time transient
+        # (embedding resize), and skip cuDNN, whose conv3d workspace allocation fails as
+        # CUDNN_STATUS_INTERNAL_ERROR when VRAM is tight. The only conv is the ViT patch embed.
+        torch.cuda.empty_cache()
+        torch.backends.cudnn.enabled = False
         self.model.device = device
         self.device = device
         self.max_new_tokens = max_new_tokens

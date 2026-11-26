@@ -4,3 +4,5 @@ datasets/
 *.safetensors
 .venv/
 __pycache__/
+logs/
+results/

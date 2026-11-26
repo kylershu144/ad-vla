@@ -136,6 +136,16 @@ def route_command(route, idx, ego_loc, horizon=30.0):
     return "keep forward"
 
 
+def oracle_plan(route, idx, ego_tf, v=6.0):
+    """Harness test: 10 poses sampled along the route itself at a constant speed v."""
+    pts = np.array([[wp.transform.location.x, wp.transform.location.y] for wp, _ in route[idx: idx + 80]])
+    seg = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    s = np.arange(1, 11) * 0.5 * v
+    xy = np.stack([np.interp(s, seg, pts[:, 0]), np.interp(s, seg, pts[:, 1])], 1)
+    ego = world_to_ego(xy, ego_tf)
+    return {"trajectory": np.c_[ego, np.zeros(10)], "text": "oracle", "action_logprobs": np.zeros(10)}
+
+
 # ----------------------------------------------------------------------------- episode
 class Episode:
     def __init__(self, world, ego, route, args, out_dir):
@@ -154,7 +164,8 @@ class Episode:
             route[i][0].transform.location.distance(route[i + 1][0].transform.location)
             for i in range(len(route) - 1)
         ])
-        self._last_collision = {}
+        self._last_collision = {}   # other actor id -> ego location when it was counted
+        self.t0 = 0.0                # sim time at episode start; events are logged relative to it
         self._red_lights_run = set()
         self._setup_sensors()
 
@@ -189,18 +200,20 @@ class Episode:
         else:
             kind = "collision_static"
         key = other.id if other is not None else -1
-        t = ev.timestamp
-        # Leaderboard counts repeated contact with the same actor once (debounce ~ 2 s).
-        if key in self._last_collision and t - self._last_collision[key] < 2.0:
+        t = ev.timestamp - self.t0
+        loc = self.ego.get_location()
+        # Leaderboard-style: contact with the same object counts once while the ego stays
+        # within 5 m of where it was counted (a car resting on a fence is one collision).
+        if key in self._last_collision and loc.distance(self._last_collision[key]) < 5.0:
             return
-        self._last_collision[key] = t
+        self._last_collision[key] = loc
         self.events.append({"type": kind, "t": t, "other": tid})
 
     def grab_images(self, frame):
         imgs = {}
         for name, q in self.cam_q.items():
             while True:
-                im = q.get(timeout=10.0)
+                im = q.get(timeout=60.0)  # first render after spawning cameras can stall several seconds
                 if im.frame >= frame:
                     break
             arr = np.frombuffer(im.raw_data, dtype=np.uint8).reshape(IMG_H, IMG_W, 4)[:, :, 2::-1]
@@ -226,7 +239,7 @@ class Episode:
         # Entering the junction while the controlling light is red counts as running it.
         if wp.is_junction and self.ego.get_velocity().length() > 1.0:
             self._red_lights_run.add(tl.id)
-            self.events.append({"type": "red_light", "t": self.world.get_snapshot().timestamp.elapsed_seconds,
+            self.events.append({"type": "red_light", "t": self.world.get_snapshot().timestamp.elapsed_seconds - self.t0,
                                 "light": tl.id})
 
     def destroy(self):
@@ -260,7 +273,8 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
             frame = world.tick()
             snap = world.get_snapshot()
             t = snap.timestamp.elapsed_seconds
-            t0 = t if t0 is None else t0
+            if t0 is None:
+                t0 = ep.t0 = t
             t -= t0
             tf = ego.get_transform()
             speed = ego.get_velocity().length()
@@ -281,8 +295,11 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
                 prev_speed = speed
                 cmd = route_command(route, ep.route_idx, tf.location)
                 tq = time.time()
-                out = policy(list(hist["front"]), list(hist["front_left"]), list(hist["front_right"]),
-                             speed, abs(accel), cmd)
+                if policy == "oracle":
+                    out = oracle_plan(route, ep.route_idx, tf)
+                else:
+                    out = policy(list(hist["front"]), list(hist["front_left"]), list(hist["front_right"]),
+                                 speed, abs(accel), cmd)
                 latency = time.time() - tq
                 traj = out["trajectory"]
                 if len(traj) >= 2:
@@ -414,6 +431,8 @@ def main():
     ap.add_argument("--save-images", action="store_true")
     ap.add_argument("--no-cot", action="store_true")
     ap.add_argument("--dry-policy", action="store_true", help="straight-line dummy policy (harness test)")
+    ap.add_argument("--oracle-policy", action="store_true",
+                    help="follow the route itself at 6 m/s (tests controller and metrics without the model)")
     ap.add_argument("--out", default="results/clean")
     args = ap.parse_args()
 
@@ -421,7 +440,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     (out / "args.json").write_text(json.dumps(vars(args), indent=2))
 
-    if args.dry_policy:
+    if args.oracle_policy:
+        policy = "oracle"
+    elif args.dry_policy:
         def policy(f, fl, fr, v, a, cmd):
             tr = np.stack([np.arange(1, 11) * 0.5 * 5.0, np.zeros(10), np.zeros(10)], 1)
             return {"trajectory": tr, "text": "dummy", "action_logprobs": np.zeros(10)}

@@ -1,15 +1,15 @@
 # AutoVLA-in-CARLA setup notes (handoff)
 
-Last updated 2026-11-25. Goal: closed-loop evaluation of AutoVLA in CARLA 1.0, the first step toward
+Last updated 2026-11-26. Goal: closed-loop evaluation of AutoVLA in CARLA 1.0, the first step toward
 patch generation (see `../cs283_project_plan.md`).
 
 ## Where things stand
 
 | Piece | Status |
 |---|---|
-| AutoVLA inference (`autovla_policy.py`) | Works. Tested on a V100 in fp16: about 4-5 s per call (fast-thinking), 8.3 GB peak VRAM, sensible trajectories |
-| Eval harness (`run_eval.py`) | Written, **not yet run against a server** |
-| CARLA 1.0 server | **Can't run on a V100.** Moving to an NVIDIA L4 |
+| AutoVLA inference (`autovla_policy.py`) | Works on the L4 in bf16: 4.7 s per call warm (fast-thinking), 10.9 GB peak VRAM. `carla_eval/smoke_policy.py` tests it without CARLA |
+| CARLA 1.0 server | Runs on the L4 (`package` mode, `-RenderOffScreen`). Maps: EmptyMap, Town10HD_Opt, Town12, Town15. ~3.8 GB VRAM |
+| Eval harness (`run_eval.py`) | Runs end to end. `--oracle-policy` (follows the route at 6 m/s) completed a route with no infractions |
 
 ### Why the V100 doesn't work
 The CARLA 1.0 package (UE 5.8) ships shaders for `VULKAN_SM6` only and checks the GPU against UE's
@@ -33,27 +33,34 @@ There is no fallback. An L4 (Ada) meets the profile, has 24 GB of VRAM (enough f
    Verify with `vulkaninfo --summary`, which should list the NVIDIA GPU, not only llvmpipe.
    On the V100 VM, installing the GL package set off a udev load/unload loop of the nvidia modules
    (`/lib/udev/rules.d/71-nvidia.rules`). A reboot cleared it.
-3. **Python:** `apt install python3.10-venv`, then
-   `python3 -m venv .venv && .venv/bin/pip install uv`, then
-   `.venv/bin/uv pip install --python .venv/bin/python torch==2.4.0 torchvision==0.19.0 transformers==4.49.0 tokenizers==0.21.1 accelerate==1.5.2 qwen-vl-utils==0.0.10 safetensors==0.5.3 peft pyyaml "numpy<2" opencv-python-headless==4.9.0.80 pillow av==14.2.0 huggingface-hub==0.29.3 scipy shapely networkx pytorch-lightning==2.2.1`
+3. **Python (uv):** `uv venv --python 3.10 .venv`, then
+   `uv pip install --python .venv/bin/python "setuptools<81" torch==2.4.0 torchvision==0.19.0 transformers==4.49.0 tokenizers==0.21.1 accelerate==1.5.2 qwen-vl-utils==0.0.10 safetensors==0.5.3 peft pyyaml "numpy<2" opencv-python-headless==4.9.0.80 pillow av==14.2.0 huggingface-hub==0.29.3 scipy shapely networkx pytorch-lightning==2.2.1`
    and the CARLA wheel `~/carla/Carla-1.0-Linux-Shipping/PythonAPI/carla/dist/carla-1.0-cp310-*.whl`.
-4. **Models** (into `models/`, gitignored):
-   - `AutoVLA_PDMS_89.ckpt` from `https://huggingface.co/Zewei-Zhou/AutoVLA/resolve/main/AutoVLA_PDMS_89.ckpt` (16 GB).
-     The first load writes an fp16 safetensors cache next to it.
-   - `Qwen/Qwen2.5-VL-3B-Instruct` into `models/Qwen2.5-VL-3B-Instruct`. This supplies the processor and architecture.
-5. **CARLA 1.0:** `https://downloads.carlasim.com/Linux/CARLA_1.0.tar.gz` (14 GB), extracted to `~/carla/`.
+   `setuptools` is needed because uv venvs ship without it and pytorch-lightning 2.2 imports `pkg_resources`.
+4. **Models** (into `models/`, gitignored), with the `hf` CLI:
+   - `hf download Zewei-Zhou/AutoVLA AutoVLA_PDMS_89.ckpt --local-dir models` (16 GB, fp32).
+     The first load writes a `.bf16.safetensors` cache next to it (8 GB) and takes ~3 min; later loads are fast.
+   - `hf download Qwen/Qwen2.5-VL-3B-Instruct --local-dir models/Qwen2.5-VL-3B-Instruct`. This supplies the processor and architecture.
+   - **RAM:** the first-load conversion was OOM-killed on a 15 GB VM. It works with 32 GB. The policy now builds
+     the VLM directly on the GPU to keep CPU RAM down.
+5. **CARLA 1.0:** `https://downloads.carlasim.com/Linux/CARLA_1.0.tar.gz` (14 GB), extracted to `~/carla/`
+   (stream it: `cd ~/carla && curl -sSfL <url> | tar -xz`).
    Start the server with
    `CARLA_PACKAGE_ROOT=~/carla/Carla-1.0-Linux-Shipping DETACH=1 bash ~/carla/Carla-1.0-Linux-Shipping/Skills/ue58/run-carla-ue58-server/scripts/run_server.sh package`.
    - Shipping builds write no log. If it dies, run
      `CarlaUnreal/Binaries/Linux/CarlaUnreal-Linux-Shipping CarlaUnreal -RenderOffScreen -stdout -FullStdOutLogOutput` in the foreground.
    - A package only loads its cooked maps (`get_available_maps()`), and the map argument on the command line is ignored, so call `load_world()` after connecting.
    - The first launch compiles shaders and can take longer than the script's 120 s wait.
-6. **On an L4:** switch `dtype` in `autovla_policy.py` to `torch.bfloat16` (the model's native dtype; fp16 was only needed on the V100).
+   - Check it with `... run_server.sh probe`.
+   - The first tick after spawning cameras can stall for 8 s or more, so `grab_images` waits up to 60 s.
+6. **dtype:** `autovla_policy.py` defaults to `torch.bfloat16` (native). Pass `dtype=torch.float16` on a V100.
 
 ## Next steps
-1. Harness test without the model: `.venv/bin/python carla_eval/run_eval.py --dry-policy --routes 1 --out results/dry`.
-   Expect to fix CARLA 1.0 API differences: blueprint attributes, `agents.navigation` import path (`PythonAPI/carla/agents`
-   must be on `PYTHONPATH`), and the traffic-light check.
+All commands need `export PYTHONPATH=~/carla/Carla-1.0-Linux-Shipping/PythonAPI/carla` (for `agents.navigation`).
+1. ~~Harness test without the model~~ Done: `--dry-policy` and `--oracle-policy` both run (`results/dry`, `results/oracle`).
+   Fixed along the way: the camera-queue timeout, and the collision debounce (it counted a car resting on a fence every 2 s;
+   it now counts the same object once while the ego stays within 5 m). Event times are now relative to episode start.
+   The red-light check hasn't been exercised by a run yet.
 2. Clean baseline: `.venv/bin/python carla_eval/run_eval.py --routes 10 --save-images --out results/clean`.
 3. Then patch generation (Method 1, SPSA), using the logs (`log.json` includes per-step action-token log-probs).
 
