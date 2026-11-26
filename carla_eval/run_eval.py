@@ -88,7 +88,13 @@ class TrajectoryController:
         self.world_traj = ego_to_world(pts, ego_tf)
         self.plan_time = t
 
-    def control(self, ego_tf, speed, t):
+    def plan_speed(self):
+        """Average speed over the whole 5 s plan (m/s)."""
+        if self.world_traj is None:
+            return 0.0
+        return float(np.linalg.norm(np.diff(self.world_traj, axis=0), axis=1).sum() / 5.0)
+
+    def control(self, ego_tf, speed, t, creep=False):
         ctrl = carla.VehicleControl()
         if self.world_traj is None:
             ctrl.brake = 1.0
@@ -98,6 +104,8 @@ class TrajectoryController:
         seg = np.linalg.norm(np.diff(self.world_traj, axis=0), axis=1) / 0.5
         k = min(int((t - self.plan_time) / 0.5) + 1, len(seg) - 1)
         target_speed = float(np.mean(seg[max(k - 1, 0):k + 2]))
+        if creep:   # deadlock breaker: follow the plan at its average speed instead of its start
+            target_speed = max(target_speed, self.plan_speed())
         if target_speed < 0.3:
             target_speed = 0.0
         # Pure pursuit on a speed-dependent look-ahead point.
@@ -270,6 +278,7 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
     status, tick = "running", 0
     last_progress_t, last_route_idx = 0.0, 0
     offroad_dist = 0.0
+    stopped_since, creep_until = 0.0, -1.0
     max_ticks = int(args.timeout_factor * (ep.route_len / 4.0 + 20) / SIM_DT)
     try:
         while status == "running":
@@ -324,7 +333,17 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
                       f"traj_end=({traj[-1][0]:.1f},{traj[-1][1]:.1f}) {latency:.1f}s "
                       f"{'CoT' if 'complex scenario' in out['text'].lower() else ''}", flush=True)
 
-            ctrl, _ = ctl.control(tf, speed, t)
+            # Creep (as in TransFuser/TCP): replanning every 0.5 s from a standstill, AutoVLA keeps
+            # predicting "wait ~1.5 s, then go" and the controller only ever executes the wait.
+            # If stopped for --creep-after-s while the plan itself still moves >= 3 m, follow
+            # the plan at its average speed for 1.5 s. A plan that stays put (red light) never creeps.
+            if speed > 0.1:
+                stopped_since = t
+            if (args.creep_after_s > 0 and t >= creep_until and t - stopped_since > args.creep_after_s
+                    and ctl.plan_speed() * 5.0 >= 3.0):
+                creep_until, stopped_since = t + 1.5, t
+                ep.events.append({"type": "creep", "t": t})
+            ctrl, _ = ctl.control(tf, speed, t, creep=t < creep_until)
             ego.apply_control(ctrl)
 
             # termination
@@ -438,6 +457,8 @@ def main():
     ap.add_argument("--cmd-horizon-s", type=float, default=5.0,
                     help="issue turn commands this many seconds (at current speed) before the turn")
     ap.add_argument("--cmd-min-m", type=float, default=15.0, help="minimum command look-ahead (m)")
+    ap.add_argument("--creep-after-s", type=float, default=10.0,
+                    help="deadlock breaker: stopped this long while the plan moves -> creep (0 disables)")
     ap.add_argument("--oracle-policy", action="store_true",
                     help="follow the route itself at 6 m/s (tests controller and metrics without the model)")
     ap.add_argument("--out", default="results/clean")

@@ -71,6 +71,13 @@ All commands need `export PYTHONPATH=~/carla/Carla-1.0-Linux-Shipping/PythonAPI/
   The command looks ahead `max(--cmd-min-m 15, --cmd-horizon-s 5 x speed)` metres. With the original fixed 30 m it said
   "turn right" ~15 s early at AutoVLA's ~2 m/s, and the model turned at once, across the sidewalk into a fence
   (`results/clean_cmd30m/route_00`). AutoVLA runs fast-thinking ("straightforward scenario") on nearly every call.
+- **Creep rule** (`--creep-after-s 10`, 0 disables). From a standstill AutoVLA predicts "wait ~1.5 s, then go"
+  (`[0, 0, 0, 0.2, 0.8, ..., 10]` m) on every call. Replanning every 0.5 s, the controller only ever executes the wait,
+  and the car sat for 60 s (`results/clean_nocreep/route_01`). If the car has been stopped for 10 s while the plan
+  still moves >= 3 m, it follows the plan at its average speed for 1.5 s. Logged as a `creep` event (no penalty).
+- **VRAM:** CARLA takes 11.5-13.5 GB once an episode has 3 cameras and 30 vehicles (Epic), and AutoVLA ~8.9 GB.
+  That's 20.5-22.5 of 22.5 GB on the L4, with no headroom. `-ExecCmds=r.Streaming.PoolSize=...` had no effect.
+  If it OOMs, try `QUALITY=Low`, which changes what the model sees.
 - Output: 10 poses at 0.5 s steps in the ego frame (x forward, y left). Pure-pursuit and PID control track them, with the policy called every 0.5 s at 20 Hz sim.
 - Metrics (Leaderboard definitions): Route Completion x infraction penalties (pedestrian collision 0.5, vehicle 0.6, static 0.65,
   red light 0.7). Off-road distance is subtracted from Route Completion.
