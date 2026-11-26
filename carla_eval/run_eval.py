@@ -13,6 +13,7 @@ import json
 import math
 import queue
 import random
+import signal
 import sys
 import time
 from collections import deque
@@ -22,6 +23,7 @@ import numpy as np
 from PIL import Image
 
 import carla
+from b2d_metrics import episode_metrics
 
 # CARLA's agents package (GlobalRoutePlanner) ships with the PythonAPI.
 from agents.navigation.global_route_planner import GlobalRoutePlanner
@@ -30,7 +32,7 @@ from agents.navigation.local_planner import RoadOption
 SIM_DT = 0.05            # 20 Hz simulation
 POLICY_EVERY = 10        # policy at 2 Hz (matches AutoVLA's 2 Hz frames / 0.5 s actions)
 IMG_W, IMG_H, FOV = 960, 540, 64   # nuPlan CAM_F0 HFOV ~ 64 deg (16:9)
-SIDE_YAW = 55            # nuPlan CAM_L0 / CAM_R0 yaw offset (deg)
+SIDE_YAW = 55            # default side-camera yaw (deg); --side-yaw overrides (see SETUP_NOTES: L0/R0 vs L1/R1)
 
 PENALTY = {               # CARLA Leaderboard 2.0 coefficients
     "collision_pedestrian": 0.50,
@@ -194,8 +196,8 @@ class Episode:
         cam_bp.set_attribute("sensor_tick", str(SIM_DT * POLICY_EVERY))
         mounts = {
             "front": carla.Transform(carla.Location(x=0.8, z=1.7), carla.Rotation()),
-            "front_left": carla.Transform(carla.Location(x=0.6, y=-0.3, z=1.7), carla.Rotation(yaw=-SIDE_YAW)),
-            "front_right": carla.Transform(carla.Location(x=0.6, y=0.3, z=1.7), carla.Rotation(yaw=SIDE_YAW)),
+            "front_left": carla.Transform(carla.Location(x=0.6, y=-0.3, z=1.7), carla.Rotation(yaw=-self.args.side_yaw)),
+            "front_right": carla.Transform(carla.Location(x=0.6, y=0.3, z=1.7), carla.Rotation(yaw=self.args.side_yaw)),
         }
         for name, tf in mounts.items():
             cam = self.world.spawn_actor(cam_bp, tf, attach_to=self.ego)
@@ -311,7 +313,9 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
     ctl = TrajectoryController()
     hist = {k: deque(maxlen=4) for k in ("front", "front_left", "front_right")}
     log = []
-    prev_speed, t0 = 0.0, None
+    t0 = None
+    kin = []
+    background = [v for v in world.get_actors().filter("vehicle.*") if v.id != ego.id]
     status, tick = "running", 0
     last_progress_t, last_route_idx = 0.0, 0
     offroad_dist = 0.0
@@ -330,6 +334,16 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
             speed = ego.get_velocity().length()
             dev = ep.update_route_progress(tf.location)
             ep.check_red_light(tf.location)
+            if tick % 2 == 0:   # 10 Hz kinematics for the Bench2Drive comfort / efficiency metrics
+                acc, w = ego.get_acceleration(), ego.get_angular_velocity()
+                fv, rv = tf.get_forward_vector(), tf.get_right_vector()
+                bg = [v.get_velocity().length() for v in background if v.is_alive]
+                kin.append({
+                    "t": round(t, 2), "progress": float(ep.cum_len[ep.route_idx] / ep.route_len), "speed": speed,
+                    "acc": [acc.x, acc.y], "yaw_rate": math.radians(w.z),   # CARLA reports deg/s
+                    "fwd": [fv.x, fv.y], "right": [rv.x, rv.y],
+                    "bg_speed": float(np.mean(bg)) if bg else None,
+                })
             wp = world.get_map().get_waypoint(tf.location, project_to_road=False,
                                               lane_type=carla.LaneType.Driving)
             if wp is None:
@@ -349,8 +363,10 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
                     hist[k].append(imgs[k])
                     while len(hist[k]) < 4:   # pad history at episode start
                         hist[k].appendleft(imgs[k])
-                accel = (speed - prev_speed) / (SIM_DT * POLICY_EVERY)
-                prev_speed = speed
+                # Training (NAVSIM ego_dynamic_state) uses the magnitude of the 2D acceleration
+                # vector, lateral (centripetal) part included, not d|v|/dt.
+                acc = ego.get_acceleration()
+                accel = math.hypot(acc.x, acc.y)
                 cmd = route_command(route, ep.route_idx, tf.location,
                                     horizon=max(args.cmd_min_m, args.cmd_horizon_s * speed))
                 tq = time.time()
@@ -358,11 +374,14 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
                     out = oracle_plan(route, ep.route_idx, tf)
                 else:
                     out = policy(list(hist["front"]), list(hist["front_left"]), list(hist["front_right"]),
-                                 speed, abs(accel), cmd)
+                                 speed, accel, cmd)
                 latency = time.time() - tq
                 traj = out["trajectory"]
-                if len(traj) >= 2:
-                    ctl.set_plan(traj, tf, t)
+                # Shadow mode: the oracle drives and the policy's plan is only logged, which
+                # measures planning error on clean states without closed-loop compounding.
+                drive = oracle_plan(route, ep.route_idx, tf)["trajectory"] if args.shadow else traj
+                if len(drive) >= 2:
+                    ctl.set_plan(drive, tf, t)
                 step = {
                     "t": round(t, 2), "frame": frame, "speed": speed, "accel": accel, "cmd": cmd,
                     "x": tf.location.x, "y": tf.location.y, "yaw": tf.rotation.yaw,
@@ -426,10 +445,22 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
         "status": status, "route_length_m": ep.route_len, "route_completion": rc,
         "infraction_penalty": pen, "driving_score": rc * pen, "events": ep.events,
         "offroad_m": offroad_dist, "sim_time_s": tick * SIM_DT, "n_policy_calls": len(log),
+        **episode_metrics(kin),
     }
+    (ep_dir / "kinematics.json").write_text(json.dumps(kin))
     (ep_dir / "log.json").write_text(json.dumps(log))
     (ep_dir / "result.json").write_text(json.dumps(result, indent=2))
     return result
+
+
+def trace_route(grp, origin, destination):
+    """grp.trace_route with the planner's turn-decision state reset first. CARLA's
+    GlobalRoutePlanner keeps _previous_decision / _intersection_end_node across calls, so the
+    first junction of a route could inherit the previous route's last decision (a route
+    starting 8 m before a left turn was labelled straight)."""
+    grp._previous_decision = RoadOption.VOID
+    grp._intersection_end_node = -1
+    return grp.trace_route(origin, destination)
 
 
 def apply_weather(world, weather):
@@ -444,7 +475,7 @@ def sample_route(world, grp, rng, min_len, max_len):
     sps = world.get_map().get_spawn_points()
     for _ in range(500):
         a, b = rng.sample(sps, 2)
-        route = grp.trace_route(a.location, b.location)
+        route = trace_route(grp, a.location, b.location)
         if len(route) < 10:
             continue
         L = sum(route[i][0].transform.location.distance(route[i + 1][0].transform.location)
@@ -494,7 +525,13 @@ def spawn_traffic(client, world, tm, n_vehicles, n_walkers, rng, keep_clear=None
     return actors, walkers, ctrls
 
 
+def _sigterm(signum, frame):
+    # Turn `kill` into an exception so the finally blocks destroy this run's actors.
+    raise KeyboardInterrupt(f"signal {signum}")
+
+
 def main():
+    signal.signal(signal.SIGTERM, _sigterm)
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="localhost")
     ap.add_argument("--port", type=int, default=2000)
@@ -522,6 +559,10 @@ def main():
     ap.add_argument("--cmd-min-m", type=float, default=15.0, help="minimum command look-ahead (m)")
     ap.add_argument("--creep-after-s", type=float, default=10.0,
                     help="deadlock breaker: stopped this long while the plan moves -> creep (0 disables)")
+    ap.add_argument("--side-yaw", type=float, default=SIDE_YAW,
+                    help="yaw (deg) of the front-left/front-right cameras")
+    ap.add_argument("--shadow", action="store_true",
+                    help="oracle drives the route; the policy is queried and logged but not executed")
     ap.add_argument("--oracle-policy", action="store_true",
                     help="follow the route itself at 6 m/s (tests controller and metrics without the model)")
     ap.add_argument("--out", default="results/clean")
@@ -547,6 +588,19 @@ def main():
     world = client.get_world()
     if args.town and args.town not in world.get_map().name:
         world = client.load_world(args.town)
+    # A run killed without cleanup leaves its traffic, ego and sensors behind (an oracle check
+    # once drove among 30 abandoned cars). The harness owns the world, so clear them first.
+    if not world.get_settings().synchronous_mode:
+        world.wait_for_tick(10.0)
+    else:
+        world.tick()
+    stale = [a for a in world.get_actors() if a.type_id.startswith(("vehicle.", "sensor.", "walker.", "controller."))]
+    if stale:
+        print(f"removing {len(stale)} leftover actors from a previous run", flush=True)
+        for a in stale:
+            if a.type_id.startswith("sensor.") and a.is_listening:
+                a.stop()
+        client.apply_batch_sync([carla.command.DestroyActor(a) for a in stale], False)
     settings = world.get_settings()
     settings.synchronous_mode = True
     settings.fixed_delta_seconds = SIM_DT
@@ -570,7 +624,7 @@ def main():
             if specs is not None:
                 spec = specs[r]
                 r = spec["id"]
-                route = grp.trace_route(carla.Location(**{k: spec["start"][k] for k in "xyz"}),
+                route = trace_route(grp, carla.Location(**{k: spec["start"][k] for k in "xyz"}),
                                         carla.Location(**spec["end"]))
                 length = sum(route[i][0].transform.location.distance(route[i + 1][0].transform.location)
                              for i in range(len(route) - 1))
@@ -607,7 +661,8 @@ def main():
                 res.update(category=spec["category"], maneuvers=spec["maneuvers"], weather=spec["weather"]["name"])
             results.append(res)
             print(f"[route {r}] {res['status']} RC={res['route_completion']:.1f} "
-                  f"IP={res['infraction_penalty']:.2f} DS={res['driving_score']:.1f}", flush=True)
+                  f"IP={res['infraction_penalty']:.2f} DS={res['driving_score']:.1f} "
+                  f"comfort={_fmt(res.get('comfort'), 100)} efficiency={_fmt(res.get('efficiency'))}", flush=True)
             (out / "summary.json").write_text(json.dumps(summarize(results), indent=2))
     finally:
         settings.synchronous_mode = False
@@ -615,6 +670,15 @@ def main():
         world.apply_settings(settings)
         tm.set_synchronous_mode(False)
     print(json.dumps(summarize(results), indent=2))
+
+
+def _fmt(v, scale=1.0):
+    return "n/a" if v is None else f"{v * scale:.0f}%"
+
+
+def _mean(vals, scale=1.0):
+    vals = [v for v in vals if v is not None]
+    return float(np.mean(vals) * scale) if vals else None
 
 
 def summarize(results):
@@ -632,11 +696,17 @@ def summarize(results):
         "success_rate": float(np.mean([r["status"] == "completed" and not any(
             e["type"].startswith("collision") or e["type"] == "red_light" for e in r["events"])
             for r in results])) if n else 0,
+        # Bench2Drive (b2d_metrics.py): comfort over routes with samples, efficiency over routes
+        # that reached their first 5 % check with traffic around.
+        "comfort": _mean([r.get("comfort") for r in results], 100.0),
+        "comfort_b2d_script": _mean([r.get("comfort_b2d_script") for r in results], 100.0),
+        "efficiency": _mean([r.get("efficiency") for r in results]),
         "km_driven": km,
         "infractions_per_km": {k: v / max(km, 1e-6) for k, v in ev.items()},
         "infraction_counts": ev,
         "per_route": [{k: r[k] for k in ("route", "status", "route_completion", "infraction_penalty",
-                                          "driving_score", "category", "maneuvers", "weather") if k in r}
+                                          "driving_score", "comfort", "efficiency", "category", "maneuvers",
+                                          "weather") if k in r}
                       for r in results],
         **{f"driving_score_by_{g}": {v: float(np.mean([r["driving_score"] for r in results if r.get(g) == v]))
                                      for v in sorted({r[g] for r in results if g in r})}
