@@ -77,7 +77,9 @@ All commands need `export PYTHONPATH=~/carla/Carla-1.0-Linux-Shipping/PythonAPI/
   still moves >= 3 m, it follows the plan at its average speed for 1.5 s. Logged as a `creep` event (no penalty).
 - **VRAM:** CARLA takes 11.5-13.5 GB once an episode has 3 cameras and 30 vehicles (Epic), and AutoVLA ~8.9 GB.
   That's 20.5-22.5 of 22.5 GB on the L4, with no headroom. `-ExecCmds=r.Streaming.PoolSize=...` had no effect.
-  If it OOMs, try `QUALITY=Low`, which changes what the model sees.
+  CARLA keeps that VRAM after the client disconnects. **Run `carla_eval/restart_carla.sh` before every eval** so the
+  policy loads while CARLA is still ~4 GB, or the policy OOMs at load. If it still OOMs mid-run, try `QUALITY=Low`,
+  which changes what the model sees.
 - Output: 10 poses at 0.5 s steps in the ego frame (x forward, y left). Pure-pursuit and PID control track them, with the policy called every 0.5 s at 20 Hz sim.
 - Metrics (Leaderboard definitions): Route Completion x infraction penalties (pedestrian collision 0.5, vehicle 0.6, static 0.65,
   red light 0.7). Off-road distance is subtracted from Route Completion.
