@@ -7,7 +7,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=$HOME/carla/Carla-1.0-Linux-Shipping/PythonAPI/carla
-ROUTES=${ROUTES:-0,2,4,6,8,10,12,14,16,18}
+ROUTES=${ROUTES:-0,4,8,11,14,18}   # 2 straight, 2 left, 2 right
 YAWS=("$@"); [ ${#YAWS[@]} -eq 0 ] && YAWS=(55 90 110)
 for yaw in "${YAWS[@]}"; do
   out=results/shadow_yaw${yaw}
@@ -15,7 +15,7 @@ for yaw in "${YAWS[@]}"; do
   carla_eval/restart_carla.sh > /dev/null 2>&1
   echo "== side yaw ${yaw}: $(date +%T)"
   .venv/bin/python carla_eval/run_eval.py --shadow --side-yaw "$yaw" --vehicles 0 \
-      --route-file carla_eval/routes/town10_curated.json --route-ids "$ROUTES" --save-images --out "$out" \
+      --route-file carla_eval/routes/town10_curated.json --route-ids "$ROUTES" --out "$out" \
       > "logs/shadow_yaw${yaw}.log" 2>&1 || echo "   run failed, see logs/shadow_yaw${yaw}.log"
 done
 .venv/bin/python carla_eval/diagnose_runs.py $(for y in "${YAWS[@]}"; do echo results/shadow_yaw$y; done)

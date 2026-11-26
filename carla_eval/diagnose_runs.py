@@ -55,7 +55,7 @@ def main():
     client.set_timeout(60)
     grp = GlobalRoutePlanner(client.get_world().get_map(), 2.0)
     specs = {r["id"]: r for r in json.loads((REPO / "carla_eval/routes/town10_curated.json").read_text())["routes"]}
-    rows = []
+    rows, short_plans = [], {}
     for run in run_dirs:
         for ep in sorted(run.glob("route_*/log.json")):
             rid = int(ep.parent.name.split("_")[1])
@@ -66,6 +66,9 @@ def main():
             plans = [ego_to_world(np.array(s["traj"])[:, :2], s["x"], s["y"], s["yaw"]) for s in L]
             for k, s in enumerate(L):
                 tr = np.array(s["traj"])
+                if len(tr) < 10:          # fewer than 10 action tokens decoded; counted, not scored
+                    short_plans[run.name] = short_plans.get(run.name, 0) + 1
+                    continue
                 lat = signed_lateral(plans[k][[3, 9]], rxy)          # poses at +2 s and +5 s
                 row = {"run": run.name, "route": rid, "t": s["t"], "cmd": s["cmd"], "speed": s["speed"],
                        "plan_lat_2s": lat[0], "plan_lat_5s": lat[1], "plan_len_5s": float(np.linalg.norm(tr[-1, :2])),
@@ -74,7 +77,7 @@ def main():
                     if k + lag < len(L):
                         actual = np.array([L[k + lag]["x"], L[k + lag]["y"]])
                         row[name] = float(np.linalg.norm(plans[k][lag - 1] - actual))
-                if k + 1 < len(L):   # plan k pose at +2 s (idx 3) vs plan k+1 pose at +1.5 s (idx 2)
+                if k + 1 < len(L) and len(L[k + 1]["traj"]) >= 3:   # plan k at +2 s vs plan k+1 at +1.5 s
                     row["jitter_1.5s"] = float(np.linalg.norm(plans[k][3] - plans[k + 1][2]))
                 row["stopped_wants_go"] = s["speed"] < 0.2 and np.linalg.norm(tr[-1, :2]) >= 3.0
                 rows.append(row)
@@ -99,6 +102,8 @@ def main():
         summary(sel, f"{run.name} (all)")
         for cmd in ("keep forward", "turn left", "turn right"):
             summary([r for r in sel if r["cmd"] == cmd], f"   cmd={cmd}")
+    if short_plans:
+        print("plans with < 10 poses (skipped):", short_plans)
     out = REPO / "results" / "diagnose_rows.json"
     out.write_text(json.dumps(rows, default=float))
     print(f"wrote {len(rows)} rows to {out}")

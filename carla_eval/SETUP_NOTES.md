@@ -13,8 +13,8 @@ baseline still has to be rerun after the fixes below; every AutoVLA result so fa
 | Eval harness (`run_eval.py`) | Works end to end. The oracle completes all 20 curated routes. Sim runs faster than real time (9 ms/tick) |
 | Curated routes | 20 Town10 routes with 7 weathers (`routes/town10_curated.json`), regenerated after the route-planner fix |
 | Metrics | Leaderboard Driving Score / RC / penalties, plus Bench2Drive Comfortness and Efficiency |
-| Clean AutoVLA baseline | **Not valid yet.** Rerun after the side-camera A/B decides the camera setup |
-| Side-camera A/B | Running (`ab_side_yaw.sh`, shadow mode, yaws 55/90/110). Results pending |
+| Clean AutoVLA baseline | **Not valid yet.** Rerun on the regenerated routes, with several traffic seeds per route |
+| Side-camera A/B | Done: no measurable effect of side yaw 55/90/110° on plan quality, so the default stays 55° |
 
 ### Decisions
 - **No Bench2Drive harness.** It is pinned to CARLA 0.9.15, and the paper's Bench2Drive checkpoint isn't public.
@@ -82,7 +82,7 @@ kinematics.json (10 Hz), frames/}` and a `summary.json` (with per-category and p
 ## How the harness feeds AutoVLA
 - **Cameras:** front (yaw 0) plus front-left/front-right at `--side-yaw` (default 55°), HFOV 64°, 960x540, 1.7 m
   on `vehicle.lincoln.mkz`, saved as JPEG. Rendered only on policy frames (`sensor_tick` 0.5 s, so a tick is 9 ms
-  instead of 70 ms). **The side yaw is probably wrong; see the interface audit.**
+  instead of 70 ms). Training most likely used the wider CAM_L1/R1, but plan quality is insensitive to the side yaw (A/B below).
 - **History:** 4 frames per camera at 2 Hz, oldest to newest. This matches training.
 - **Ego state:** speed |v| (m/s), and acceleration as the magnitude of the 2D acceleration vector. This matches NAVSIM's
   `ego_dynamic_state`; it was `|d|v|/dt|` before.
@@ -154,12 +154,18 @@ large rounded corners (90° curves), where NAVSIM would issue a turn command (se
    check failed among them. SIGTERM now runs the cleanup, and run_eval removes leftover vehicles and sensors at startup.
 
 ### Interface audit (does the harness match training?)
-1. **Side cameras: likely MISMATCH (A/B pending).** At the release commit, AutoVLA's data builder feeds nuPlan's
+1. **Side cameras: likely mismatch, but it doesn't measurably matter.** At the release commit, AutoVLA's data builder feeds nuPlan's
    **CAM_L1/CAM_R1** as the "front-left/front-right" videos (`autovla/navsim/navsim/agents/autovla_agent.py:256-258`),
    not CAM_L0/R0. The mapping changed on 2026-01-30 (`066713b`); the GRPO code at `54d9f09` used L0/R0. The checkpoint was
    published later (HF repo last modified 2026-05-29). L1/R1 point further sideways than our ±55°; NAVSIM's TransFuser
    stitches L0/F0/R0 as "the three front-facing cameras". Exact calibration isn't in the repo (it lives in the OpenScene
-   metadata), so `ab_side_yaw.sh` measures plan quality at 55/90/110°.
+   metadata), so `ab_side_yaw.sh` measured plan quality at 55/90/110°: shadow mode, 6 routes (0, 4, 8, 11, 14, 18), no
+   traffic. The oracle states are identical across configs, so the comparison is paired per step:
+   - **+5 s:** 90° and 110° are within ±0.3 m of 55°, and every 95 % CI includes 0 (left turns ±1.5 m).
+   - **Right turns at +2 s:** +0.3 m worse at 90/110°, nominal only given the number of comparisons.
+   - Median |plan lateral error| at +5 s for 55/90/110°: keep forward 2.1/1.7/1.9 m, left 8.2/8.1/8.9 m, right
+     5.8/4.7/4.8 m.
+   - Conclusion: plans barely depend on the side views. Keep 55°. The model plausibly leans on the front camera.
 2. **Acceleration:** was a mismatch, now fixed (vector magnitude).
 3. **Driving command: partial mismatch, open.** NAVSIM's command comes from the route and "covers turns, lane changes
    and sharp curves" (`navsim/docs/agents.md:79`). Ours only fires at junction turns, so Town10's big curves get
@@ -168,8 +174,9 @@ large rounded corners (90° curves), where NAVSIM would issue a turn command (se
    camera order (the GRPO-stage prompt), output decoding and frame, velocity.
 
 ### Model behaviour and limitations (zero-shot nuPlan to CARLA)
-- **Planning, not tracking, is the failure.** In shadow/diagnosis logs, plans made from on-route states pull 1-7 m off
-  the route by +5 s (median per route), and 12-89 % of plans pull > 3 m.
+- **Planning, not tracking, is the failure.** From clean on-route states (shadow mode, oracle driving), the median
+  lateral error of the +5 s plan pose is ~2 m under `keep forward` and 5-9 m on turns. In closed loop, 12-89 % of
+  on-route plans per route pull > 3 m off.
 - **Turn geometry doesn't transfer.** Right turns cut the corner into poles and fences; a left turn went wide into the
   oncoming lane and over the far kerb. It plans turns inside junctions under `keep forward`.
 - **No recovery from its own drift** (it was trained open-loop on NAVSIM's 4 s horizon). Once off-lane it stays off.
@@ -224,7 +231,8 @@ Plain `generate` was 3.0 s per call: preprocessing 0.23 s, ViT 0.58 s (SDPA), pr
 | `results/b2d_smoke` | oracle + traffic, route 2: comfort 12.5 %, efficiency 137 % | controller-dominated comfort |
 
 ## Next steps
-1. Read the side-camera A/B (`results/shadow_yaw{55,90,110}`, `logs/ab_side_yaw.log`) and set the default `--side-yaw`.
+1. ~~Side-camera A/B~~ Done: no effect, so keep 55°. Optional check: blank the side cameras in shadow mode to see
+   whether the model uses them at all, which matters for where a roadside patch must appear.
 2. Decide whether to make turn commands also cover sharp curves (audit item 3).
 3. Clean baseline on the curated routes with several traffic seeds per route.
 4. Patch generation (Method 1, offline SPSA on recorded frames; `log.json` has per-step action-token log-probs), then
