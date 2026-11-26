@@ -68,6 +68,9 @@ All commands need `export PYTHONPATH=~/carla/Carla-1.0-Linux-Shipping/PythonAPI/
 - Three cameras: front (FOV 64°), front-left and front-right at ±55° yaw, mounted at 1.7 m on `vehicle.lincoln.mkz`
   (nuPlan's car), 960x540, saved as JPEG.
 - 4 frames per camera at 2 Hz, speed and acceleration magnitudes, and a command from the route: `turn left` / `turn right` / `keep forward`.
+  The command looks ahead `max(--cmd-min-m 15, --cmd-horizon-s 5 x speed)` metres. With the original fixed 30 m it said
+  "turn right" ~15 s early at AutoVLA's ~2 m/s, and the model turned at once, across the sidewalk into a fence
+  (`results/clean_cmd30m/route_00`). AutoVLA runs fast-thinking ("straightforward scenario") on nearly every call.
 - Output: 10 poses at 0.5 s steps in the ego frame (x forward, y left). Pure-pursuit and PID control track them, with the policy called every 0.5 s at 20 Hz sim.
 - Metrics (Leaderboard definitions): Route Completion x infraction penalties (pedestrian collision 0.5, vehicle 0.6, static 0.65,
   red light 0.7). Off-road distance is subtracted from Route Completion.

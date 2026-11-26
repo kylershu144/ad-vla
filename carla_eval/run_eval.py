@@ -121,7 +121,10 @@ class TrajectoryController:
 
 
 def route_command(route, idx, ego_loc, horizon=30.0):
-    """High-level nuPlan-style command from the upcoming route (turn left/right, keep forward)."""
+    """High-level nuPlan-style command from the upcoming route (turn left/right, keep forward).
+
+    `horizon` (m) should roughly match the 5 s planning window: a "turn right" issued too far
+    ahead makes AutoVLA turn immediately, before the junction."""
     travelled = 0.0
     prev = ego_loc
     for wp, opt in route[idx: idx + 200]:
@@ -293,7 +296,8 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
                         hist[k].appendleft(imgs[k])
                 accel = (speed - prev_speed) / (SIM_DT * POLICY_EVERY)
                 prev_speed = speed
-                cmd = route_command(route, ep.route_idx, tf.location)
+                cmd = route_command(route, ep.route_idx, tf.location,
+                                    horizon=max(args.cmd_min_m, args.cmd_horizon_s * speed))
                 tq = time.time()
                 if policy == "oracle":
                     out = oracle_plan(route, ep.route_idx, tf)
@@ -318,7 +322,7 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
                     imgs["front"].resize((480, 270)).save(sd / f"{tick:06d}_front.jpg", quality=85)
                 print(f"  t={t:6.1f}s v={speed:4.1f} cmd={cmd:12s} RC={100*ep.cum_len[ep.route_idx]/ep.route_len:5.1f}% "
                       f"traj_end=({traj[-1][0]:.1f},{traj[-1][1]:.1f}) {latency:.1f}s "
-                      f"{'CoT' if 'not needed' not in out['text'] else ''}", flush=True)
+                      f"{'CoT' if 'complex scenario' in out['text'].lower() else ''}", flush=True)
 
             ctrl, _ = ctl.control(tf, speed, t)
             ego.apply_control(ctrl)
@@ -431,6 +435,9 @@ def main():
     ap.add_argument("--save-images", action="store_true")
     ap.add_argument("--no-cot", action="store_true")
     ap.add_argument("--dry-policy", action="store_true", help="straight-line dummy policy (harness test)")
+    ap.add_argument("--cmd-horizon-s", type=float, default=5.0,
+                    help="issue turn commands this many seconds (at current speed) before the turn")
+    ap.add_argument("--cmd-min-m", type=float, default=15.0, help="minimum command look-ahead (m)")
     ap.add_argument("--oracle-policy", action="store_true",
                     help="follow the route itself at 6 m/s (tests controller and metrics without the model)")
     ap.add_argument("--out", default="results/clean")
