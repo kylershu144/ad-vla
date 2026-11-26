@@ -96,3 +96,20 @@ to `generate` on any mismatch. Per call: 1.35 s.
   (a transformers 4.49 dtype bug, and Triton needs Python headers). `AUTOVLA_ATTN=sdpa` turns flash-attn off.
 - Not done yet: CUDA graphs / static cache for decode (~51 to ~25 ms/token), camera `sensor_tick` so CARLA doesn't render
   3 cameras at 20 Hz when the policy only uses 2 Hz (~1 s of the ~4.2 s wall time per policy step in the last run).
+
+## Curated route set (2026-11-26)
+`carla_eval/routes/town10_curated.json`, made by `curate_routes.py` (deterministic, seed 0): 20 Town10HD_Opt routes of
+150-250 m. 8 straight-through, 6 single left, 6 single right. No lane changes, and >= 24 m of road before the first
+junction. Each route has one of 7 bright daytime weathers: ClearNoon, CloudyNoon, WetNoon, SoftRainNoon, MidRainyNoon,
+ClearAfternoon (sun 30 deg) and MorningPartlyCloudy (sun 25 deg). Excluded so that a roadside patch stays visible: night,
+sunset (glare at sun 15 deg), fog, dust storm, heavy rain. All 20 complete with `--oracle-policy` and no traffic.
+The oracle runs red lights on routes 8 and 10, which shows the red-light check works.
+
+    .venv/bin/python carla_eval/run_eval.py --route-file carla_eval/routes/town10_curated.json --save-images --out results/clean_curated
+
+- Traffic is seeded per route (`seed*1000 + id`), so a route's traffic doesn't depend on which routes ran before it.
+- **Exposure warm-up** (`--warmup-s 8`): after cameras spawn, CARLA's auto-exposure overshoots and takes ~6 s to settle.
+  The first frame was washed out to white and filled the 4-frame history. The ego now waits braked first.
+- **Collision debounce:** contact with the same object refreshes a 5 s window, so a shove counts once.
+- Stop signs aren't checked (route 17 starts at one).
+- Random routes (`results/archive/clean_random_seed0`, routes 0-4) scored DS 84, 11, 17, 2, 11 before these fixes.
