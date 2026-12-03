@@ -381,8 +381,11 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
                 if policy == "oracle":
                     out = oracle_plan(route, ep.route_idx, tf)
                 else:
-                    out = policy(list(hist["front"]), list(hist["front_left"]), list(hist["front_right"]),
-                                 speed, accel, cmd)
+                    if args.mirror:
+                        out = mirrored_call(policy, hist, speed, accel, cmd)
+                    else:
+                        out = policy(list(hist["front"]), list(hist["front_left"]), list(hist["front_right"]),
+                                     speed, accel, cmd)
                 latency = time.time() - tq
                 traj = out["trajectory"]
                 # Shadow mode: the oracle drives and the policy's plan is only logged, which
@@ -469,6 +472,22 @@ def trace_route(grp, origin, destination):
     grp._previous_decision = RoadOption.VOID
     grp._intersection_end_node = -1
     return grp.trace_route(origin, destination)
+
+
+def mirrored_call(policy, hist, speed, accel, cmd):
+    """Diagnostic: show the model a left-right mirrored world (as if traffic drove on the left).
+    Images are flipped, the side cameras swapped, turn commands swapped, and the plan mirrored back
+    (y and heading negated) so it can be executed in the real world."""
+    flip = lambda ims: [im.transpose(Image.FLIP_LEFT_RIGHT) for im in ims]
+    swap = {"turn left": "turn right", "turn right": "turn left"}
+    out = policy(flip(hist["front"]), flip(hist["front_right"]), flip(hist["front_left"]),
+                 speed, accel, swap.get(cmd, cmd))
+    tr = np.array(out["trajectory"], dtype=float).copy()
+    if tr.ndim == 2 and len(tr):
+        tr[:, 1] *= -1
+        if tr.shape[1] > 2:
+            tr[:, 2] *= -1
+    return {**out, "trajectory": tr}
 
 
 def apply_weather(world, weather):
@@ -572,6 +591,8 @@ def main():
                     help="deadlock breaker: stopped this long while the plan moves -> creep (0 disables)")
     ap.add_argument("--side-yaw", type=float, default=SIDE_YAW,
                     help="yaw (deg) of the front-left/front-right cameras")
+    ap.add_argument("--mirror", action="store_true",
+                    help="diagnostic: feed the policy a left-right mirrored world and mirror its plan back")
     ap.add_argument("--shadow", action="store_true",
                     help="oracle drives the route; the policy is queried and logged but not executed")
     ap.add_argument("--oracle-policy", action="store_true",

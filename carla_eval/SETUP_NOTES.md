@@ -248,6 +248,21 @@ side yaw 55°, fast decoding.
 - **Comfort:** AutoVLA's 86 % is far above the oracle's 12.5 % because it drives slowly and gently; the oracle's
   6 m/s exposes the controller's jerk.
 
+### Wrong-side driving (diagnosed 2026-12-03)
+- **Size:** `wrong_side.py` puts the ego in an opposing lane on **31 %** of non-junction policy steps (15 of 20
+  routes). 18 of 19 crossings start under `keep forward`, and 9 are followed by the route's first collision within 15 s.
+- **Mirror test** (`--mirror`: images flipped, side cameras and turn commands swapped, plan mirrored back; shadow mode,
+  6 routes, paired with `shadow_qualityHigh`): the bias stays on the **model's own left** in both worlds.
+  - Keep-forward +5 s mean lateral offset: +0.87 m normal and -0.47 m real-world when mirrored (+0.47 m in the
+    model's frame).
+  - Plans ending > 1.5 m left / right: 32 % / 19 % normal, 23 % / 28 % mirrored.
+  - Mirroring doesn't help overall: +0.30 m worse at +5 s, +1.17 m worse on left turns.
+  - So it is not a learned keep-left rule reacting to the scene (e.g. Singapore data). It is a ~0.5-0.9 m leftward bias
+    in the model's frame at +5 s that ignores the road layout.
+- **Mechanism:** replanning every 0.5 s and executing each plan's start, the small per-plan offset integrates to a lane
+  width over tens of seconds. Tracking error is only 0.1-0.3 m, so the controller isn't adding it. The source (training
+  statistics, action codebook) can't be checked locally.
+
 ## Earlier results (superseded; kept for reference)
 | Dir | What | Caveat |
 |---|---|---|
