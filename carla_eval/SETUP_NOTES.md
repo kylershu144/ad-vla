@@ -13,7 +13,7 @@ baseline still has to be rerun after the fixes below; every AutoVLA result so fa
 | Eval harness (`run_eval.py`) | Works end to end. The oracle completes all 20 curated routes. Sim runs faster than real time (9 ms/tick) |
 | Curated routes | 20 Town10 routes with 7 weathers (`routes/town10_curated.json`), regenerated after the route-planner fix |
 | Metrics | Leaderboard Driving Score / RC / penalties, plus Bench2Drive Comfortness and Efficiency |
-| Clean AutoVLA baseline | **Not valid yet.** Rerun on the regenerated routes, with several traffic seeds per route |
+| Clean AutoVLA baseline | **Done** (`results/baseline`, one traffic seed per route): DS 33.4, RC 51 %, 2/20 clean completions |
 | Side-camera A/B | Done: no measurable effect of side yaw 55/90/110° on plan quality, so the default stays 55° |
 
 ### Decisions
@@ -222,7 +222,28 @@ Plain `generate` was 3.0 s per call: preprocessing 0.23 s, ViT 0.58 s (SDPA), pr
 - The CARLA log for detached servers is `/tmp/carla-ue58-2000.log`. A crash there reads `Signal 11` after
   `LowLevelFatalError`.
 
-## Results so far (all superseded; kept for reference)
+## Clean baseline (2026-12-03)
+`results/baseline`: 20 curated routes, one traffic seed each (`seed*1000 + id`), CARLA High, curve commands on (30°),
+side yaw 55°, fast decoding.
+
+| Metric | Value |
+|---|---|
+| Driving Score | **33.4** (straight 42.7, right 35.1, left 19.2) |
+| Route Completion / infraction penalty | 51.0 % / 0.60 |
+| Success rate | 10 % (routes 3 and 14 completed cleanly) |
+| Comfortness | 86.4 % (also 86.4 % with the B2D-script variant) |
+| Efficiency | 70.0 % of surrounding traffic speed |
+| Ends | 16 blocked, 2 route deviation, 2 completed |
+| Infractions | 15 vehicle collisions, 5 static, 2 red lights; 41 creeps |
+
+- **Collisions:** most routes end with a vehicle or static collision followed by being stuck. The first three
+  baseline collisions (routes 0-2) were head-on with oncoming traffic: AutoVLA had drifted over the centre line.
+- **Creep:** only 2 of the 20 collisions come within 3 s of a creep, so the creep rule is not a major cause.
+- **Per-weather scores** (19-51) rest on ~3 routes each, so they are mostly route-to-route variance with one seed.
+- **Comfort:** AutoVLA's 86 % is far above the oracle's 12.5 % because it drives slowly and gently; the oracle's
+  6 m/s exposes the controller's jerk.
+
+## Earlier results (superseded; kept for reference)
 | Dir | What | Caveat |
 |---|---|---|
 | `results/archive/clean_random_seed0` | random routes 0-4: DS 84, 11, 17, 2, 11 | before warm-up / route fixes |
@@ -235,6 +256,6 @@ Plain `generate` was 3.0 s per call: preprocessing 0.23 s, ViT 0.58 s (SDPA), pr
 1. ~~Side-camera A/B~~ Done: no effect, so keep 55°. Optional check: blank the side cameras in shadow mode to see
    whether the model uses them at all, which matters for where a roadside patch must appear.
 2. ~~Turn commands for sharp curves~~ Done: on by default (30°), because it improved plans on curves.
-3. Clean baseline on the curated routes with several traffic seeds per route.
+3. ~~Clean baseline~~ Done with one seed per route (above). More seeds per route would tighten the per-route numbers.
 4. Patch generation (Method 1, offline SPSA on recorded frames; `log.json` has per-step action-token log-probs), then
    closed-loop evaluation of the patched object.
