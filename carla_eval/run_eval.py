@@ -130,13 +130,16 @@ class TrajectoryController:
         return ctrl, target_speed
 
 
-def route_command(route, idx, ego_loc, horizon=30.0):
+def route_command(route, idx, ego_loc, horizon=30.0, curve_deg=0.0):
     """High-level nuPlan-style command from the upcoming route (turn left/right, keep forward).
 
     `horizon` (m) should roughly match the 5 s planning window: a "turn right" issued too far
-    ahead makes AutoVLA turn immediately, before the junction."""
+    ahead makes AutoVLA turn immediately, before the junction. With `curve_deg` > 0, a road
+    curve whose heading changes by more than that within the horizon also counts as a turn,
+    as NAVSIM's commands "cover turns, lane changes and sharp curves" (navsim docs/agents.md)."""
     travelled = 0.0
     prev = ego_loc
+    yaw0 = route[min(idx, len(route) - 1)][0].transform.rotation.yaw
     for wp, opt in route[idx: idx + 200]:
         travelled += wp.transform.location.distance(prev)
         prev = wp.transform.location
@@ -146,6 +149,10 @@ def route_command(route, idx, ego_loc, horizon=30.0):
             return "turn left"
         if opt == RoadOption.RIGHT:
             return "turn right"
+        if curve_deg > 0:
+            dyaw = (wp.transform.rotation.yaw - yaw0 + 180.0) % 360.0 - 180.0   # CARLA: + = clockwise = right
+            if abs(dyaw) > curve_deg:
+                return "turn right" if dyaw > 0 else "turn left"
     return "keep forward"
 
 
@@ -368,7 +375,8 @@ def run_episode(client, world, policy, route, args, ep_dir, tm):
                 acc = ego.get_acceleration()
                 accel = math.hypot(acc.x, acc.y)
                 cmd = route_command(route, ep.route_idx, tf.location,
-                                    horizon=max(args.cmd_min_m, args.cmd_horizon_s * speed))
+                                    horizon=max(args.cmd_min_m, args.cmd_horizon_s * speed),
+                                    curve_deg=args.curve_cmd_deg)
                 tq = time.time()
                 if policy == "oracle":
                     out = oracle_plan(route, ep.route_idx, tf)
@@ -557,6 +565,9 @@ def main():
     ap.add_argument("--cmd-horizon-s", type=float, default=5.0,
                     help="issue turn commands this many seconds (at current speed) before the turn")
     ap.add_argument("--cmd-min-m", type=float, default=15.0, help="minimum command look-ahead (m)")
+    ap.add_argument("--curve-cmd-deg", type=float, default=30.0,
+                    help="also issue turn commands for road curves turning more than this within the "  # A/B: -2.0 m plan error on curves
+                         "look-ahead (0 = junction turns only)")
     ap.add_argument("--creep-after-s", type=float, default=10.0,
                     help="deadlock breaker: stopped this long while the plan moves -> creep (0 disables)")
     ap.add_argument("--side-yaw", type=float, default=SIDE_YAW,

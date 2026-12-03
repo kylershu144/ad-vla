@@ -28,10 +28,7 @@ baseline still has to be rerun after the fixes below; every AutoVLA result so fa
   stays visible.
 - **The longitudinal controller stays as is for now**, even though it makes Comfortness low (see Metrics).
 
-### Why the V100 doesn't work
-The CARLA 1.0 package (UE 5.8) ships `VULKAN_SM6` shaders only and checks the GPU against UE's `VP_UE_Vulkan_SM6`
-profile. A V100 (Volta) fails with *"Vulkan device could not be created at the project's supported feature levels"*:
-the driver lacks mesh shaders, VRS and `VK_EXT_mutable_descriptor_type`. An L4 (Ada) works.
+
 
 ## Rebuilding on a new VM (L4, Ubuntu 22.04, 32 GB RAM)
 
@@ -167,9 +164,13 @@ large rounded corners (90° curves), where NAVSIM would issue a turn command (se
      5.8/4.7/4.8 m.
    - Conclusion: plans barely depend on the side views. Keep 55°. The model plausibly leans on the front camera.
 2. **Acceleration:** was a mismatch, now fixed (vector magnitude).
-3. **Driving command: partial mismatch, open.** NAVSIM's command comes from the route and "covers turns, lane changes
-   and sharp curves" (`navsim/docs/agents.md:79`). Ours only fires at junction turns, so Town10's big curves get
-   `keep forward`.
+3. **Driving command: curves now included (`--curve-cmd-deg 30`, default).** NAVSIM's command comes from the route
+   and "covers turns, lane changes and sharp curves" (`navsim/docs/agents.md:79`). Ours fired only at junction turns.
+   A road curve whose heading changes > 30° within the look-ahead now also gives `turn left/right`.
+   - **A/B** (`ab_curve_cmd.sh`, shadow mode, curve routes 2, 3, 9, 5, 6, 14, paired on identical states): on the 90
+     steps whose command changed, the +5 s plan error fell by 1.96 m (95 % CI -2.89 to -1.03) and the +2 s error by
+     0.26 m. Unchanged steps showed no difference.
+   - Lane changes are still not commanded (the curated routes have none).
 4. **Matches:** history order and rate, image path and processing (no crop or undistortion, RGB, 16:9), prompt and
    camera order (the GRPO-stage prompt), output decoding and frame, velocity.
 
@@ -233,7 +234,7 @@ Plain `generate` was 3.0 s per call: preprocessing 0.23 s, ViT 0.58 s (SDPA), pr
 ## Next steps
 1. ~~Side-camera A/B~~ Done: no effect, so keep 55°. Optional check: blank the side cameras in shadow mode to see
    whether the model uses them at all, which matters for where a roadside patch must appear.
-2. Decide whether to make turn commands also cover sharp curves (audit item 3).
+2. ~~Turn commands for sharp curves~~ Done: on by default (30°), because it improved plans on curves.
 3. Clean baseline on the curated routes with several traffic seeds per route.
 4. Patch generation (Method 1, offline SPSA on recorded frames; `log.json` has per-step action-token log-probs), then
    closed-loop evaluation of the patched object.
