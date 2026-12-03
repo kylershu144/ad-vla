@@ -70,6 +70,8 @@ All commands from the repo root, with `export PYTHONPATH=~/carla/Carla-1.0-Linux
 | Shadow mode (oracle drives, AutoVLA plans logged) | add `--shadow` (and usually `--vehicles 0`) |
 | Side-camera A/B | `bash carla_eval/ab_side_yaw.sh 55 90 110` |
 | Plan vs route / tracking / jitter diagnosis | `.venv/bin/python carla_eval/diagnose_runs.py results/<run> ...` |
+| Videos from a run's saved frames | `.venv/bin/python carla_eval/make_videos.py results/<run>` writes `<run>/videos/` (2x speed) |
+| Epic vs High A/B | `bash carla_eval/ab_quality.sh` |
 | Bird's-eye route maps | `.venv/bin/python carla_eval/plot_routes.py [--run results/<run>]` writes `results/route_maps/` |
 | Regenerate routes | `.venv/bin/python carla_eval/curate_routes.py --out carla_eval/routes/town10_curated.json` |
 
@@ -134,7 +136,10 @@ large rounded corners (90° curves), where NAVSIM would issue a turn command (se
 2. **Start deadlock:** the "wait then go" plan never executed, so the creep rule was added.
 3. **VRAM:** CARLA at Epic peaks ~13.7 GB with 3 cameras and 30 vehicles, and with the ~9 GB policy it hit a Vulkan OOM
    (`VulkanMemory.cpp ... Out Of Memory`). High peaks ~11.5 GB and looks nearly identical at the model's input size.
-   CARLA keeps the VRAM it grew into after a client disconnects, so restart it before each eval. Capping the texture
+   CARLA keeps the VRAM it grew into after a client disconnects, so restart it before each eval.
+   **Epic vs High** (`ab_quality.sh`, shadow mode, 6 routes, paired on identical states): Epic is not better. Its +5 s
+   plan error is 0.37 m *higher* (95 % CI +0.07 to +0.69), and 0.16-0.17 m higher on turns at +2 s. That is small next
+   to the 2-5 m errors, so rendering quality is not what limits the baseline. Keep High. Capping the texture
    pool had no effect (`-dpcvars`, `-ExecCmds`, and a user `Engine.ini`, which UE deletes on startup), and camera
    resolution barely matters (960x540 vs 480x270: 14.5 vs 13.8 GB). The policy also dropped a 3 GB load-time spike
    (`mean_resizing=False`; the checkpoint overwrites those rows).
