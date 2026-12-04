@@ -1,0 +1,13 @@
+diff --git a/Bench2Drive/leaderboard/leaderboard/leaderboard_evaluator.py b/Bench2Drive/leaderboard/leaderboard/leaderboard_evaluator.py
+index 0aa615e..3d1025c 100644
+--- a/Bench2Drive/leaderboard/leaderboard/leaderboard_evaluator.py
++++ b/Bench2Drive/leaderboard/leaderboard/leaderboard_evaluator.py
+@@ -504,7 +504,7 @@ class LeaderboardEvaluator(object):
+             self.statistics_manager.validate_and_write_statistics(self.sensors_initialized, crashed)
+         
+         if crashed:
+-            cmd2 = "ps -ef | grep '-graphicsadapter="+ str(args.gpu_rank) + "' | grep -v grep | awk '{print $2}' | xargs -r kill -9"
++            cmd2 = "ps -ef | grep -- '-carla-rpc-port="+ str(args.port) + " ' | grep -v grep | awk '{print $2}' | xargs -r kill -9"  # local patch: only kill this worker's server
+             server = subprocess.Popen(cmd2, shell=True, preexec_fn=os.setsid)
+             atexit.register(os.killpg, server.pid, signal.SIGKILL)
+ 
