@@ -84,7 +84,7 @@ def load_model():
     from . import config as _  # noqa
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import fast_decode
-    os.chdir(Path.home() / "simlingo")
+    os.chdir(config.SIMLINGO)
     cfg = OmegaConf.load("pretrained/simlingo/.hydra/config.yaml")
     cfg.model.vision_model.use_global_img = False
     proc = AutoProcessor.from_pretrained(cfg.model.vision_model.variant, trust_remote_code=True)
@@ -105,7 +105,7 @@ def probe(args):
     import torch
     from .scene import AttackScene, compose, placements, route_polyline, to_carla_texture
     out = Path(args.out)
-    route_xml = Path.home() / f"simlingo/leaderboard/data/bench2drive_split/bench2drive_{int(args.rid)}.xml"
+    route_xml = config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(args.rid)}.xml"
     r = ET.parse(route_xml).getroot().find("route")
     town, w = r.get("town"), r.find("weathers")[0].attrib
     mi = json.load(open(glob.glob(str(out / "viz/**/metric_info.json"), recursive=True)[0]))

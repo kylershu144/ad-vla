@@ -19,7 +19,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(os.environ.get("WORK_DIR", Path.home() / "simlingo")) / "team_code"))
+sys.path.insert(0, str(Path(os.environ.get("WORK_DIR", Path(__file__).resolve().parents[1] / "simlingo")) / "team_code"))
 from team_code.agent_simlingo import LingoAgent  # noqa: E402
 import fast_decode  # noqa: E402
 

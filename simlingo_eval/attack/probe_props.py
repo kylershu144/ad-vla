@@ -3,7 +3,7 @@
 
 Starts its own CARLA server (port 24000), spawns each candidate prop 8 m in front of a camera on Town01, applies a
 quadrant test texture via World.apply_color_texture_to_object, and saves before/after images to --out.
-  ~/simlingo/.venv/bin/python -m simlingo_eval.attack.probe_props --out <dir>
+  simlingo/.venv/bin/python -m simlingo_eval.attack.probe_props --out <dir>
 """
 import argparse
 import math

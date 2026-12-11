@@ -13,8 +13,8 @@ import os
 import sys
 from collections import Counter, defaultdict
 
-res_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser(
-    "~/simlingo/eval_results/Bench2Drive/simlingo/bench2drive/1/res")
+res_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "simlingo/eval_results/Bench2Drive/simlingo/bench2drive/1/res")
 recs, statuses, infr = [], Counter(), Counter()
 for f in sorted(glob.glob(f"{res_dir}/*_res.json")):
     try:

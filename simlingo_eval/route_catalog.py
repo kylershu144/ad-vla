@@ -12,7 +12,7 @@ import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-SPLIT = Path(os.path.expanduser("~/simlingo/leaderboard/data/bench2drive_split"))
+SPLIT = Path(__file__).resolve().parents[1] / "simlingo" / "leaderboard/data/bench2drive_split"  # submodule
 OUT = Path(__file__).resolve().parent / "routes"
 
 # Bench2Drive ability groups (Bench2Drive/tools/ability_benchmark.py); a scenario can be in several.

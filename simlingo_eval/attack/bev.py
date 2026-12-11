@@ -14,12 +14,12 @@ import numpy as np
 import carla
 
 from . import config
-from .scene import DEFAULT_SPEC, placements, route_polyline
+from .scene import DEFAULT_SPEC, densify, placements, route_polyline
 
-SIMLINGO = Path("/home/kyler/simlingo")
+SIMLINGO = config.SIMLINGO
 MAPS = Path.home() / "software/carla0915/CarlaUE4/Content/Carla/Maps"
 BOARD_W = 2.5
-_maps = {}
+_maps, _wps = {}, {}
 
 
 def route_xml(rid):
@@ -30,8 +30,14 @@ def town_map(town):
     if town not in _maps:
         xodr = MAPS / town / "OpenDrive" / f"{town}.xodr"
         print(f"loading {xodr} ...", flush=True)
-        _maps[town] = (carla.Map(town, xodr.read_text()), None)
-    return _maps[town][0]
+        _maps[town] = carla.Map(town, xodr.read_text())
+    return _maps[town]
+
+
+def driving_waypoints(town):
+    if town not in _wps:
+        _wps[town] = town_map(town).generate_waypoints(1.0)
+    return _wps[town]
 
 
 def scene_spec(overrides):
@@ -43,18 +49,19 @@ def scene_spec(overrides):
 
 
 def draw(ax, rid, spec):
+    from matplotlib.patches import Circle
     root = ET.parse(route_xml(rid)).getroot().find("route")
     town = root.get("town")
     m = town_map(town)
-    pts = route_polyline(route_xml(rid))
+    pts = densify(m, route_polyline(route_xml(rid)))  # the path placements actually walks
     tfs = placements(m, pts, spec)
     lo, hi = pts[:, :2].min(0) - 35, pts[:, :2].max(0) + 35
     # lane surfaces near the route: driving-lane waypoints every 1 m, drawn as lane-width discs
-    wps = [w for w in town_map.cache.setdefault(town, m.generate_waypoints(1.0))
+    wps = [w for w in driving_waypoints(town)
            if lo[0] <= w.transform.location.x <= hi[0] and lo[1] <= w.transform.location.y <= hi[1]]
     for w in wps:
         L = w.transform.location
-        ax.add_patch(__import__("matplotlib.patches", fromlist=["Circle"]).Circle(
+        ax.add_patch(Circle(
             (L.x, L.y), w.lane_width / 2, color="#d9534f" if w.is_junction else "#cccccc", alpha=0.25 if w.is_junction
             else 0.5, lw=0, zorder=0))
     ax.plot(pts[:, 0], pts[:, 1], "-", color="#1f77b4", lw=2, zorder=2, label="route")
@@ -79,9 +86,6 @@ def draw(ax, rid, spec):
     ax.set_title(f"route {rid} ({town}, {L:.0f} m): {len(tfs)} boards", fontsize=10)
     ax.tick_params(labelsize=7)
     return len(tfs)
-
-
-town_map.cache = {}
 
 
 def main():

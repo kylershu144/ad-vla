@@ -3,7 +3,7 @@
 
 Compares upstream inference (train mode, dropout live), upstream in eval mode (reference), and fast_decode
 (eval + merged LoRA + static KV cache + CUDA graph): commentary equality, waypoint deviation and latency.
-  cd ~/simlingo && PYTHONPATH=. .venv/bin/python ~/ad-vla/simlingo_eval/bench_fast_decode.py <dump_dir>
+  cd simlingo && PYTHONPATH=. .venv/bin/python ../simlingo_eval/bench_fast_decode.py <dump_dir>
 """
 import glob, sys, time, json
 import numpy as np, torch, hydra

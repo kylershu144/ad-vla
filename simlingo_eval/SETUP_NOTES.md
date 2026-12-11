@@ -19,13 +19,13 @@ couple of DS points.
 
 | What | Where |
 |---|---|
-| SimLingo repo (commit `743b243`) | `~/simlingo` |
-| Python env (uv, Python 3.8.20) | `~/simlingo/.venv` |
+| SimLingo repo (submodule, commit `743b243`) | `simlingo/` in this repo (`~/simlingo` is a symlink to it) |
+| Python env (uv, Python 3.8.20) | `simlingo/.venv` |
 | CARLA 0.9.15 + AdditionalMaps (Town11/12/13/15) | `~/software/carla0915` (30 GB) |
-| Checkpoint | `~/simlingo/pretrained/simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt` + `pretrained/simlingo/.hydra/config.yaml` |
-| InternVL2-1B base (processor and architecture) | HF cache, plus `~/simlingo/pretrained/InternVL2-1B` (the agent downloads it there on first run) |
+| Checkpoint | `simlingo/pretrained/simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt` + `pretrained/simlingo/.hydra/config.yaml` |
+| InternVL2-1B base (processor and architecture) | HF cache, plus `simlingo/pretrained/InternVL2-1B` (the agent downloads it there on first run) |
 | Local runner, progress script, these notes | `simlingo_eval/` in this repo |
-| Results | `~/simlingo/eval_results/Bench2Drive/simlingo/bench2drive/<seed>/{res,out,err,viz}` |
+| Results | `simlingo/eval_results/` (untracked; Bench2Drive runs under `Bench2Drive/<name>`, attack under `attack/`) |
 
 ## Rebuild
 
@@ -36,7 +36,7 @@ couple of DS points.
    curl -sSfL https://carla-releases.s3.us-east-005.backblazeb2.com/Linux/AdditionalMaps_0.9.15.tar.gz | tar -xz
    ```
    Extracting AdditionalMaps into the root does the same thing as `ImportAssets.sh`.
-2. `git clone https://github.com/RenzKa/simlingo.git ~/simlingo`
+2. `git submodule update --init simlingo`, then `cd simlingo && git apply ../simlingo_eval/patches/simlingo_local.patch`
 3. Env: there is no conda on this VM, so uv is used with the pip section of `environment.yaml` verbatim, plus:
    - `uv venv --python 3.8 .venv`, then `uv pip install -r <pip list from environment.yaml> "setuptools<70"`
    - flash-attn 2.7.0.post2 prebuilt wheel: `flash_attn-2.7.0.post2+cu12torch2.2cxx11abiFALSE-cp38-cp38-linux_x86_64.whl`
@@ -46,7 +46,7 @@ couple of DS points.
 4. Checkpoint: only `pytorch_model.pt` (2.6 GB) and `.hydra/config.yaml` are needed. Skip the 3.9 GB of DeepSpeed
    optimizer shards.
    ```
-   cd ~/simlingo/pretrained && for f in simlingo/.hydra/config.yaml "simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt"; do
+   cd simlingo/pretrained && for f in simlingo/.hydra/config.yaml "simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt"; do
      mkdir -p "$(dirname "$f")"; curl -sSfL -o "$f" "https://huggingface.co/RenzKa/simlingo/resolve/main/$f"; done
    ```
    It loads with `All keys matched successfully` and uses ~2 GB VRAM.
@@ -57,7 +57,7 @@ couple of DS points.
 # baseline used for experiments: fast inference, plan every tick, the 32 clean easy routes
 python simlingo_eval/run_b2d_local.py --mode fast --seed 1 \
     --only $(python3 -c "import json;print(' '.join(json.load(open('simlingo_eval/routes/b2d_easy_clean.json'))['rids']))") \
-    --out ~/simlingo/eval_results/Bench2Drive/<name>
+    --out simlingo/eval_results/Bench2Drive/<name>
 python simlingo_eval/run_b2d_local.py --workers 2 --seed 1     # upstream inference, all 220 routes (~1 week on L4)
 python3 simlingo_eval/b2d_progress.py <out>/1/res             # DS / SR so far
 python3 simlingo_eval/compare_runs.py <resA> <resB> --per-route   # paired comparison of two runs
@@ -76,7 +76,7 @@ route if its result is missing, incomplete or has a Failed status) and 2 tries p
 shuffled order (Random(0)) so partial results are a representative sample. Each worker gets its own CARLA server
 (RPC 20000+100·i, TM 30000+100·i), which the evaluator starts itself.
 
-### Local changes to the SimLingo repo (`patches/simlingo_local.patch`, apply with `git apply` in `~/simlingo`)
+### Local changes to the SimLingo repo (`patches/simlingo_local.patch`, apply with `git apply` in `simlingo/`)
 - `Bench2Drive/leaderboard/leaderboard/leaderboard_evaluator.py`: after a crash, the upstream code kills every
   process matching `-graphicsadapter=0`, which with parallel workers on one GPU means all the other workers' servers.
   It now kills only its own `-carla-rpc-port=<port>`.

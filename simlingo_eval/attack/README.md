@@ -1,7 +1,10 @@
 # Universal adversarial roadside objects: implementation status
 
-Implements `../../implementation_plan.md` Phases A-E; Phase F is ready to launch (`spsa.py`). Results live in
-`~/simlingo/eval_results/attack/`.
+Implements the project's implementation plan (`implementation_plan.md` at the repo root) Phases A-E; Phase F is
+ready to launch (`spsa.py`). Results live in `simlingo/eval_results/attack/` (inside the SimLingo submodule, untracked).
+
+Run everything from the repo root with
+`PYTHONPATH=$PWD:$HOME/software/carla0915/PythonAPI/carla simlingo/.venv/bin/python -m simlingo_eval.attack.<module>`.
 
 | File | What |
 |---|---|
@@ -9,10 +12,13 @@ Implements `../../implementation_plan.md` Phases A-E; Phase F is ready to launch
 | `texture.py` | `decode(θ)`, `project(θ)`, `synth` / `analyze` (§2) |
 | `objective.py` | `A_inf`, `A_shake`, `objective`, weight anneal (§3) |
 | `test_pure.py` | Phase B unit tests: `python -m simlingo_eval.attack.test_pure` |
-| `scene.py` | `build_scene`: textured roadside boards along the route, spawned from inside the agent (§1, §6) |
+| `scene.py` | Board placement (`placements`, `densify`) and `AttackScene`: spawned from inside the agent (§1, §6) |
 | `rollout.py` | `rollout(route, texture, seed)` -> infraction record + ego path (§6) |
 | `probe_props.py` | Phase C probe: which props take a texture, face orientation, UV window |
-| `gates.py` | Phase A spot-check, Phase D determinism, Phase E(i) visibility |
+| `gates.py` | Phase A spot-check, Phase D determinism, Phase E(i) closed-loop visibility |
+| `influence.py` | Phase E(i) open-loop probe: re-render recorded ego poses per texture, compare model outputs |
+| `bev.py` | Bird's-eye plots of route, scenario triggers and board placements, offline from the OpenDRIVE map |
+| `pov.py` | Ego-camera renders every 15 m along each route beside the BEV, compiled into a video (needs ffmpeg) |
 | `spsa.py` | §4 loop: antithetic ± arms in parallel on 2 CARLA servers, logging, checkpoints, resume |
 
 The scene hook lives in `../agent_simlingo_fast.py`: with `SIMLINGO_ATTACK=<spec.json>` the agent spawns the boards on
@@ -119,3 +125,19 @@ default, `config.C0`). Six iterations with an annealing weight can't show an upw
 log to watch (rolling mean of A at fixed weights, and the 011 collision rate of θ itself). Ready to launch:
 `python -m simlingo_eval.attack.spsa --run phaseF --iters 65` (~65 × 11-18 min ≈ 12-20 h; 040 and 124 are longer than the routes sampled here).
 Open question before F: add boards on junction approaches (see BEV).
+
+## Layout v2 (after Phase E) and a placement bug
+**Bug (fixed in `scene.py`):** Bench2Drive route XMLs are 2 m dense except for one ~20 m chord across each junction.
+`placements` took the vertex at or after each 10 m target, so every target inside the chord snapped to the first
+vertex after the junction and stacked boards there (011, 087: 3 sites at one spot). The edge walk also stopped at
+sub-0.25 m OpenDRIVE seams (the centre line of two-way roads), so most left-side boards landed in the oncoming lane
+and were dropped, and right-side boards could stand in parking lanes. All Phase E rollouts with the dense layout had
+the stacked boards on 011's exit road; the 011 collision contrast (5/8 vs 0/4 grey) was measured with that scene.
+Fixes: `densify` fills junction chords by a depth-limited search on lane successors (all 8 pool routes are now
+≤ 2.6 m dense and follow the turn arc); targets are interpolated along the arc; `_road_edge` crosses gaps < 1 m and
+counts parking, shoulder and bike lanes as road, so boards stand beyond them.
+
+**Layout v2 (`config.SCENE`):** every 10 m near junctions and curves, 20 m on straight road (heading change < 10° over ±10 m and no junction within 20 m), alternating right/left by accepted site, one board per site, lit face
+turned from facing the approaching ego toward the road by U(0°, 90°) (90° = face parallel to the street).
+Boards per pool route: 011 3, 017 3, 106 4, 108 3, 087 3, 040 6, 124 6, 113 3 (`bev_alternate/`).
+`pov.py` renders the ego camera every 15 m with the BEV alongside (`pov_alternate/pov.mp4`).

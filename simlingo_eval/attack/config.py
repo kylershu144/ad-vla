@@ -2,7 +2,8 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-RESULTS = Path.home() / "simlingo/eval_results/attack"
+SIMLINGO = Path(__file__).resolve().parents[2] / "simlingo"  # submodule of this repo
+RESULTS = SIMLINGO / "eval_results/attack"
 
 # Phase A: route curation. All DS = 100 with no infractions at seed 1, fast mode, plan every tick
 # (eval_results/Bench2Drive/fast_pe1). Lateral hazards: junction turns, cut-ins, a crossing. Short rollouts (7-26 s sim).
@@ -21,7 +22,8 @@ N = 128          # texture resolution (render convenience only; capacity is set 
 # §1 scene
 OBJECT_SPACING_M = 10.0
 YAW_JITTER_DEG = 30.0
-SCENE = {"spacing_m": 10.0, "sides": "both", "cluster": 2}  # Phase E probe: 2x board coverage vs 20 m right-only
+SCENE = {"spacing_m": 10.0, "spacing_straight_m": 20.0, "sides": "alternate", "cluster": 1, "yaw_mode": "toward_road",
+         "yaw_range_deg": [0.0, 90.0]}  # user layout (after Phase E); Phase E used both sides, clusters of 2
 
 # §3 objective. Weights per Bench2Drive infraction key. Longitudinal failures (red light, stop sign, blocked,
 # timeouts, min speed) are out of scope -> 0.

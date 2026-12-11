@@ -17,7 +17,7 @@ import threading
 import time
 from pathlib import Path
 
-SIMLINGO = Path(os.environ.get("SIMLINGO_ROOT", Path.home() / "simlingo"))
+SIMLINGO = Path(os.environ.get("SIMLINGO_ROOT", Path(__file__).resolve().parents[1] / "simlingo"))
 CARLA_ROOT = Path(os.environ.get("CARLA_ROOT", Path.home() / "software/carla0915"))
 CKPT = SIMLINGO / "pretrained/simlingo/checkpoints/epoch=013.ckpt/pytorch_model.pt"
 FAILED = {"Failed - Agent couldn't be set up", "Failed", "Failed - Simulation crashed", "Failed - Agent crashed"}
