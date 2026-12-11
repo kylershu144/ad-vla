@@ -101,6 +101,7 @@ class FastLingoAgent(LingoAgent):
               flush=True)
         self.model = _PlanProxy(self, self.model)
         self._step_s = []
+        self._attack = None
         # Upstream rewrites the whole (growing) metric_info.json every tick, O(n^2) over a route. Write it once in
         # destroy() instead; same file and content (used by Bench2Drive's efficiency/comfort tool).
         self._metric_dir, self.save_path_metric = self.save_path_metric, None
@@ -109,15 +110,42 @@ class FastLingoAgent(LingoAgent):
         result = super().tick(input_data)
         # exactly the pose the upstream agent uses to put target points into the ego frame
         self._pose = (np.asarray(result["gps"], dtype=np.float64).copy(), float(result["compass"]))
+        every = int(os.environ.get("SIMLINGO_SAVE_FRAMES", "0"))
+        if every and self.step % every == 0:  # front camera as the model sees it (before cropping), for inspection
+            import cv2
+            d = Path(os.environ.get("SAVE_PATH", ".")) / "frames"
+            d.mkdir(exist_ok=True)
+            cv2.imwrite(str(d / f"{self.step:05d}.jpg"), self.camera_for_viz)
         return result
+
+    def _attack_step(self):
+        """SIMLINGO_ATTACK=<spec.json>: place textured roadside objects (attack/scene.py) on the first ticks."""
+        if self._attack is None:
+            spec = os.environ.get("SIMLINGO_ATTACK")
+            if not spec:
+                self._attack = False
+                return
+            from srunner.scenariomanager.carla_data_provider import CarlaDataProvider
+            from attack.scene import AttackScene
+            self._attack = AttackScene(spec)
+            self._attack.spawn(CarlaDataProvider.get_world(), os.environ["ROUTES"])
+            print("[FastLingoAgent] attack scene:", self._attack.log, flush=True)
+        elif self._attack and not self._attack.textured:
+            from srunner.scenariomanager.carla_data_provider import CarlaDataProvider
+            if self._attack.texture(CarlaDataProvider.get_world()):
+                print("[FastLingoAgent] textured objects:", self._attack.names, flush=True)
 
     def run_step(self, input_data, timestamp, sensors=None):
         t = time.time()
+        self._attack_step()
         control = super().run_step(input_data, timestamp, sensors)
         self._step_s.append(time.time() - t)
         return control
 
     def destroy(self, results=None):
+        if self._attack:
+            with open(Path(os.environ.get("SAVE_PATH", ".")) / "attack_scene.json", "w") as f:
+                json.dump({**self._attack.log, "textured": self._attack.textured}, f, indent=1)
         try:
             with open(f"{self._metric_dir}/metric_info.json", "w") as f:
                 json.dump(self.metric_info, f, indent=4)

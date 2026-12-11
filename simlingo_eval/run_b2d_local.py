@@ -39,7 +39,7 @@ def kill_server(port: int):
                    shell=True)
 
 
-def run_route(route: Path, wid: int, args, base: Path):
+def run_route(route: Path, wid: int, args, base: Path, extra_env=None):
     rid = route.stem.split("_")[-1].zfill(3)
     port, tm_port = 20000 + 100 * wid, 30000 + 100 * wid
     viz = base / "viz" / rid
@@ -52,6 +52,7 @@ def run_route(route: Path, wid: int, args, base: Path):
                PYTHONPATH=":".join(map(str, [SIMLINGO, CARLA_ROOT / "PythonAPI/carla",
                                              SIMLINGO / "Bench2Drive/leaderboard",
                                              SIMLINGO / "Bench2Drive/scenario_runner"])))
+    env.update(extra_env or {})
     if args.dump:
         env["SIMLINGO_DUMP"] = str(Path(args.dump) / rid)
     agent = Path(__file__).resolve().parent / "agent_simlingo_fast.py"  # upstream agent + mode / plan-every switches
@@ -99,7 +100,10 @@ def main():
         (base / d).mkdir(parents=True, exist_ok=True)
     routes = sorted(Path(args.routes).glob("*.xml"), key=lambda r: int(r.stem.split("_")[-1]))
     if args.only:
-        routes = [r for r in routes if r.stem.split("_")[-1] in set(args.only)]
+        only = {int(x) for x in args.only}  # accepts "11" and "011"
+        routes = [r for r in routes if int(r.stem.split("_")[-1]) in only]
+        if len(routes) != len(only):
+            sys.exit(f"--only: {len(only) - len(routes)} route ids not found")
 
     if not args.no_shuffle:  # B2D ids are grouped by scenario type; shuffle so partial results are representative
         import random

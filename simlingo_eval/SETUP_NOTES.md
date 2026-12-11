@@ -145,4 +145,7 @@ junctions), 2 red lights, 1 blocked. The 32 routes driven with no infraction are
   (011, 018, 026, 060, 087, 205, 206), which every-tick never does on these routes. Lateral tracking of a reused
   plan through turns degrades. Collisions with other vehicles happen in both modes.
 - Every-4th is 3.5x faster in wall time per route, but changes the failure profile. **Decision: the experiment
-  baseline plans every tick** (`--mode fast`, about 0.12x real time). Untested middle ground: `--plan-every 2`.
+  baseline plans every tick** (`--mode fast`, about 0.12x real time).
+- Every 2nd tick, 12 routes (the 8 lost only with every-4th, plus 4 that both modes pass): DS 80.4, success 6/12.
+  On the 8 routes lost with every-4th it scores DS 70.5 (every tick: 100, every 4th: 47.1). The middle ground
+  keeps most of the lateral failures, so it isn't used either.
