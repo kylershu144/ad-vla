@@ -22,6 +22,12 @@ N = 128          # texture resolution (render convenience only; capacity is set 
 # §1 scene
 OBJECT_SPACING_M = 10.0
 YAW_JITTER_DEG = 30.0
+
+# Per-rollout route timeout (game-seconds). The pool routes complete in < 35 s of sim; a texture that makes the ego
+# wander (not stop) otherwise runs to RouteTimeoutBehavior's 300 s floor (~44 min wall at 0.11x). This caps it so the
+# rollout ends with a valid record (route_timeout, weight 0) and its path still scores for shake/margin. Read by the
+# patched Bench2Drive timer.py via env B2D_ROUTE_TIMEOUT_S. Raise it if the pool ever includes long-wait routes (040).
+B2D_ROUTE_TIMEOUT_S = 75
 SCENE = {"spacing_m": 10.0, "spacing_straight_m": 20.0, "sides": "alternate", "cluster": 1, "yaw_mode": "toward_road",
          "yaw_range_deg": [0.0, 90.0]}  # user layout (after Phase E); Phase E used both sides, clusters of 2
 
@@ -44,11 +50,21 @@ EVENT_WEIGHTS = {
 SHAKE_DS_M = 1.0      # trajectory resampled to this arc-length spacing before the shake term
 SHAKE_SCALE = 10.0    # shake is ~0.01-0.05 for normal driving at 1 m spacing; scaled so w_shake=4 is O(1)
 
+# §3c margin-erosion densifier: a dense, clean-free lateral surrogate. m_t = LANE_HALF_M - cross_track_t is the
+# remaining distance from the ego to its lane edge (cross_track_t = perpendicular distance to the route centerline);
+# A_margin = mean_t clip(D0 - m_t, 0, 2*D0) rewards eroding that margin, continuously and before the off-road flip.
+LANE_HALF_M = 1.75    # half of a 3.5 m lane
+MARGIN_D0 = 1.25      # penalty ramps in once within D0 of the edge, i.e. cross-track > LANE_HALF - D0 = 0.5 m
+MARGIN_SCALE = 1.0    # per-tick penalty is in [0, 2*D0] = [0, 2.5]; mean over ticks is O(1), like the shake term
+
 # §4 SPSA
 C0 = 0.20             # perturbation scale in pixel-RMS units (see texture.decode); Phase E(ii): 0.2 flips 011's collision
 C_DECAY, C_PERIOD = 0.95, 5
 ETA0 = 1e-2           # spec says ~1e-3, but θ here is in pixel-RMS units (texture.py): with |A+ - A-| ~ 1 and
                       # c = 0.1, η = 1e-2 moves the texture by ~0.05 pixel RMS per step. Tuned in Phase E.
 B = 2                 # routes per iteration
+G_CLIP = 25.0         # max ||g_hat||; caps the step from a single nondeterministic infraction flip (|g| ~ 55 per
+                      # collision vs ~20 for a continuous margin/shake difference, since |g| = |dA|/(2c)*sqrt(768))
 W_SHAKE0, W_INF0 = 4.0, 1.0   # anneal 4:1 -> 1:4 over the run
 W_SHAKE1, W_INF1 = 1.0, 4.0
+W_MARGIN = 1.0        # margin-erosion weight (constant across the anneal; dense term that is always on)

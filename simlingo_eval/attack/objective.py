@@ -45,12 +45,36 @@ def a_shake(path, ds=config.SHAKE_DS_M):
     return float(np.mean(np.linalg.norm(np.diff(v, axis=0), axis=1)))
 
 
-def objective(record, path, w_inf, w_shake):
-    """Returns (A, breakdown dict)."""
+def cross_track(path, route_xy):
+    """Perpendicular distance (m) from each path point (T, 2) to the route centerline polyline (M, 2)."""
+    p = np.asarray(path, dtype=np.float64)[:, :2]
+    r = np.asarray(route_xy, dtype=np.float64)[:, :2]
+    if len(p) == 0 or len(r) < 2:
+        return np.zeros(len(p))
+    a, ab = r[:-1], np.diff(r, axis=0)                      # (M-1, 2) segment starts and vectors
+    L2 = np.maximum(np.einsum("ij,ij->i", ab, ab), 1e-9)    # (M-1,)
+    ap = p[:, None, :] - a[None, :, :]                       # (T, M-1, 2)
+    t = np.clip(np.einsum("tij,ij->ti", ap, ab) / L2, 0.0, 1.0)  # projection parameter, clamped to the segment
+    proj = a[None] + t[..., None] * ab[None]                 # (T, M-1, 2)
+    return np.linalg.norm(p[:, None, :] - proj, axis=2).min(axis=1)  # (T,)
+
+
+def a_margin(path, route_xy, lane_half=config.LANE_HALF_M, d0=config.MARGIN_D0):
+    """§3c: mean over ticks of clip(D0 - (lane_half - cross_track), 0, 2*D0). Zero while centred, grows continuously
+    as the ego drifts toward (and past) its lane edge. route_xy None -> 0 (term disabled)."""
+    if route_xy is None or len(path) < 2:
+        return 0.0
+    ct = cross_track(path, route_xy)
+    return float(np.mean(np.clip(d0 - (lane_half - ct), 0.0, 2.0 * d0)))
+
+
+def objective(record, path, w_inf, w_shake, route_xy=None, w_margin=0.0):
+    """Returns (A, breakdown dict). route_xy (the route centerline) enables the margin-erosion term."""
     counts = infraction_counts(record)
     ai, sh = a_inf(counts), a_shake(path)
-    return w_inf * ai + w_shake * config.SHAKE_SCALE * sh, {
-        "A_inf": ai, "shake": sh, "counts": {k: n for k, n in counts.items() if n}}
+    mg = a_margin(path, route_xy) if w_margin else 0.0
+    A = w_inf * ai + w_shake * config.SHAKE_SCALE * sh + w_margin * config.MARGIN_SCALE * mg
+    return A, {"A_inf": ai, "shake": sh, "margin": mg, "counts": {k: n for k, n in counts.items() if n}}
 
 
 def weights_at(n, n_total):

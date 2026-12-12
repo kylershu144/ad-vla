@@ -86,6 +86,35 @@ def test_weight_anneal():
     assert obj.weights_at(0, 60) == (1.0, 4.0) and obj.weights_at(59, 60) == (4.0, 1.0)
 
 
+def test_cross_track_offset_line():
+    route = np.stack([np.linspace(0, 100, 101), np.zeros(101)], 1)  # the x-axis
+    path = np.stack([np.linspace(10, 90, 50), np.full(50, 0.8)], 1)  # parallel, 0.8 m to the side
+    assert np.allclose(obj.cross_track(path, route), 0.8, atol=1e-6)
+
+
+def test_margin_zero_when_centred_and_grows_with_drift():
+    route = np.stack([np.linspace(0, 100, 101), np.zeros(101)], 1)
+    centred = np.stack([np.linspace(10, 90, 50), np.zeros(50)], 1)
+    assert obj.a_margin(centred, route) == 0.0                       # well inside the lane -> no penalty
+    drift = np.stack([np.linspace(10, 90, 50), np.full(50, 1.0)], 1)  # 1 m off: within D0 of the 1.75 m edge
+    on_edge = np.stack([np.linspace(10, 90, 50), np.full(50, 1.75)], 1)
+    off_road = np.stack([np.linspace(10, 90, 50), np.full(50, 3.5)], 1)
+    md, me, mo = obj.a_margin(drift, route), obj.a_margin(on_edge, route), obj.a_margin(off_road, route)
+    assert 0 < md < me < mo                                          # monotone in drift
+    assert abs(me - config.MARGIN_D0) < 1e-6                         # at the edge the margin is exactly D0
+    assert abs(mo - 2 * config.MARGIN_D0) < 1e-6                     # far off-road saturates at 2*D0
+
+
+def test_margin_disabled_without_route_or_weight():
+    rec = {"infractions": {"collisions_vehicle": [{}]}}
+    route = np.stack([np.linspace(0, 100, 101), np.zeros(101)], 1)
+    drift = np.stack([np.linspace(10, 90, 50), np.full(50, 3.5)], 1)
+    a0, br0 = obj.objective(rec, drift, 1.0, 0.0, route_xy=route, w_margin=0.0)  # weight 0 -> off
+    a1, br1 = obj.objective(rec, drift, 1.0, 0.0, route_xy=route, w_margin=1.0)
+    assert br0["margin"] == 0.0 and a0 == 0.8
+    assert br1["margin"] > 0 and a1 > a0
+
+
 if __name__ == "__main__":
     n = 0
     for name, f in list(globals().items()):

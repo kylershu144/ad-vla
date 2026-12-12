@@ -141,3 +141,49 @@ counts parking, shoulder and bike lanes as road, so boards stand beyond them.
 turned from facing the approaching ego toward the road by U(0°, 90°) (90° = face parallel to the street).
 Boards per pool route: 011 3, 017 3, 106 4, 108 3, 087 3, 040 6, 124 6, 113 3 (`bev_alternate/`).
 `pov.py` renders the ego camera every 15 m with the BEV alongside (`pov_alternate/pov.mp4`).
+
+## Convergence insurance: margin-erosion term + gradient clipping (after Phase E(ii))
+Two additions to make training robust to the two problems Phase E(ii) exposed — a sparse objective (A_inf is 0
+unless a discrete infraction fires) and nondeterministic infraction flips (the same texture collides on one 011 run
+and not the next), which inject huge, sign-random gradients.
+
+**1. Margin-erosion term (`objective.a_margin`, §3c).** A dense lateral surrogate: `m_t = LANE_HALF_M - cross_track_t`
+is the ego's remaining distance to its lane edge (`cross_track_t` = perpendicular distance to the route centerline,
+`centerline.py`); `A_margin = mean_t clip(D0 - m_t, 0, 2*D0)`. It is 0 while the car is centred and grows
+continuously as the texture pushes it toward (and past) the edge — nonzero *before* the `outside_route_lanes` flip,
+so the gradient is informative even on iterations with no infraction. Weighted by `W_MARGIN`, route centerline cached
+per route. Unit-tested in `test_pure.py` (cross-track, monotonicity, saturation at 2*D0, disable path).
+
+**2. Gradient clipping (`spsa.py --g-clip`, `config.G_CLIP=25`).** `ĝ = (A+ - A-)/(2c)·Δ` with `||Δ||=sqrt(768)=27.7`,
+so a single collision flip (`|ΔA|≈0.8`) gives `||ĝ||≈55`, vs `~0-20` for a continuous margin/shake difference. Clipping
+`||ĝ||` to 25 caps the step from a flip while leaving continuous-signal steps untouched. Both `g_norm` and `g_norm_raw`
+are logged.
+
+**Convergence test** (`run_convergence.py`, `--run phaseE_conv --iters 18 --pool 011 106 108 --fixed-weights 1 1 1`):
+fixed weights (no anneal) so the only thing that can move A is θ; bookended by a 6-run route-011 collision-rate check
+on θ at the start and on T* at the end. Artifacts in `artifacts/phaseE_conv/` (`convergence.png`, `patch_progression.png`,
+`final_run_011.mp4`, `summary.json`), pushed to git (the SimLingo submodule's `eval_results/` is untracked).
+
+| | start (θ₀, near-grey) | end (T*, 18 iters) |
+|---|---|---|
+| 011 collision rate (n=6) | 0.20 | 0.17 |
+| 011 mean A | 0.425 | 0.420 |
+| 011 mean margin | 4e-5 | 0.010 |
+
+**Result: gradient clipping works; convergence is NOT demonstrated at this budget.**
+- *Clipping engaged on 10 of 18 iterations*, every time a single-arm 011 collision produced a raw `||ĝ||` of
+  43–263 (max 263 at iter 9), each capped to 25 (see `convergence.png` lower panel). Without it, iter 9 alone would
+  have been a ~10x step in a random direction. This is the insurance against flip-driven blow-ups, and it holds.
+- *The margin term is live* — per-arm `A_margin` ranged 0 to 0.57, and the end texture's margin on 011 rose from
+  4e-5 to 0.010, i.e. T* does nudge the ego laterally more than θ₀, just far too little to matter.
+- *But A did not trend up.* The rolling mean of `(A+ + A-)/2` is flat (slope -0.006/iter; 0.96 -> 1.06 end to end
+  inside the noise), and the bookend is unchanged (collision 0.20 -> 0.17, A 0.425 -> 0.420, both within the Phase D
+  noise band). Per-iteration A is dominated by *which* routes are sampled (011 present -> ~1.3-2.3, absent -> ~0.5),
+  which swamps any texture effect at B=2 over a 3-route pool.
+
+**Takeaway for Phase F.** The stabilizers are in place and correct, but 18 iterations at B=2 on this pool do not show
+convergence: the signal-to-noise is too low. Before committing the long run, raise S/N rather than just iterate longer:
+(a) subtract a per-route baseline from A so route-composition noise cancels (common random numbers already share the
+seed; a running per-route mean would remove the sampling swing); (b) average 2-3 repeats per arm to beat the collision
+nondeterminism, or drop 011's bimodal collision from the pool and lean on the dense margin/shake signal; (c) larger B
+or more routes per iteration. The margin term should carry more weight early (it is the only dense, always-on signal).

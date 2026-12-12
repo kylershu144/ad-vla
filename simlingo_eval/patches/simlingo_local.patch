@@ -11,3 +11,26 @@ index 0aa615e..3d1025c 100644
              server = subprocess.Popen(cmd2, shell=True, preexec_fn=os.setsid)
              atexit.register(os.killpg, server.pid, signal.SIGKILL)
  
+diff --git a/Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py b/Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py
+index de5d202..3adc515 100644
+--- a/Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py
++++ b/Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py
+@@ -12,6 +12,7 @@ timeout behavior using the CARLA game time
+ 
+ import datetime
+ import operator
++import os
+ import py_trees
+ 
+ from srunner.scenariomanager.carla_data_provider import CarlaDataProvider
+@@ -164,7 +165,9 @@ class RouteTimeoutBehavior(py_trees.behaviour.Behaviour):
+     Behavior responsible of the route's timeout. With an initial value,
+     it increases every time the agent advanced through the route, and is dependent on the road's speed.
+     """
+-    MIN_TIMEOUT = 300
++    # Floor on the route timeout (game-seconds). Overridable so a wandering/non-progressing ego (which never trips
++    # ActorBlockedTest, since that needs speed < 0.1 m/s) ends with a valid record instead of running ~300 s.
++    MIN_TIMEOUT = int(os.environ.get("B2D_ROUTE_TIMEOUT_S", "300"))
+     TIMEOUT_ROUTE_PERC = 10
+ 
+     def __init__(self, ego_vehicle, route, debug=False, name="RouteTimeoutBehavior"):

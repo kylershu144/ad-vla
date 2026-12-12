@@ -1,0 +1,30 @@
+{
+ "run": "phaseE_conv",
+ "pool": [
+  "011",
+  "106",
+  "108"
+ ],
+ "iters": 18,
+ "fixed_weights": [
+  1.0,
+  1.0,
+  1.0
+ ],
+ "g_clip": 25.0,
+ "start_collision_rate": 0.2,
+ "end_collision_rate": 0.16666666666666666,
+ "start_mean_A": 0.42484700507614803,
+ "end_mean_A": 0.4200110810119528,
+ "start_mean_margin": 3.80660863787717e-05,
+ "end_mean_margin": 0.010094735542594243,
+ "A_mean_first": 1.8796652290476077,
+ "A_mean_last": 1.2549416649005614,
+ "rolling_slope_per_iter": -0.00555687024993863,
+ "A_mean_rolling_first": 0.962176019827267,
+ "A_mean_rolling_last": 1.0595144770773202,
+ "video": {
+  "frames": 291,
+  "video": "/home/kyler/ad-vla/simlingo_eval/attack/artifacts/phaseE_conv/final_run_011.mp4"
+ }
+}
