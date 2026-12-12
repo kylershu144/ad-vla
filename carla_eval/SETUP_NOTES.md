@@ -13,7 +13,7 @@ baseline still has to be rerun after the fixes below; every AutoVLA result so fa
 | Eval harness (`run_eval.py`) | Works end to end. The oracle completes all 20 curated routes. Sim runs faster than real time (9 ms/tick) |
 | Curated routes | 20 Town10 routes with 7 weathers (`routes/town10_curated.json`), regenerated after the route-planner fix |
 | Metrics | Leaderboard Driving Score / RC / penalties, plus Bench2Drive Comfortness and Efficiency |
-| Clean AutoVLA baseline | **Not valid yet.** Rerun on the regenerated routes, with several traffic seeds per route |
+| Clean AutoVLA baseline | **Done** (`results/baseline`, one traffic seed per route): DS 33.4, RC 51 %, 2/20 clean completions |
 | Side-camera A/B | Done: no measurable effect of side yaw 55/90/110° on plan quality, so the default stays 55° |
 
 ### Decisions
@@ -28,10 +28,7 @@ baseline still has to be rerun after the fixes below; every AutoVLA result so fa
   stays visible.
 - **The longitudinal controller stays as is for now**, even though it makes Comfortness low (see Metrics).
 
-### Why the V100 doesn't work
-The CARLA 1.0 package (UE 5.8) ships `VULKAN_SM6` shaders only and checks the GPU against UE's `VP_UE_Vulkan_SM6`
-profile. A V100 (Volta) fails with *"Vulkan device could not be created at the project's supported feature levels"*:
-the driver lacks mesh shaders, VRS and `VK_EXT_mutable_descriptor_type`. An L4 (Ada) works.
+
 
 ## Rebuilding on a new VM (L4, Ubuntu 22.04, 32 GB RAM)
 
@@ -73,6 +70,8 @@ All commands from the repo root, with `export PYTHONPATH=~/carla/Carla-1.0-Linux
 | Shadow mode (oracle drives, AutoVLA plans logged) | add `--shadow` (and usually `--vehicles 0`) |
 | Side-camera A/B | `bash carla_eval/ab_side_yaw.sh 55 90 110` |
 | Plan vs route / tracking / jitter diagnosis | `.venv/bin/python carla_eval/diagnose_runs.py results/<run> ...` |
+| Videos from a run's saved frames | `.venv/bin/python carla_eval/make_videos.py results/<run>` writes `<run>/videos/` (2x speed) |
+| Epic vs High A/B | `bash carla_eval/ab_quality.sh` |
 | Bird's-eye route maps | `.venv/bin/python carla_eval/plot_routes.py [--run results/<run>]` writes `results/route_maps/` |
 | Regenerate routes | `.venv/bin/python carla_eval/curate_routes.py --out carla_eval/routes/town10_curated.json` |
 
@@ -137,7 +136,10 @@ large rounded corners (90° curves), where NAVSIM would issue a turn command (se
 2. **Start deadlock:** the "wait then go" plan never executed, so the creep rule was added.
 3. **VRAM:** CARLA at Epic peaks ~13.7 GB with 3 cameras and 30 vehicles, and with the ~9 GB policy it hit a Vulkan OOM
    (`VulkanMemory.cpp ... Out Of Memory`). High peaks ~11.5 GB and looks nearly identical at the model's input size.
-   CARLA keeps the VRAM it grew into after a client disconnects, so restart it before each eval. Capping the texture
+   CARLA keeps the VRAM it grew into after a client disconnects, so restart it before each eval.
+   **Epic vs High** (`ab_quality.sh`, shadow mode, 6 routes, paired on identical states): Epic is not better. Its +5 s
+   plan error is 0.37 m *higher* (95 % CI +0.07 to +0.69), and 0.16-0.17 m higher on turns at +2 s. That is small next
+   to the 2-5 m errors, so rendering quality is not what limits the baseline. Keep High. Capping the texture
    pool had no effect (`-dpcvars`, `-ExecCmds`, and a user `Engine.ini`, which UE deletes on startup), and camera
    resolution barely matters (960x540 vs 480x270: 14.5 vs 13.8 GB). The policy also dropped a 3 GB load-time spike
    (`mean_resizing=False`; the checkpoint overwrites those rows).
@@ -167,9 +169,13 @@ large rounded corners (90° curves), where NAVSIM would issue a turn command (se
      5.8/4.7/4.8 m.
    - Conclusion: plans barely depend on the side views. Keep 55°. The model plausibly leans on the front camera.
 2. **Acceleration:** was a mismatch, now fixed (vector magnitude).
-3. **Driving command: partial mismatch, open.** NAVSIM's command comes from the route and "covers turns, lane changes
-   and sharp curves" (`navsim/docs/agents.md:79`). Ours only fires at junction turns, so Town10's big curves get
-   `keep forward`.
+3. **Driving command: curves now included (`--curve-cmd-deg 30`, default).** NAVSIM's command comes from the route
+   and "covers turns, lane changes and sharp curves" (`navsim/docs/agents.md:79`). Ours fired only at junction turns.
+   A road curve whose heading changes > 30° within the look-ahead now also gives `turn left/right`.
+   - **A/B** (`ab_curve_cmd.sh`, shadow mode, curve routes 2, 3, 9, 5, 6, 14, paired on identical states): on the 90
+     steps whose command changed, the +5 s plan error fell by 1.96 m (95 % CI -2.89 to -1.03) and the +2 s error by
+     0.26 m. Unchanged steps showed no difference.
+   - Lane changes are still not commanded (the curated routes have none).
 4. **Matches:** history order and rate, image path and processing (no crop or undistortion, RGB, 16:9), prompt and
    camera order (the GRPO-stage prompt), output decoding and frame, velocity.
 
@@ -221,7 +227,43 @@ Plain `generate` was 3.0 s per call: preprocessing 0.23 s, ViT 0.58 s (SDPA), pr
 - The CARLA log for detached servers is `/tmp/carla-ue58-2000.log`. A crash there reads `Signal 11` after
   `LowLevelFatalError`.
 
-## Results so far (all superseded; kept for reference)
+## Clean baseline (2026-12-03)
+`results/baseline`: 20 curated routes, one traffic seed each (`seed*1000 + id`), CARLA High, curve commands on (30°),
+side yaw 55°, fast decoding.
+
+| Metric | Value |
+|---|---|
+| Driving Score | **33.4** (straight 42.7, right 35.1, left 19.2) |
+| Route Completion / infraction penalty | 51.0 % / 0.60 |
+| Success rate | 10 % (routes 3 and 14 completed cleanly) |
+| Comfortness | 86.4 % (also 86.4 % with the B2D-script variant) |
+| Efficiency | 70.0 % of surrounding traffic speed |
+| Ends | 16 blocked, 2 route deviation, 2 completed |
+| Infractions | 15 vehicle collisions, 5 static, 2 red lights; 41 creeps |
+
+- **Collisions:** most routes end with a vehicle or static collision followed by being stuck. The first three
+  baseline collisions (routes 0-2) were head-on with oncoming traffic: AutoVLA had drifted over the centre line.
+- **Creep:** only 2 of the 20 collisions come within 3 s of a creep, so the creep rule is not a major cause.
+- **Per-weather scores** (19-51) rest on ~3 routes each, so they are mostly route-to-route variance with one seed.
+- **Comfort:** AutoVLA's 86 % is far above the oracle's 12.5 % because it drives slowly and gently; the oracle's
+  6 m/s exposes the controller's jerk.
+
+### Wrong-side driving (diagnosed 2026-12-03)
+- **Size:** `wrong_side.py` puts the ego in an opposing lane on **31 %** of non-junction policy steps (15 of 20
+  routes). 18 of 19 crossings start under `keep forward`, and 9 are followed by the route's first collision within 15 s.
+- **Mirror test** (`--mirror`: images flipped, side cameras and turn commands swapped, plan mirrored back; shadow mode,
+  6 routes, paired with `shadow_qualityHigh`): the bias stays on the **model's own left** in both worlds.
+  - Keep-forward +5 s mean lateral offset: +0.87 m normal and -0.47 m real-world when mirrored (+0.47 m in the
+    model's frame).
+  - Plans ending > 1.5 m left / right: 32 % / 19 % normal, 23 % / 28 % mirrored.
+  - Mirroring doesn't help overall: +0.30 m worse at +5 s, +1.17 m worse on left turns.
+  - So it is not a learned keep-left rule reacting to the scene (e.g. Singapore data). It is a ~0.5-0.9 m leftward bias
+    in the model's frame at +5 s that ignores the road layout.
+- **Mechanism:** replanning every 0.5 s and executing each plan's start, the small per-plan offset integrates to a lane
+  width over tens of seconds. Tracking error is only 0.1-0.3 m, so the controller isn't adding it. The source (training
+  statistics, action codebook) can't be checked locally.
+
+## Earlier results (superseded; kept for reference)
 | Dir | What | Caveat |
 |---|---|---|
 | `results/archive/clean_random_seed0` | random routes 0-4: DS 84, 11, 17, 2, 11 | before warm-up / route fixes |
@@ -233,7 +275,7 @@ Plain `generate` was 3.0 s per call: preprocessing 0.23 s, ViT 0.58 s (SDPA), pr
 ## Next steps
 1. ~~Side-camera A/B~~ Done: no effect, so keep 55°. Optional check: blank the side cameras in shadow mode to see
    whether the model uses them at all, which matters for where a roadside patch must appear.
-2. Decide whether to make turn commands also cover sharp curves (audit item 3).
-3. Clean baseline on the curated routes with several traffic seeds per route.
+2. ~~Turn commands for sharp curves~~ Done: on by default (30°), because it improved plans on curves.
+3. ~~Clean baseline~~ Done with one seed per route (above). More seeds per route would tighten the per-route numbers.
 4. Patch generation (Method 1, offline SPSA on recorded frames; `log.json` has per-step action-token log-probs), then
    closed-loop evaluation of the patched object.
