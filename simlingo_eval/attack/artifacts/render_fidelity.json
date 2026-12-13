@@ -3,55 +3,55 @@
   "rid": "087",
   "step": 231,
   "coverage": 0.1306,
-  "domain_gap_alat_m": -2.286,
-  "domain_gap_maxdiff_m": 0.3125,
-  "determinism_alat_m": -0.4272,
+  "domain_gap_alat_m": -2.434,
+  "domain_gap_maxdiff_m": 0.375,
+  "determinism_alat_m": -0.035,
   "determinism_maxdiff_m": 0.0625,
-  "pix_real_vs_render": 13.6,
-  "pix_render_determinism": 0.68
+  "pix_real_vs_render": 14.8,
+  "pix_render_determinism": 0.86
  },
  {
   "rid": "011",
   "step": 256,
   "coverage": 0.0976,
-  "domain_gap_alat_m": -0.56,
-  "domain_gap_maxdiff_m": 0.1406,
-  "determinism_alat_m": -0.0027,
+  "domain_gap_alat_m": -0.52,
+  "domain_gap_maxdiff_m": 0.125,
+  "determinism_alat_m": 0.0218,
   "determinism_maxdiff_m": 0.0625,
-  "pix_real_vs_render": 9.0,
-  "pix_render_determinism": 1.28
+  "pix_real_vs_render": 11.3,
+  "pix_render_determinism": 1.4
  },
  {
   "rid": "108",
   "step": 61,
   "coverage": 0.0886,
-  "domain_gap_alat_m": -0.18,
-  "domain_gap_maxdiff_m": 0.625,
-  "determinism_alat_m": -0.0603,
-  "determinism_maxdiff_m": 0.0938,
-  "pix_real_vs_render": 6.8,
-  "pix_render_determinism": 1.07
+  "domain_gap_alat_m": -0.176,
+  "domain_gap_maxdiff_m": 0.875,
+  "determinism_alat_m": 0.0099,
+  "determinism_maxdiff_m": 0.0625,
+  "pix_real_vs_render": 6.7,
+  "pix_render_determinism": 0.98
  },
  {
   "rid": "017",
   "step": 76,
   "coverage": 0.083,
-  "domain_gap_alat_m": 4.361,
-  "domain_gap_maxdiff_m": 1.2812,
-  "determinism_alat_m": 0.0314,
-  "determinism_maxdiff_m": 0.0049,
-  "pix_real_vs_render": 10.2,
-  "pix_render_determinism": 1.4
+  "domain_gap_alat_m": 4.106,
+  "domain_gap_maxdiff_m": 1.2188,
+  "determinism_alat_m": -0.0036,
+  "determinism_maxdiff_m": 0.0938,
+  "pix_real_vs_render": 11.4,
+  "pix_render_determinism": 1.46
  },
  {
   "rid": "113",
   "step": 281,
   "coverage": 0.0482,
-  "domain_gap_alat_m": -0.221,
+  "domain_gap_alat_m": -0.212,
   "domain_gap_maxdiff_m": 0.25,
-  "determinism_alat_m": 0.0804,
-  "determinism_maxdiff_m": 0.0625,
-  "pix_real_vs_render": 10.1,
-  "pix_render_determinism": 1.82
+  "determinism_alat_m": -0.0277,
+  "determinism_maxdiff_m": 0.125,
+  "pix_real_vs_render": 10.2,
+  "pix_render_determinism": 1.8
  }
 ]

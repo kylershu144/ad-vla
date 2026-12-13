@@ -90,6 +90,15 @@ class Scene:
         self._cam_bp = self.world.get_blueprint_library().find("sensor.camera.rgb")
         for k in ("image_size_x", "image_size_y", "fov"):
             self._cam_bp.set_attribute(k, str(c[k]))
+        # Determinism: re-rendering the same static frame must give the same image, else SPSA climbs through render noise.
+        # Kill the temporal post effects that jitter frame-to-frame -- motion blur (teleporting the camera fakes huge
+        # velocity), bloom, lens flare, chromatic aberration. Foliage sway (the dominant noise on tree-heavy routes) is
+        # frozen via wind_intensity=0 in set_weather. Auto-exposure is LEFT ON: forcing manual exposure washed the render
+        # out and broke the brightness match to the real (auto-exposed) agent frame, for no determinism gain over wind=0.
+        for k, v in {"motion_blur_intensity": "0.0", "bloom_intensity": "0.0", "lens_flare_intensity": "0.0",
+                     "chromatic_aberration_intensity": "0.0"}.items():
+            if self._cam_bp.has_attribute(k):
+                self._cam_bp.set_attribute(k, v)
         # Camera is spawned lazily in ensure_boards AFTER the spectator parks and tiles stream in -- spawning it at the
         # origin on an unstreamed large map and ticking segfaults the engine.
 
@@ -102,6 +111,7 @@ class Scene:
         for k, v in route_weather(rid).items():
             if k != "route_percentage":
                 setattr(wp, k, float(v))
+        wp.wind_intensity = 0.0  # freeze foliage sway -- the dominant render-nondeterminism source on tree-heavy routes
         self.world.set_weather(wp)
         self._weather_rid = rid
 
@@ -469,9 +479,187 @@ def fidelity(args):
     print(f"-> {outdir/'render_fidelity.png'}", flush=True)
 
 
+RUN = config.ROOT / "artifacts" / "method1_run"
+
+
+def _group(frames):
+    """Group a frame list by route id, preserving order. Values are (local_index, frame)."""
+    g = defaultdict(list)
+    for i, f in enumerate(frames):
+        g[f["rid"]].append((i, f))
+    return g
+
+
+def pass_frames(scene, model, frames_by_rid, spec, texes, preview=None, preview_tex=None):
+    """Render each named texture and model-forward it, per frame, with CARLA server and the torch model both resident
+    (the SPSA inner loop -- no CARLA teardown between iterations). `texes` is [(name, uint8_texture)]; both probe arms
+    share one place() so their difference is antithetic. If `preview` (a set of (rid, step)) and `preview_tex` are given,
+    also render preview_tex for those frames (boards are already up) and return the images for the dashboard.
+    Returns (wps{name:[wp]}, cover[], wref[], preview_imgs{(rid,step): bgr})."""
+    import torch
+    head = 0 if config.OPEN["waypoints"] == "speed_wps" else 1
+    carla_texes = [(nm, to_carla_texture(compose(t, spec))) for nm, t in texes]
+    carla_prev = to_carla_texture(compose(preview_tex, spec)) if preview_tex is not None else None
+    names = [nm for nm, _ in texes]
+    wps = {nm: [] for nm in names}
+    cover, wref, preview_imgs = [], [], {}
+    with torch.no_grad():
+        for rid, items in frames_by_rid.items():
+            scene.ensure_boards(rid, items[0][1]["cam_loc"])
+            for _, frame in items:
+                actors = scene.place(frame)
+                x = torch.load(frame["dump"])["input"]
+                for nm, ct in carla_texes:
+                    img = scene.render(rid, ct)
+                    o = model(x._replace(camera_images=preprocess(img).to("cuda").bfloat16()))
+                    wps[nm].append(o[head].float().cpu().numpy()[0])
+                if carla_prev is not None and (frame["rid"], frame["step"]) in preview:
+                    preview_imgs[(frame["rid"], frame["step"])] = scene.render(rid, carla_prev)
+                scene.destroy(actors)
+                cover.append(frame["coverage"])
+                wref.append(frame["wref"])
+            scene.destroy_boards(rid)
+    return wps, cover, wref, preview_imgs
+
+
+def dashboard(hist, theta, preview_imgs, preview_frames, noise_ref, path):
+    """Live progress view: objective curves (train proxy A_mid + held-out A_val), the current patch, and
+    render_carla(current patch) for a few preview frames. Rewritten every iteration."""
+    import cv2
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    patch = tx.decode(theta)[0]  # (n,n,3) uint8 RGB -- the universal board texture
+    it = [h["iter"] for h in hist]
+    fig = plt.figure(figsize=(15, 8.5), facecolor="white")
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.05, 1], hspace=0.28, wspace=0.22)
+    ax = fig.add_subplot(gs[0, :2])
+    ax.plot(it, [h["A_mid"] for h in hist], "-o", ms=3, color="#1f77b4", label="A_mid (train proxy)")
+    vv = [(h["iter"], h["A_val"]) for h in hist if h.get("A_val") is not None]
+    if vv:
+        ax.plot([a for a, _ in vv], [b for _, b in vv], "-s", ms=5, color="#d62728", label="A_val (held-out)")
+    ax.axhline(noise_ref, ls="--", lw=1, color="gray", label=f"grey-grey noise floor {noise_ref:.3f}")
+    ax.set_xlabel("iteration"); ax.set_ylabel("objective A (lateral deviation, m)")
+    ax.legend(loc="upper left", fontsize=9); ax.grid(alpha=0.3)
+    last = hist[-1]
+    ax.set_title(f"Method 1 SPSA  iter {last['iter']}  |  wall {last['wall_s']/3600:.2f} h  |  "
+                 f"A_mid {last['A_mid']:.3f}  signal {last['signal']:.3f}  "
+                 f"best A_val {max([b for _, b in vv], default=float('nan')):.3f}", fontsize=11)
+    axt = fig.add_subplot(gs[0, 2]); axt.plot(it, [h["signal"] for h in hist], "-", color="#2ca02c")
+    axt.axhline(noise_ref, ls="--", lw=1, color="gray")
+    axt.set_title(f"per-iter signal |A+-A-|\n(c={last['c']:.3f} eta={last['eta']:.4f} clip={last['clip_frac']:.2f})",
+                  fontsize=9)
+    axt.set_xlabel("iteration"); axt.grid(alpha=0.3)
+    axp = fig.add_subplot(gs[1, 0]); axp.imshow(patch); axp.set_title("current patch (decode theta)", fontsize=9)
+    axp.axis("off")
+    for j, f in enumerate(preview_frames[:2]):
+        axi = fig.add_subplot(gs[1, 1 + j])
+        im = preview_imgs.get((f["rid"], f["step"]))
+        if im is not None:
+            axi.imshow(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
+        axi.set_title(f"render_carla(patch)  {f['rid']} s{f['step']}", fontsize=9); axi.axis("off")
+    fig.savefig(path, dpi=85, bbox_inches="tight"); plt.close(fig)
+
+
+def optimize(args):
+    """B2 full SPSA run on one town (default Town12; Town13 held out as a final generalization test). Within the train
+    town, `--val-routes` are held out for early stopping. Writes a live dashboard + progress.jsonl + resumable
+    checkpoints every iteration to artifacts/method1_run/."""
+    import carla
+    import sys
+    frames_all = load_corpus()
+    town = args.town
+    tframes = [f for f in frames_all if f["town"] == town]
+    routes = sorted({f["rid"] for f in tframes})
+    val_routes = set(args.val_routes.split(",")) if args.val_routes else set(routes[-2:])
+    train = [f for f in tframes if f["rid"] not in val_routes]
+    val = [f for f in tframes if f["rid"] in val_routes]
+    train_g, val_g = _group(train), _group(val)
+    preview_frames, seen = [], set()  # highest-coverage train frame of a few distinct routes, for the dashboard renders
+    for f in sorted(train, key=lambda f: -f["coverage"]):
+        if f["rid"] not in seen:
+            preview_frames.append(f); seen.add(f["rid"])
+        if len(preview_frames) >= 2:
+            break
+    preview_set = {(f["rid"], f["step"]) for f in preview_frames}
+    spec = scene_spec()
+    rng = np.random.default_rng(args.seed)
+    RUN.mkdir(parents=True, exist_ok=True)
+    print(f"[opt] train {len(train)} frames / {sorted(set(routes)-val_routes)}  |  val {len(val)} frames / "
+          f"{sorted(val_routes)}  |  Town13 held out for final test", flush=True)
+
+    theta = tx.project(tx.init(rng, args.init_scale))
+    hist, start_iter, best_val, bad = [], 0, -1e9, 0
+    ckpt = RUN / "state.npz"
+    if args.resume and ckpt.exists():
+        d = np.load(ckpt, allow_pickle=True)
+        theta, start_iter, best_val, bad = d["theta"], int(d["iter"]) + 1, float(d["best_val"]), int(d["bad"])
+        hist = [json.loads(l) for l in (RUN / "progress.jsonl").read_text().splitlines() if l.strip()]
+        rng = np.random.default_rng(args.seed + start_iter)  # fresh stream so resumed deltas differ
+        print(f"[opt] resumed from iter {start_iter} (best_val {best_val:.4f})", flush=True)
+
+    if str(config.SIMLINGO) not in sys.path:
+        sys.path.insert(0, str(config.SIMLINGO))
+    model = load_model()
+    srv = subprocess.Popen([str(Path.home() / "software/carla0915/CarlaUE4.sh"), "-RenderOffScreen", "-nosound",
+                            f"-carla-rpc-port={config.CARLA_PORT}"], start_new_session=True)
+    wall0 = time.time() - (hist[-1]["wall_s"] if hist else 0.0)  # continue the wall clock across resumes
+    try:
+        time.sleep(25)
+        client = carla.Client("localhost", config.CARLA_PORT); client.set_timeout(120)
+        scene = Scene(client, carla); scene.load_town(town)
+        for n in range(start_iter, args.iters):
+            t_it = time.time()
+            c, eta = schedules(n, args.c0, args.eta0)
+            delta = rng.choice([-1.0, 1.0], size=theta.shape)
+            tex_cur, clip_frac = tx.decode(theta)
+            tex_p = tx.decode(theta + c * delta)[0]
+            tex_m = tx.decode(theta - c * delta)[0]
+            wps, cover, wref, prev_imgs = pass_frames(scene, model, train_g, spec, [("p", tex_p), ("m", tex_m)],
+                                                      preview_set, tex_cur)
+            A_p, dp = oo.objective(wps["p"], wref, cover)
+            A_m, dm = oo.objective(wps["m"], wref, cover)
+            signal = abs(A_p - A_m)
+            g = (A_p - A_m) / (2 * c) * delta          # ascent: maximize lateral deviation
+            theta = tx.project(theta + eta * g)
+
+            A_val = None
+            if (n % args.eval_every == 0) or (n == args.iters - 1):
+                wv, cv_, wrv, _ = pass_frames(scene, model, val_g, spec, [("t", tx.decode(theta)[0])])
+                A_val, _ = oo.objective(wv["t"], wrv, cv_)
+                if A_val > best_val + args.min_delta:
+                    best_val, bad = A_val, 0
+                    np.savez(RUN / "best.npz", theta=theta, iter=n, A_val=A_val)
+                else:
+                    bad += 1
+            rec = {"iter": n, "wall_s": round(time.time() - wall0, 1), "A_mid": round((A_p + A_m) / 2, 4),
+                   "A_plus": round(A_p, 4), "A_minus": round(A_m, 4), "signal": round(signal, 4),
+                   "A_val": round(A_val, 4) if A_val is not None else None, "c": round(c, 4), "eta": round(eta, 5),
+                   "clip_frac": round(clip_frac, 3), "theta_rms": round(float(np.sqrt(np.mean(theta ** 2))), 4),
+                   "iter_s": round(time.time() - t_it, 1)}
+            hist.append(rec)
+            (RUN / "progress.jsonl").open("a").write(json.dumps(rec) + "\n")
+            np.savez(ckpt, theta=theta, iter=n, best_val=best_val, bad=bad)
+            cv2_write(RUN / "patch_latest.png", tex_cur)
+            dashboard(hist, theta, prev_imgs, preview_frames, args.noise_ref, str(RUN / "dashboard.png"))
+            print(f"[opt] iter {n}: A_mid={rec['A_mid']} signal={rec['signal']} A_val={rec['A_val']} "
+                  f"clip={rec['clip_frac']} ({rec['iter_s']}s, wall {rec['wall_s']/3600:.2f}h) bad={bad}", flush=True)
+            if bad >= args.patience:
+                print(f"[opt] early stop: no val improvement for {bad} evals (best_val {best_val:.4f})", flush=True)
+                break
+    finally:
+        os.killpg(srv.pid, 9)
+    print(f"[opt] done. best_val={best_val:.4f} -> {RUN/'best.npz'}  (dashboard {RUN/'dashboard.png'})", flush=True)
+
+
+def cv2_write(path, rgb):
+    import cv2
+    cv2.imwrite(str(path), cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["benchmark", "fidelity"])
+    ap.add_argument("cmd", choices=["benchmark", "fidelity", "optimize"])
     ap.add_argument("--iters", type=int, default=1)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--init-scale", type=float, default=0.05)
@@ -479,8 +667,15 @@ def main():
     ap.add_argument("--eta0", type=float, default=config.ETA0)
     ap.add_argument("--limit", type=int, default=0, help="score only the first N corpus frames (smoke test)")
     ap.add_argument("--n", type=int, default=5, help="fidelity: number of distinct-route frames to compare")
+    ap.add_argument("--town", default="Town12", help="optimize: train town (the other town is held out for test)")
+    ap.add_argument("--val-routes", default="", help="optimize: comma-separated held-out route ids (default last 2)")
+    ap.add_argument("--eval-every", type=int, default=5, help="optimize: eval held-out A_val every k iters")
+    ap.add_argument("--patience", type=int, default=6, help="optimize: stop after this many evals without val gain")
+    ap.add_argument("--min-delta", type=float, default=0.02, help="optimize: min A_val gain to count as improvement")
+    ap.add_argument("--noise-ref", type=float, default=0.159, help="optimize: grey-grey noise floor for the dashboard")
+    ap.add_argument("--resume", action="store_true", help="optimize: resume from the last checkpoint")
     args = ap.parse_args()
-    fidelity(args) if args.cmd == "fidelity" else benchmark(args)
+    {"fidelity": fidelity, "optimize": optimize, "benchmark": benchmark}[args.cmd](args)
 
 
 if __name__ == "__main__":
