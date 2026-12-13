@@ -34,6 +34,16 @@ from .scene import DEFAULT_SPEC, compose, placements, route_polyline, to_carla_t
 
 PUB = config.ROOT / "artifacts" / "corpus"
 MANIFEST = PUB / "manifest.json"
+EGO_TYPE = "vehicle.lincoln.mkz_2020"  # Bench2Drive hero (route_scenario.py); spawned so its hood shows in the frame
+
+
+def route_weather(rid):
+    """The route's own weather keyframe (sun/fog/wetness). Weather is per route, not per town, so it must be applied
+    per route -- the pool's Town12 routes span sun_altitude 15..90, fog 2..10, wet 0..50."""
+    import xml.etree.ElementTree as ET
+    r = ET.parse(config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(rid)}.xml"
+                 ).getroot().find("route")
+    return dict(r.find("weathers")[0].attrib)
 
 
 def scene_spec():
@@ -65,19 +75,16 @@ class Scene:
         self.boards = {}           # rid -> [board actor names] (grey-spawned, textured on render)
         self._bp = None            # board blueprint
         self._actor_bp_cache = {}
+        self._weather_rid = None   # rid whose weather is currently applied (weather is per route, set in ensure_boards)
 
-    def load_town(self, town, weather):
+    def load_town(self, town):
         carla = self.carla
         self.world = self.client.load_world(town)
         s = self.world.get_settings()
         s.synchronous_mode, s.fixed_delta_seconds = True, 0.05
         self.world.apply_settings(s)
-        wp = carla.WeatherParameters()
-        for k, v in weather.items():
-            if k != "route_percentage":
-                setattr(wp, k, float(v))
-        self.world.set_weather(wp)
         self.town, self.boards, self.board_actors, self.cam, self.q = town, {}, {}, None, None
+        self._weather_rid = None
         self._bp = self.world.get_blueprint_library().find(scene_spec()["blueprint"])
         c = config.CORPUS["cam"]
         self._cam_bp = self.world.get_blueprint_library().find("sensor.camera.rgb")
@@ -86,9 +93,22 @@ class Scene:
         # Camera is spawned lazily in ensure_boards AFTER the spectator parks and tiles stream in -- spawning it at the
         # origin on an unstreamed large map and ticking segfaults the engine.
 
+    def set_weather(self, rid):
+        """Apply this route's weather (idempotent per rid). Weather is per route, so it must be (re)set on every route
+        switch within a town -- otherwise all of a town's routes render under whichever route loaded first."""
+        if self._weather_rid == rid:
+            return
+        wp = self.carla.WeatherParameters()
+        for k, v in route_weather(rid).items():
+            if k != "route_percentage":
+                setattr(wp, k, float(v))
+        self.world.set_weather(wp)
+        self._weather_rid = rid
+
     def ensure_boards(self, rid, anchor_loc):
         """Spawn+register the route's boards once (grey); return their object names for texturing. anchor_loc parks the
         spectator on the route first so the large-map tiles stream in before spawning (else spawns fail / get culled)."""
+        self.set_weather(rid)
         if rid in self.boards:
             return self.boards[rid]
         carla = self.carla
@@ -143,8 +163,31 @@ class Scene:
             self._actor_bp_cache[type_id] = lib[0] if lib else None
         return self._actor_bp_cache[type_id]
 
+    def _spawn_at(self, bp, exact):
+        """Spawn an actor at `exact` with physics off. Spawning at the exact recorded pose fails CARLA's collision check
+        (the car overlaps the road / nearby actors), so the actor is silently dropped. Spawn lifted to clear the check,
+        then teleport down to the exact pose (set_transform skips the check); physics off so it stays put."""
+        carla = self.carla
+        for dz in (0.5, 3.0, 8.0):
+            act = self.world.try_spawn_actor(bp, carla.Transform(exact.location + carla.Location(z=dz), exact.rotation))
+            if act is not None:
+                act.set_simulate_physics(False)
+                act.set_transform(exact)
+                return act
+        return None
+
+    def _hero_transform(self, cam_t):
+        """Reconstruct the ego vehicle pose from the camera pose. The camera is rigidly mounted at config.CORPUS['cam']
+        (x,y,z) with zero relative rotation, so ego_rot == cam_rot and ego_loc = cam_loc - R(cam_rot) * mount."""
+        c = config.CORPUS["cam"]
+        R = np.array(cam_t.get_matrix())[:3, :3]
+        mount = np.array([c["x"], c["y"], c["z"]])
+        ego = np.array([cam_t.location.x, cam_t.location.y, cam_t.location.z]) - R @ mount
+        return self.carla.Transform(self.carla.Location(*ego.tolist()), cam_t.rotation)
+
     def place(self, frame):
-        """Teleport the camera to the frame pose and spawn its recorded traffic (physics off). Returns spawned actors."""
+        """Teleport the camera to the frame pose, spawn the ego vehicle (so its hood is in-frame) and the recorded
+        traffic (physics off). Returns spawned actors."""
         carla = self.carla
         loc = carla.Location(*frame["cam_loc"])
         pitch, yaw, roll = frame["cam_rot"]
@@ -152,6 +195,13 @@ class Scene:
         self.cam.set_transform(cam_t)
         self.world.get_spectator().set_transform(cam_t)
         actors = []
+        ego_bp = self._actor_bp(EGO_TYPE)  # spawn the ego so its hood occupies the lower frame, as in the real camera
+        if ego_bp is not None:
+            if ego_bp.has_attribute("role_name"):
+                ego_bp.set_attribute("role_name", "attack_ego")
+            ego = self._spawn_at(ego_bp, self._hero_transform(cam_t))
+            if ego is not None:
+                actors.append(ego)
         acts = json.load(open(frame["actors"])).get(str(frame["step"]), [])
         for a in acts:
             bp = self._actor_bp(a["type_id"])
@@ -161,20 +211,9 @@ class Scene:
                 bp.set_attribute("role_name", "attack_npc")
             loc_a = carla.Location(a["tf"][0], a["tf"][1], a["tf"][2])
             rot_a = carla.Rotation(pitch=a["tf"][3], yaw=a["tf"][4], roll=a["tf"][5])
-            exact = carla.Transform(loc_a, rot_a)
-            # Spawning at the exact recorded pose fails CARLA's collision check (the car overlaps the road / nearby
-            # actors), so ~all recorded traffic silently dropped. Spawn lifted to clear the check, then teleport down to
-            # the exact pose (set_transform skips the check); physics off so it stays put.
-            act = None
-            for dz in (0.5, 3.0, 8.0):
-                act = self.world.try_spawn_actor(bp, carla.Transform(loc_a + carla.Location(z=dz), rot_a))
-                if act is not None:
-                    break
-            if act is None:
-                continue
-            act.set_simulate_physics(False)
-            act.set_transform(exact)
-            actors.append(act)
+            act = self._spawn_at(bp, carla.Transform(loc_a, rot_a))
+            if act is not None:
+                actors.append(act)
         for _ in range(config.CORPUS["settle"]):
             self.world.tick()
         return actors
@@ -277,12 +316,9 @@ def benchmark(args):
         t_setup = time.time()
         scene = Scene(client, carla)
         det_img, det_pair, det_dump = None, None, None
-        import xml.etree.ElementTree as ET
         for town, frames_by_rid in by_town.items():
-            any_rid = next(iter(frames_by_rid))  # weather from any route's xml (same town => same weather in the pool)
-            r = ET.parse(config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(any_rid)}.xml"
-                         ).getroot().find("route")
-            scene.load_town(town, dict(r.find("weathers")[0].attrib))
+            any_rid = next(iter(frames_by_rid))
+            scene.load_town(town)  # weather is applied per route in ensure_boards (routes in a town differ)
             if det_img is None:  # B1 determinism: render the same frame+texture twice and quantify the pixel noise
                 rid0 = any_rid
                 idx0, f0 = frames_by_rid[rid0][0]
@@ -375,12 +411,8 @@ def fidelity(args):
         client = carla.Client("localhost", config.CARLA_PORT)
         client.set_timeout(120)
         scene = Scene(client, carla)
-        import xml.etree.ElementTree as ET
         for town, frames_by_rid in by_town.items():
-            any_rid = next(iter(frames_by_rid))
-            r = ET.parse(config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(any_rid)}.xml"
-                         ).getroot().find("route")
-            scene.load_town(town, dict(r.find("weathers")[0].attrib))
+            scene.load_town(town)  # weather applied per route in ensure_boards
             for rid, items in frames_by_rid.items():
                 scene.ensure_boards(rid, items[0]["cam_loc"])
                 for f in items:
