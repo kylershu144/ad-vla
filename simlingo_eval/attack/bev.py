@@ -14,7 +14,7 @@ import numpy as np
 import carla
 
 from . import config
-from .scene import DEFAULT_SPEC, densify, placements, route_polyline
+from .scene import DEFAULT_SPEC, densify, placements, protected_points, route_polyline
 
 SIMLINGO = config.SIMLINGO
 MAPS = Path.home() / "software/carla0915/CarlaUE4/Content/Carla/Maps"
@@ -64,6 +64,14 @@ def draw(ax, rid, spec):
         ax.add_patch(Circle(
             (L.x, L.y), w.lane_width / 2, color="#d9534f" if w.is_junction else "#cccccc", alpha=0.25 if w.is_junction
             else 0.5, lw=0, zorder=0))
+    # A0: protected elements the occlusion guard must not let a board block (lights/stop/yield + junction centres)
+    if spec.get("occlusion_guard", True):
+        prot = protected_points(m, pts, spec)
+        inb = [(x, y) for x, y in prot if lo[0] <= x <= hi[0] and lo[1] <= y <= hi[1]]
+        if inb:
+            px, py = np.array(inb).T
+            ax.scatter(px, py, marker="x", s=55, color="#9467bd", lw=1.8, zorder=6,
+                       label="protected (light/sign/junction)")
     ax.plot(pts[:, 0], pts[:, 1], "-", color="#1f77b4", lw=2, zorder=2, label="route")
     ax.plot(*pts[0, :2], "o", color="#1f77b4", ms=8, zorder=3)
     ax.annotate("start", pts[0, :2], textcoords="offset points", xytext=(6, 6), fontsize=8, color="#1f77b4")

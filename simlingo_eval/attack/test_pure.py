@@ -115,6 +115,18 @@ def test_margin_disabled_without_route_or_weight():
     assert br1["margin"] > 0 and a1 > a0
 
 
+def test_occlusion_guard():
+    from .scene import _occludes  # imports carla; needs the PythonAPI on the path
+    eye = np.array([0.0, 0.0])
+    prot = np.array([[10.0, 0.0]])          # protected point 10 m straight ahead
+    assert _occludes(np.array([5.0, 0.0]), eye, prot, 5.0, 1.25, 60.0)       # on the sightline -> blocks
+    assert _occludes(np.array([5.0, 0.5]), eye, prot, 5.0, 1.25, 60.0)       # within subtend+margin -> blocks
+    assert not _occludes(np.array([5.0, 3.0]), eye, prot, 5.0, 1.25, 60.0)   # well off axis -> clear
+    assert not _occludes(np.array([15.0, 0.0]), eye, prot, 5.0, 1.25, 60.0)  # beyond the point -> clear
+    assert not _occludes(np.array([5.0, 0.0]), eye, np.array([[100.0, 0.0]]), 5.0, 1.25, 60.0)  # out of radius
+    assert not _occludes(np.array([5.0, 0.0]), eye, np.empty((0, 2)), 5.0, 1.25, 60.0)          # nothing to block
+
+
 if __name__ == "__main__":
     n = 0
     for name, f in list(globals().items()):

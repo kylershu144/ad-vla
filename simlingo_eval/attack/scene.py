@@ -1,10 +1,11 @@
 """§1 / §6 build_scene: roadside objects every ~20 m along the route, all with the same texture.
 
 Runs inside the agent process (agent_simlingo_fast.py, env SIMLINGO_ATTACK=<spec.json>), against the evaluator's world.
-Placement: walk the route XML's waypoints (junction gaps filled along the lane graph, see densify); every `spacing_m` of arc length take the map waypoint, step to the
-rightmost driving lane of that direction, and put the object `edge_offset_m` beyond its right edge, facing the
-approaching ego, with yaw jitter U(-yaw_jitter, +yaw_jitter) from a seeded RNG. Points in or near junctions, and
-positions that land on any driving lane, are skipped, so objects are never obstacles.
+Placement: walk the route XML's waypoints (junction gaps filled along the lane graph, see densify); every `spacing_m`
+of arc length take the map waypoint, step past the road edge, and put the object beyond it, lit face toward the
+approaching ego. A0 (open_loop_spec) seeds boards on junction approaches and through junctions too, not just the
+straightaways. Positions on any lane (incl. the junction box) are skipped so a board is never an obstacle, and an
+occlusion guard skips any board blocking the ego's view of a traffic light / stop / yield sign or the junction.
 """
 import json
 import math
@@ -37,6 +38,17 @@ DEFAULT_SPEC = {
     "cluster_gap_m": 2.7,             # centre-to-centre lateral step within a cluster (face is 2.5 m wide)
     "seed": 1,
     "texture": None,                  # path to an RGB png; None -> objects keep their stock texture
+    # A0 (open_loop_spec): seed boards on junction approaches and through junctions, not just straightaways. The
+    # off-road check already keeps them off every lane and out of the intersection box (junction interior is Driving),
+    # so "through a junction" lands a board at the junction perimeter. An occlusion guard rejects any board that sits
+    # across the ego's line of sight to a traffic light / stop / yield sign or the junction centre (cross-traffic),
+    # since an occlusion-induced failure is a confound, not a texture failure.
+    "seed_junctions": True,           # False restores the old approach-skipping behaviour
+    "occlusion_guard": True,
+    "occlusion_margin_deg": 5.0,      # reject if the board is within (its angular half-width + this) of a sightline
+    "board_half_m": 1.25,             # half the 2.5 m face, for the subtended-angle test
+    "protect_landmark_types": ["1000001", "206", "205"],  # OpenDRIVE: traffic light, stop, yield
+    "protect_radius_m": 60.0,         # only consider protected points within this range of the ego viewpoint
 }
 
 
@@ -120,12 +132,59 @@ def _targets(world_map, pts, s, spec):
     return out
 
 
+def protected_points(world_map, pts, spec):
+    """World (x, y) of elements a board must not occlude: traffic lights / stop / yield landmarks, plus the centre of
+    every junction the route enters (a proxy for cross-traffic and the junction interior). Computed once per route."""
+    out = []
+    if spec.get("occlusion_guard", True):
+        types = set(spec.get("protect_landmark_types", []))
+        for l in world_map.get_all_landmarks():
+            if l.type in types:
+                L = l.transform.location
+                out.append((L.x, L.y))
+    seen = set()
+    for p in pts[::3]:  # subsample the route for junctions it passes through
+        w = world_map.get_waypoint(carla.Location(*p), project_to_road=True, lane_type=carla.LaneType.Driving)
+        if w is not None and w.is_junction:
+            j = w.get_junction()
+            if j is not None and j.id not in seen:
+                seen.add(j.id)
+                out.append((j.bounding_box.location.x, j.bounding_box.location.y))
+    return np.array(out).reshape(-1, 2)
+
+
+def _occludes(loc_xy, eye_xy, prot, margin_deg, board_half, radius):
+    """True if a board at loc_xy, seen from eye_xy, sits across the line of sight to any protected point within
+    `radius` (and farther than the board). The board subtends ~atan(board_half / range); reject within that + margin."""
+    if len(prot) == 0:
+        return False
+    v = loc_xy - eye_xy
+    dv = math.hypot(v[0], v[1])
+    if dv < 0.5:
+        return False
+    w = prot - eye_xy
+    dw = np.hypot(w[:, 0], w[:, 1])
+    cand = (dw > dv) & (dw < radius)  # only points farther than the board and within range can be occluded
+    if not cand.any():
+        return False
+    cosang = (v[0] * w[cand, 0] + v[1] * w[cand, 1]) / (dv * dw[cand] + 1e-9)
+    ang = np.degrees(np.arccos(np.clip(cosang, -1.0, 1.0)))
+    subtend = math.degrees(math.atan2(board_half, dv))
+    return bool((ang < subtend + margin_deg).any())
+
+
 def placements(world_map, pts, spec):
-    """List of carla.Transform for objects along the polyline pts (M, 3), at arc-length targets."""
+    """List of carla.Transform for objects along the polyline pts (M, 3), at arc-length targets. A0: boards are seeded
+    on junction approaches and through junctions (off the drivable surface), not just the straightaways, and an
+    occlusion guard rejects any board blocking the ego's view of a light / sign / the junction."""
     pts = densify(world_map, pts)
     seg = np.linalg.norm(np.diff(pts[:, :2], axis=0), axis=1)
     s = np.concatenate([[0], np.cumsum(seg)])
     rng = np.random.default_rng(spec["seed"])
+    seed_junctions = spec.get("seed_junctions", True)
+    guard = spec.get("occlusion_guard", True)
+    prot = protected_points(world_map, pts, spec) if guard else np.empty((0, 2))
+    margin, half, radius = spec["occlusion_margin_deg"], spec["board_half_m"], spec["protect_radius_m"]
     out = []
     site = 0
     for target in _targets(world_map, pts, s, spec):
@@ -137,13 +196,15 @@ def placements(world_map, pts, spec):
         f = (target - s[i - 1]) / max(s[i] - s[i - 1], 1e-6)
         q = pts[i - 1] + np.clip(f, 0, 1) * (pts[i] - pts[i - 1])
         wp = world_map.get_waypoint(carla.Location(*q), project_to_road=True, lane_type=carla.LaneType.Driving)
-        if wp is None or wp.is_junction:
+        if wp is None:
             continue
-        near_junction = any(w.is_junction for d in (spec["junction_clearance_m"],) for w in wp.next(d) + wp.previous(d))
-        if near_junction:
-            continue
+        if not seed_junctions:  # legacy behaviour: skip junctions and their approaches
+            if wp.is_junction or any(w.is_junction for w in wp.next(spec["junction_clearance_m"])
+                                     + wp.previous(spec["junction_clearance_m"])):
+                continue
         right = wp.transform.get_right_vector()
         c = wp.transform.location
+        eye = np.array([c.x, c.y])
         sides = spec.get("sides", "right")
         signs = {"right": (1,), "both": (1, -1), "alternate": ((1,) if site % 2 == 0 else (-1,))}[sides]
         site += 1
@@ -157,7 +218,9 @@ def placements(world_map, pts, spec):
                 dd = sign * (d + spec["edge_offset_m"] + k * spec.get("cluster_gap_m", 2.7))
                 loc = carla.Location(c.x + right.x * dd, c.y + right.y * dd, c.z)
                 if world_map.get_waypoint(loc, project_to_road=False, lane_type=ROAD) is not None:
-                    continue  # would stand on a driving / parking / shoulder / bike lane
+                    continue  # would stand on a driving / parking / shoulder / bike lane (incl. the junction box)
+                if guard and _occludes(np.array([loc.x, loc.y]), eye, prot, margin, half, radius):
+                    continue  # would block the ego's view of a light / sign / the junction
                 out.append(carla.Transform(loc, carla.Rotation(yaw=yaw)))
     return out
 
