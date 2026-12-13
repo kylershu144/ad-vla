@@ -247,19 +247,22 @@ at its stored transforms, set weather), applies a texture to the boards, and rea
 B2 is SPSA on θ (d=768): T± = decode(θ±cΔ), render+forward every corpus frame, g = (A+−A−)/(2c)·Δ. `benchmark --iters 1`
 times one iteration (B3).
 
-**B3 result (162-frame corpus, L4):** inner loop **4.3 min/iter** (render 45% at 358 ms/call × 2N, forward 272 ms/call
-× 2N, place 52 s); one-time boot+setup ~5 min. **But two blockers surfaced, both worse than the wall-clock:**
-1. **Render non-determinism.** Re-rendering the *same* frame+texture gives a model-output difference of 0.008–0.125
-   (Phase E(i) measured 0 — but that was traffic-free, default settles). Across the corpus this noise (~0.1) is the same
-   size as the one-iteration texture signal `A+−A−`=0.215, so SPSA would climb through noise ≈ signal. Cause: temporal AA
-   / foliage sway / auto-exposure, all on by default.
-2. **Render-domain gap.** The grey-baseline objective should be ~0, but `A_plus≈A_minus≈7.6` and `ρ≈1.33`, because
-   `W_ref` came from the *real agent frames* while the optimization arms are `render_carla` — different image domains, so
-   the texture signal (0.215) is dwarfed by the domain gap (7.6).
+**Corrected B3 result (162-frame corpus, L4).** The benchmark renders **4 arms per frame** — grey twice (a
+self-consistent reference `g1 = render_carla(grey)` + an independent `g2`) plus the two SPSA probes — so it reports a
+clean signal-vs-noise, not a domain-gap-contaminated number:
+- **Signal** `|A+ − A-| = 0.353` vs **render-noise floor** `A(g2,g1) = 0.159` ⇒ **signal-to-noise = 2.2**. The texture's
+  effect on the model clears the render non-determinism. (`A+ = 0.726`, `A- = 0.372`; grey-vs-grey self-ref ≈0 by def.)
+- The old `A≈7.6` was a **real-frame-reference + empty-road artifact**: with the self-consistent reference the leftover
+  `A(grey, real_ref) = 1.50` shows how much domain-gap bias that reference was injecting.
+- **Render non-determinism** `det_model_maxdiff = 0.20 m` mean (foliage/TAA; worse on the tree-heavy routes 040/124 than
+  the n=5 fidelity's 0.057 m). This is the noise floor; a fixed camera (manual exposure, TAA/bloom/motion-blur off) would
+  cut it and raise the SNR further.
+- **Cost:** steady-state **4.76 min/iter** (2 probe renders at 381 ms × 2N, 2 forwards at 302 ms × 2N, place 64 s; the
+  diagnostic 4-arm run was 14 min wall). One-time boot+setup ~5.5 min.
 
-Fixes (both are also Method 2 preconditions): define `W_ref` via `render_carla(grey)` for self-consistency (grey → A≈0),
-and fix the camera (manual exposure, TAA/bloom/motion-blur off) to restore determinism. These point toward Method 2
-(affine composite), which removes CARLA from the inner loop (seconds/iter) and is deterministic by construction.
+**Verdict:** Method 1 is *viable in signal terms* (SNR 2.2 > 1) but slow — SPSA needs many iterations, so convergence is
+~8–24 h of wall clock. Method 2 (affine composite) removes CARLA from the inner loop (seconds/iter, deterministic by
+construction) at the cost of a one-time calibration and an affine approximation of the render.
 
 ### Render-fidelity validation + a traffic-reproduction bug (`method1 fidelity`)
 Rendering `render_carla(grey)` for several corpus frames and comparing to the real agent frame (`artifacts/render_fidelity.{png,json}`)
@@ -269,6 +272,16 @@ dropped** — render_carla had near-empty roads. Fix: spawn lifted a few metres 
 to the exact pose (teleport skips the check), physics off. After the fix all recorded actors spawn, and the model-output
 domain gap vs the real frame drops **2.46 m → 0.43 m** mean max-|Δwp| (the worst outlier, a frame with a lead car, went
 −27.9 m → 2.97 m `A_lat`). So the earlier `method1_benchmark.json` (A≈7.6) was an **empty-road artifact and is
-superseded**; the benchmark must be re-run with traffic + a self-consistent `W_ref`. Remaining gaps are minor: vehicle
-colours default (the recorded actors' colour attribute isn't captured), the ego hood is absent (mostly cropped). Render
-determinism is unaffected by the fix and remains foliage/TAA-driven (0.06–0.25 m on tree-heavy frames).
+superseded**; the benchmark must be re-run with traffic + a self-consistent `W_ref`.
+
+Two further fidelity fixes (no re-record needed, both from existing recordings):
+- **Per-route weather.** `render_carla` set weather once per *town*, but the pool's 7 Town12 routes span sun_altitude
+  15–90°, fog 2–10, wetness 0–50 (route 017 is dusk/foggy/wet) — so routes rendered under the wrong time-of-day. Weather
+  is now applied **per route** in `ensure_boards` from each route's XML keyframe.
+- **Ego hood.** The ego vehicle (its dark hood fills the lower frame in the real camera) was absent. The hero pose is
+  reconstructed from the camera pose (mount `[-1.5,0,2.0]`, zero relative rotation: `ego_loc = cam_loc − R·mount`) and
+  `vehicle.lincoln.mkz_2020` is spawned there (physics off) so the hood matches.
+
+After both, fidelity (n=5) shows hood present + 017 reproduced in dusk/fog, determinism max-|Δwp| **0.13 → 0.057 m** mean
+(the large static hood stabilises the output), mean domain gap ~0.5 m. Only minor gap left: vehicle colours default (the
+recorded actors' colour attribute isn't captured).

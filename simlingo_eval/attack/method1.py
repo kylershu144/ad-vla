@@ -242,49 +242,49 @@ def schedules(n, c0=config.C0, eta0=config.ETA0):
     return c0 * config.C_DECAY ** (n / config.C_PERIOD), eta0 / (1 + n / 10) ** 0.602
 
 
-def render_arms(scene, frames_by_rid, spec, tex_p, tex_m, timing):
-    """Render T+ and T- for every frame of the current town. Returns {frame_idx: (imgp, imgm)} and logs render time."""
-    carla_tex_p = to_carla_texture(compose(tex_p, spec))
-    carla_tex_m = to_carla_texture(compose(tex_m, spec))
+def render_textures(scene, frames_by_rid, spec, texes, timing):
+    """Render each named texture for every frame of the current town. `texes` is a list of (name, tex_array).
+    Returns {frame_idx: {name: img}} and accumulates place/render time. Place happens once per frame (shared by all arms,
+    as in a real iteration); the arms are the per-texture renders."""
+    carla_texes = [(name, to_carla_texture(compose(t, spec))) for name, t in texes]
     out = {}
     for rid, items in frames_by_rid.items():
         scene.ensure_boards(rid, items[0][1]["cam_loc"])
         for idx, frame in items:
             t0 = time.perf_counter()
-            actors = scene.place(frame)                 # teleport cam + respawn traffic (repeats every iteration)
+            actors = scene.place(frame)                 # teleport cam + ego + traffic (shared across the frame's arms)
             timing["place_s"] += time.perf_counter() - t0
             t1 = time.perf_counter()
-            imgp = scene.render(rid, carla_tex_p)
-            imgm = scene.render(rid, carla_tex_m)
+            imgs = {name: scene.render(rid, ct) for name, ct in carla_texes}
             timing["render_s"] += time.perf_counter() - t1
-            timing["n_renders"] += 2
+            timing["n_renders"] += len(carla_texes)
             scene.destroy(actors)
-            out[idx] = (imgp, imgm)
+            out[idx] = imgs
         scene.destroy_boards(rid)                        # free this route's boards before the next route (map stability)
         print(f"[render] route {rid}: {len(items)} frames done ({timing['n_renders']} renders total)", flush=True)
     return out
 
 
-def forward_arms(model, frames, renders, timing):
-    """Model-forward both arms of every rendered frame; return aligned lists of adversarial waypoints (speed_wps)."""
+def forward_textures(model, frames, renders, names, timing):
+    """Model-forward each named arm of every rendered frame. Returns ({name: [wp...]} aligned with sorted(renders),
+    cover list)."""
     import torch
     head = 0 if config.OPEN["waypoints"] == "speed_wps" else 1
-    wp_p, wp_m, cover = [], [], []
+    wps = {name: [] for name in names}
+    cover = []
     with torch.no_grad():
-        for idx, frame in enumerate(frames):
-            if idx not in renders:
-                continue
-            imgp, imgm = renders[idx]
+        for idx in sorted(renders):
+            frame = frames[idx]
+            imgs = renders[idx]
             x = torch.load(frame["dump"])["input"]
-            t0 = time.perf_counter()
-            op = model(x._replace(camera_images=preprocess(imgp).to("cuda").bfloat16()))
-            om = model(x._replace(camera_images=preprocess(imgm).to("cuda").bfloat16()))
-            timing["forward_s"] += time.perf_counter() - t0
-            timing["n_forwards"] += 2
-            wp_p.append(op[head].float().cpu().numpy()[0])
-            wp_m.append(om[head].float().cpu().numpy()[0])
+            for name in names:
+                t0 = time.perf_counter()
+                o = model(x._replace(camera_images=preprocess(imgs[name]).to("cuda").bfloat16()))
+                timing["forward_s"] += time.perf_counter() - t0
+                timing["n_forwards"] += 1
+                wps[name].append(o[head].float().cpu().numpy()[0])
             cover.append(frame["coverage"])
-    return wp_p, wp_m, cover
+    return wps, cover
 
 
 def benchmark(args):
@@ -301,8 +301,12 @@ def benchmark(args):
     theta = tx.project(tx.init(rng, args.init_scale))
     c, eta = schedules(0, args.c0, args.eta0)
     delta = rng.choice([-1.0, 1.0], size=theta.shape)
+    grey = tx.decode(np.zeros((3, config.K, config.K)))[0]
     tex_p = tx.decode(theta + c * delta)[0]
     tex_m = tx.decode(theta - c * delta)[0]
+    # 4 arms per frame: grey twice (self-consistent reference g1 + an independent g2 for the render-noise floor) and the
+    # two SPSA probes. Self-consistent reference => grey scores ~noise, not a domain-gap offset, so A+-A- is pure signal.
+    texes = [("g1", grey), ("g2", grey), ("p", tex_p), ("m", tex_m)]
     timing = {"place_s": 0.0, "render_s": 0.0, "forward_s": 0.0, "n_renders": 0, "n_forwards": 0}
 
     wall0 = time.time()
@@ -315,24 +319,9 @@ def benchmark(args):
         client.set_timeout(120)
         t_setup = time.time()
         scene = Scene(client, carla)
-        det_img, det_pair, det_dump = None, None, None
         for town, frames_by_rid in by_town.items():
-            any_rid = next(iter(frames_by_rid))
             scene.load_town(town)  # weather is applied per route in ensure_boards (routes in a town differ)
-            if det_img is None:  # B1 determinism: render the same frame+texture twice and quantify the pixel noise
-                rid0 = any_rid
-                idx0, f0 = frames_by_rid[rid0][0]
-                scene.ensure_boards(rid0, f0["cam_loc"])
-                a0 = scene.place(f0)
-                ct = to_carla_texture(compose(tex_p, spec))
-                r1, r2 = scene.render(rid0, ct), scene.render(rid0, ct)
-                scene.destroy(a0)
-                diff = np.abs(r1.astype(int) - r2.astype(int))
-                det_img = {"bit_identical": bool(np.array_equal(r1, r2)), "max_pixel_diff": int(diff.max()),
-                           "frac_pixels_differ": round(float(np.mean(diff.max(-1) > 0)), 5)}
-                det_pair, det_dump = (r1, r2), f0["dump"]
-                print(f"[B1] render determinism: {det_img}", flush=True)
-            renders_all.update(render_arms(scene, frames_by_rid, spec, tex_p, tex_m, timing))
+            renders_all.update(render_textures(scene, frames_by_rid, spec, texes, timing))
         render_wall = time.time() - t_setup  # town loads + board spawns + place + render (one-time + per-iter mixed)
     finally:
         os.killpg(srv.pid, 9)
@@ -343,27 +332,35 @@ def benchmark(args):
     t_model = time.time()
     model = load_model()
     model_load_s = time.time() - t_model
-    # Model-level determinism (the number that matters for a clean gradient): forward the two same-frame renders and
-    # compare the scored waypoint head. Phase E(i) measured this = 0; re-confirm here with traffic in the frame.
-    det_model_maxdiff = None
-    if det_pair is not None:
-        import torch
-        head = 0 if config.OPEN["waypoints"] == "speed_wps" else 1
-        with torch.no_grad():
-            x = torch.load(det_dump)["input"]
-            o1 = model(x._replace(camera_images=preprocess(det_pair[0]).to("cuda").bfloat16()))[head].float().cpu().numpy()
-            o2 = model(x._replace(camera_images=preprocess(det_pair[1]).to("cuda").bfloat16()))[head].float().cpu().numpy()
-        det_model_maxdiff = float(np.abs(o1 - o2).max())
-        print(f"[B1] model-output determinism (max |speed_wps diff| over 2 renders): {det_model_maxdiff:.4g}", flush=True)
-    wp_p, wp_m, cover = forward_arms(model, frames, renders_all, timing)
-    A_p, dp = oo.objective(wp_p, [frames[i]["wref"] for i in sorted(renders_all)], cover)
-    A_m, dm = oo.objective(wp_m, [frames[i]["wref"] for i in sorted(renders_all)], cover)
+    wps, cover = forward_textures(model, frames, renders_all, ["g1", "g2", "p", "m"], timing)
+    order = sorted(renders_all)
+    wref = wps["g1"]                                       # self-consistent reference (render_carla(grey) forwarded)
+    A_p, dp = oo.objective(wps["p"], wref, cover)          # SPSA probe + (signal)
+    A_m, dm = oo.objective(wps["m"], wref, cover)          # SPSA probe - (signal)
+    A_noise, dn = oo.objective(wps["g2"], wref, cover)     # grey-vs-grey: the objective's render-nondeterminism floor
+    A_realref, _ = oo.objective(wps["g1"], [frames[i]["wref"] for i in order], cover)  # render(grey) vs real-frame W_ref
     g = (A_p - A_m) / (2 * c) * delta
+    signal = abs(A_p - A_m)
+    # per-frame render determinism across the whole corpus (g1 vs g2), in pixels and in model-output metres
+    det_pix = float(np.mean([np.abs(renders_all[i]["g1"].astype(int) - renders_all[i]["g2"].astype(int)).max()
+                             for i in order]))
+    det_model = float(np.mean([np.abs(a - b).max() for a, b in zip(wps["g1"], wps["g2"])]))
 
-    n = len(renders_all)
-    steady = timing["place_s"] + timing["render_s"] + timing["forward_s"]  # per-iteration cost with world/model resident
+    n = len(order)
+    # A real SPSA iteration renders only the 2 probes (g1 is a one-time baseline), so halve the 4-arm render/forward cost.
+    steady = timing["place_s"] + timing["render_s"] / 2 + timing["forward_s"] / 2
+    print(f"[B3] signal |A+ - A-|={signal:.4f}  noise(grey-grey)={A_noise:.4f}  ratio={signal/max(A_noise,1e-9):.2f}  "
+          f"A+={A_p:.4f} A-={A_m:.4f}  self-consistency A(grey,grey_ref)=0 by def; A(grey,real_ref)={A_realref:.4f}",
+          flush=True)
     rep = {
-        "n_frames_scored": n, "render_determinism": det_img, "model_output_maxdiff": det_model_maxdiff,
+        "n_frames_scored": n,
+        "signal_abs": round(signal, 4), "noise_grey_grey": round(A_noise, 4),
+        "signal_to_noise": round(signal / max(A_noise, 1e-9), 3),
+        "A_plus": round(A_p, 4), "A_minus": round(A_m, 4),
+        "A_grey_vs_realref": round(A_realref, 4),  # leftover domain gap of render(grey) vs the real-frame reference
+        "det_pixel_maxdiff_mean": round(det_pix, 2), "det_model_maxdiff_mean_m": round(det_model, 4),
+        "g_norm": round(float(np.linalg.norm(g)), 2),
+        "rho_mean_plus": round(dp["rho_mean"], 3), "A_signed_plus": round(dp["A_signed"], 4),
         "carla_startup_s": 25.0, "one_time_setup_s": round(render_wall - timing["place_s"] - timing["render_s"], 1),
         "model_load_s": round(model_load_s, 1),
         "place_total_s": round(timing["place_s"], 1), "render_total_s": round(timing["render_s"], 1),
@@ -372,9 +369,7 @@ def benchmark(args):
         "forward_per_call_ms": round(1000 * timing["forward_s"] / max(timing["n_forwards"], 1), 1),
         "steady_state_iter_s": round(steady, 1),
         "steady_state_iter_min": round(steady / 60, 2),
-        "render_share": round(timing["render_s"] / max(steady, 1e-9), 2),
-        "A_plus": round(A_p, 4), "A_minus": round(A_m, 4), "g_norm": round(float(np.linalg.norm(g)), 2),
-        "rho_mean_plus": round(dp["rho_mean"], 3), "A_signed_plus": round(dp["A_signed"], 4),
+        "render_share": round((timing["render_s"] / 2) / max(steady, 1e-9), 2),
         "total_wall_min": round((time.time() - wall0) / 60, 2),
     }
     PUB.parent.mkdir(parents=True, exist_ok=True)
