@@ -159,12 +159,22 @@ class Scene:
                 continue
             if bp.has_attribute("role_name"):
                 bp.set_attribute("role_name", "attack_npc")
-            tf = carla.Transform(carla.Location(a["tf"][0], a["tf"][1], a["tf"][2]),
-                                 carla.Rotation(pitch=a["tf"][3], yaw=a["tf"][4], roll=a["tf"][5]))
-            act = self.world.try_spawn_actor(bp, tf)
-            if act is not None:
-                act.set_simulate_physics(False)
-                actors.append(act)
+            loc_a = carla.Location(a["tf"][0], a["tf"][1], a["tf"][2])
+            rot_a = carla.Rotation(pitch=a["tf"][3], yaw=a["tf"][4], roll=a["tf"][5])
+            exact = carla.Transform(loc_a, rot_a)
+            # Spawning at the exact recorded pose fails CARLA's collision check (the car overlaps the road / nearby
+            # actors), so ~all recorded traffic silently dropped. Spawn lifted to clear the check, then teleport down to
+            # the exact pose (set_transform skips the check); physics off so it stays put.
+            act = None
+            for dz in (0.5, 3.0, 8.0):
+                act = self.world.try_spawn_actor(bp, carla.Transform(loc_a + carla.Location(z=dz), rot_a))
+                if act is not None:
+                    break
+            if act is None:
+                continue
+            act.set_simulate_physics(False)
+            act.set_transform(exact)
+            actors.append(act)
         for _ in range(config.CORPUS["settle"]):
             self.world.tick()
         return actors

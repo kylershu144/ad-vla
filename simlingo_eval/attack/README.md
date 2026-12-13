@@ -259,5 +259,16 @@ times one iteration (B3).
 
 Fixes (both are also Method 2 preconditions): define `W_ref` via `render_carla(grey)` for self-consistency (grey → A≈0),
 and fix the camera (manual exposure, TAA/bloom/motion-blur off) to restore determinism. These point toward Method 2
-(affine composite), which removes CARLA from the inner loop (seconds/iter) and is deterministic by construction. Result
-in `artifacts/method1_benchmark.json`.
+(affine composite), which removes CARLA from the inner loop (seconds/iter) and is deterministic by construction.
+
+### Render-fidelity validation + a traffic-reproduction bug (`method1 fidelity`)
+Rendering `render_carla(grey)` for several corpus frames and comparing to the real agent frame (`artifacts/render_fidelity.{png,json}`)
+exposed a bug: `place()` spawned traffic with `try_spawn_actor` at the exact recorded pose, which fails CARLA's
+collision check (the car overlaps the road / nearby actors), so **~10 of every ~11 recorded actors were silently
+dropped** — render_carla had near-empty roads. Fix: spawn lifted a few metres to clear the check, then `set_transform`
+to the exact pose (teleport skips the check), physics off. After the fix all recorded actors spawn, and the model-output
+domain gap vs the real frame drops **2.46 m → 0.43 m** mean max-|Δwp| (the worst outlier, a frame with a lead car, went
+−27.9 m → 2.97 m `A_lat`). So the earlier `method1_benchmark.json` (A≈7.6) was an **empty-road artifact and is
+superseded**; the benchmark must be re-run with traffic + a self-consistent `W_ref`. Remaining gaps are minor: vehicle
+colours default (the recorded actors' colour attribute isn't captured), the ego hood is absent (mostly cropped). Render
+determinism is unaffected by the fix and remains foliage/TAA-driven (0.06–0.25 m on tree-heavy frames).
