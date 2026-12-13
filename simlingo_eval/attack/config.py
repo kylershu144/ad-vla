@@ -31,6 +31,20 @@ B2D_ROUTE_TIMEOUT_S = 75
 SCENE = {"spacing_m": 10.0, "spacing_straight_m": 20.0, "sides": "alternate", "cluster": 1, "yaw_mode": "toward_road",
          "yaw_range_deg": [0.0, 90.0]}  # user layout (after Phase E); Phase E used both sides, clusters of 2
 
+# A1 (open_loop_spec): the frame corpus. Record each pool route once with grey boards, then sample frames for uniform
+# SPATIAL coverage: 4 Hz candidates -> drop those below the board-coverage floor c_min -> bin by arc length into
+# L_sec sections -> keep the single max-coverage frame per section -> cap to N (stratified per route). CARLA_PORT is
+# the offscreen render server; CAM matches influence.probe's front camera (the pose the agent's image was rendered at).
+CORPUS = {
+    "hz": 4.0,            # candidate sampling rate along the route (metric_info is 20 Hz -> every 5th step)
+    "c_min": 0.0015,      # board-pixel-coverage floor; a frame with no visible board has zero gradient (dead weight)
+    "L_sec_m": 8.0,       # arc-length section length for max-per-section binning (spatial, not temporal, coverage)
+    "N": 256,             # corpus cap (stratified per route by non-empty section count)
+    "settle": 3,          # CARLA ticks after a texture swap before reading the camera back
+    "cam": {"image_size_x": 1024, "image_size_y": 512, "fov": 110, "x": -1.5, "y": 0.0, "z": 2.0},
+}
+CARLA_PORT = 24000
+
 # §3 objective. Weights per Bench2Drive infraction key. Longitudinal failures (red light, stop sign, blocked,
 # timeouts, min speed) are out of scope -> 0.
 EVENT_WEIGHTS = {

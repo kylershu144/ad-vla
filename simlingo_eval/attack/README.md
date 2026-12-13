@@ -187,3 +187,38 @@ convergence: the signal-to-noise is too low. Before committing the long run, rai
 seed; a running per-route mean would remove the sampling swing); (b) average 2-3 repeats per arm to beat the collision
 nondeterminism, or drop 011's bimodal collision from the pool and lean on the dense margin/shake signal; (c) larger B
 or more routes per iteration. The margin term should carry more weight early (it is the only dense, always-on signal).
+
+## Open-loop pivot (`open_loop_spec.md`)
+Phase E showed the closed-loop objective is sparse and nondeterministic. The pivot optimizes the texture against the
+model's **per-frame** output on a fixed corpus of recorded frames (dense, deterministic); the full CARLA run becomes a
+downstream validation gate. See `open_loop_spec.md` for the full plan (A0–A3 shared foundation, Method 1 CARLA-in-the-loop,
+Method 2 affine composite, decision gate, closed-loop handoff).
+
+### A0: board placement (`scene.py`, `bev.py`)
+Boards are seeded on junction approaches and through junctions (not just straightaways), where lateral failures
+concentrate. Hard constraints enforced: off the drivable surface (never a lane/the intersection box — an obstacle is a
+confound), lit face toward the ego, and an **occlusion guard** that rejects any board sitting across the ego's sightline
+to a traffic light / stop / yield sign or junction centre (occlusion-induced failure is a confound, doubly so for the
+UQ-defense claim). Verify with `python -m simlingo_eval.attack.bev`; BEVs + counts in `artifacts/bev_a0/`.
+
+### A1: frame corpus (`corpus.py`)
+Builds a sampled, traffic-present corpus of grey-board frames with everything the per-frame objective needs.
+
+    PYTHONPATH=$PWD:$HOME/software/carla0915/PythonAPI/carla simlingo/.venv/bin/python \
+        -m simlingo_eval.attack.corpus all --pool 011 017 106 108 087 040 124 113 --top 200
+
+- **record** — closed-loop grey-board run per route. The patched agent (`simlingo_local.patch`) saves, per step, the
+  real front-camera frame (`SIMLINGO_FRAMES`, so corpus images carry live traffic) and all non-hero actor transforms
+  (`SIMLINGO_ACTORS`, for Method 1's `render_carla` to later re-render with traffic), beside `metric_info` + model dumps.
+  Pruned to the 4 Hz candidate steps to bound disk.
+- **build** — per town, spawn+grey-texture boards and teleport the camera to each 4 Hz candidate to measure board-face
+  coverage via a geometry-matched grey/white static mask. Sample for uniform *spatial* coverage: `c_min` floor →
+  arc-length sections (`L_sec`) → max-coverage frame per section → cap `N` (stratified per route). The corpus image is
+  the real recorded frame; `W_ref` re-forwards it (traffic-aware baseline, consistent with the dumped ego speed/target
+  point). Incremental: only routes missing from `candidates.json` are rendered.
+- **video** — top-N candidates by coverage → `top_frames.mp4` (cv2).
+
+Outputs in `artifacts/corpus/`: `manifest.json` (per-frame pose/coverage/n̂/town + paths to image/dump/actors),
+`candidates.json` (all candidates + coverage), `W_ref.npz` (reference waypoints + route), `top_frames.mp4`. Knobs in
+`config.CORPUS` (`hz`, `c_min`, `L_sec_m`, `N`, `cam`). The heavy per-frame data (frames/dumps/actors) lives under the
+untracked submodule `eval_results/attack/corpus/` and is regenerable via `record`.
