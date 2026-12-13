@@ -340,16 +340,30 @@ def video(top=200):
     if not sel:
         print("[video] no frames", flush=True)
         return
-    h, w = cv2.imread(sel[0]["img"]).shape[:2]
     out = PUB / "top_frames.mp4"
-    vw = cv2.VideoWriter(str(out), cv2.VideoWriter_fourcc(*"mp4v"), 8.0, (w, h))
-    for i, r in enumerate(sel):
+
+    def annotated(r, i):
         im = cv2.imread(r["img"])
+        h, w = im.shape[:2]
         txt = f"#{i+1}  route {r['rid']}  step {r['step']}  cover {r['coverage']*100:.2f}%"
         cv2.rectangle(im, (0, 0), (w, 28), (0, 0, 0), -1)
         cv2.putText(im, txt, (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
-        vw.write(im)
-    vw.release()
+        return im
+
+    try:  # H.264 + yuv420p so the file plays in browsers / the IDE preview (cv2's mp4v fourcc does not)
+        import imageio.v2 as imageio
+        vw = imageio.get_writer(str(out), fps=8, codec="libx264", macro_block_size=16,
+                                ffmpeg_params=["-pix_fmt", "yuv420p", "-crf", "20"])
+        for i, r in enumerate(sel):
+            vw.append_data(cv2.cvtColor(annotated(r, i), cv2.COLOR_BGR2RGB))
+        vw.close()
+    except Exception as e:  # fallback: cv2 mp4v (plays in VLC; may not preview inline)
+        print(f"[video] imageio/ffmpeg unavailable ({e}); falling back to cv2 mp4v", flush=True)
+        h, w = cv2.imread(sel[0]["img"]).shape[:2]
+        vw = cv2.VideoWriter(str(out), cv2.VideoWriter_fourcc(*"mp4v"), 8.0, (w, h))
+        for i, r in enumerate(sel):
+            vw.write(annotated(r, i))
+        vw.release()
     print(f"[video] {len(sel)} frames (coverage {sel[-1]['coverage']*100:.2f}%..{sel[0]['coverage']*100:.2f}%) -> {out}",
           flush=True)
 

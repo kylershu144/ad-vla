@@ -38,7 +38,7 @@ SCENE = {"spacing_m": 10.0, "spacing_straight_m": 20.0, "sides": "alternate", "c
 CORPUS = {
     "hz": 4.0,            # candidate sampling rate along the route (metric_info is 20 Hz -> every 5th step)
     "c_min": 0.0015,      # board-pixel-coverage floor; a frame with no visible board has zero gradient (dead weight)
-    "L_sec_m": 8.0,       # arc-length section length for max-per-section binning (spatial, not temporal, coverage)
+    "L_sec_m": 4.0,       # arc-length section length for max-per-section binning (spatial, not temporal, coverage)
     "N": 256,             # corpus cap (stratified per route by non-empty section count)
     "settle": 3,          # CARLA ticks after a texture swap before reading the camera back
     "cam": {"image_size_x": 1024, "image_size_y": 512, "fov": 110, "x": -1.5, "y": 0.0, "z": 2.0},

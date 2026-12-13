@@ -216,7 +216,8 @@ Builds a sampled, traffic-present corpus of grey-board frames with everything th
   arc-length sections (`L_sec`) → max-coverage frame per section → cap `N` (stratified per route). The corpus image is
   the real recorded frame; `W_ref` re-forwards it (traffic-aware baseline, consistent with the dumped ego speed/target
   point). Incremental: only routes missing from `candidates.json` are rendered.
-- **video** — top-N candidates by coverage → `top_frames.mp4` (cv2).
+- **video** — top-N candidates by coverage → `top_frames.mp4`, H.264/yuv420p so it previews in browsers/IDEs
+  (needs `imageio-ffmpeg` in the venv; falls back to cv2 `mp4v` if absent).
 
 Outputs in `artifacts/corpus/`: `manifest.json` (per-frame pose/coverage/n̂/town + paths to image/dump/actors),
 `candidates.json` (all candidates + coverage), `W_ref.npz` (reference waypoints + route), `top_frames.mp4`. Knobs in
