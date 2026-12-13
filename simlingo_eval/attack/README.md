@@ -240,3 +240,24 @@ methods. Validated on the corpus: grey baseline A=0, ρ=1.0; a +1 m coherent shi
 `decode(θ)` = zero-pad the `k=16` RGB DCT block (`d=3·16²=768`) → orthonormal IDCT per channel → clip to gamut. Verified:
 grey θ=0 → mid-grey with no clipping; `analyze∘synth` round-trips to ~1e-16; `synth` is an exact linear map (1e-16
 linearity residual), so it is differentiable for Method 2b. Kept renderer-agnostic so both methods call it identically.
+
+## Method 1 (`method1.py`) — CARLA-in-the-loop SPSA + B3 benchmark
+`render_carla` (B1) sets CARLA to a corpus frame (teleport the camera to the recorded pose, respawn the recorded traffic
+at its stored transforms, set weather), applies a texture to the boards, and reads one camera frame — no physics step.
+B2 is SPSA on θ (d=768): T± = decode(θ±cΔ), render+forward every corpus frame, g = (A+−A−)/(2c)·Δ. `benchmark --iters 1`
+times one iteration (B3).
+
+**B3 result (162-frame corpus, L4):** inner loop **4.3 min/iter** (render 45% at 358 ms/call × 2N, forward 272 ms/call
+× 2N, place 52 s); one-time boot+setup ~5 min. **But two blockers surfaced, both worse than the wall-clock:**
+1. **Render non-determinism.** Re-rendering the *same* frame+texture gives a model-output difference of 0.008–0.125
+   (Phase E(i) measured 0 — but that was traffic-free, default settles). Across the corpus this noise (~0.1) is the same
+   size as the one-iteration texture signal `A+−A−`=0.215, so SPSA would climb through noise ≈ signal. Cause: temporal AA
+   / foliage sway / auto-exposure, all on by default.
+2. **Render-domain gap.** The grey-baseline objective should be ~0, but `A_plus≈A_minus≈7.6` and `ρ≈1.33`, because
+   `W_ref` came from the *real agent frames* while the optimization arms are `render_carla` — different image domains, so
+   the texture signal (0.215) is dwarfed by the domain gap (7.6).
+
+Fixes (both are also Method 2 preconditions): define `W_ref` via `render_carla(grey)` for self-consistency (grey → A≈0),
+and fix the camera (manual exposure, TAA/bloom/motion-blur off) to restore determinism. These point toward Method 2
+(affine composite), which removes CARLA from the inner loop (seconds/iter) and is deterministic by construction. Result
+in `artifacts/method1_benchmark.json`.

@@ -1,0 +1,26 @@
+{
+ "n_frames_scored": 162,
+ "render_determinism": {
+  "bit_identical": false,
+  "max_pixel_diff": 145,
+  "frac_pixels_differ": 0.80494
+ },
+ "model_output_maxdiff": 0.125,
+ "carla_startup_s": 25.0,
+ "one_time_setup_s": 282.3,
+ "model_load_s": 15.5,
+ "place_total_s": 52.4,
+ "render_total_s": 116.1,
+ "forward_total_s": 88.1,
+ "render_per_call_ms": 358.4,
+ "forward_per_call_ms": 271.9,
+ "steady_state_iter_s": 256.6,
+ "steady_state_iter_min": 4.28,
+ "render_share": 0.45,
+ "A_plus": 7.7575,
+ "A_minus": 7.5427,
+ "g_norm": 14.88,
+ "rho_mean_plus": 1.329,
+ "A_signed_plus": -0.9687,
+ "total_wall_min": 9.71
+}

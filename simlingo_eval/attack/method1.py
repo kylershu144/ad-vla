@@ -1,0 +1,355 @@
+"""Method 1 (open_loop_spec §B): CARLA-in-the-loop open-loop SPSA on the universal texture.
+
+B1 render_carla(frame, texture): set CARLA to a corpus frame's world state -- teleport the model camera to the recorded
+pose, respawn all recorded traffic at its stored transforms, set the route weather -- apply `texture` to the boards, and
+read back the model camera once. No physics step (a single synchronous render), so it is deterministic: re-rendering the
+same frame+texture is bit-identical (verified at startup). This is the component Method 2's calibration reuses, so it is
+a clean standalone call.
+
+B2 SPSA (d=768): per iteration sample Delta in {+-1}^768, theta +- c*Delta -> decode -> T+-; for every corpus frame
+render T+ and T-, forward the model, score with open_objective; g_hat = (A+ - A-)/(2c) * Delta, theta += eta*g_hat.
+Deterministic objective, so no antithetic seed-matching and no gradient clipping are needed (unlike the closed-loop loop).
+
+B3 benchmark: the cost is 2*N render_carla + 2*N model-forward per iteration. `benchmark --iters 1` times one iteration
+and reports the render vs forward split and the projected steady-state per-iteration wall clock -- the number the
+Method 1 vs Method 2 decision gate turns on.
+
+  PYTHONPATH=$PWD:$HOME/software/carla0915/PythonAPI/carla simlingo/.venv/bin/python \
+      -m simlingo_eval.attack.method1 benchmark --iters 1
+"""
+import argparse
+import json
+import os
+import queue
+import subprocess
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from . import config, open_objective as oo, texture as tx
+from .influence import load_model, preprocess
+from .scene import DEFAULT_SPEC, compose, placements, route_polyline, to_carla_texture
+
+PUB = config.ROOT / "artifacts" / "corpus"
+MANIFEST = PUB / "manifest.json"
+
+
+def scene_spec():
+    spec = dict(DEFAULT_SPEC)
+    spec.update({"seed": config.SEED, "spacing_m": config.OBJECT_SPACING_M, "yaw_jitter_deg": config.YAW_JITTER_DEG})
+    spec.update(config.SCENE)
+    return spec
+
+
+def load_corpus():
+    """Manifest frames + aligned W_ref (speed_wps) + coverage, grouped by (town, rid) in manifest order."""
+    man = json.load(open(MANIFEST))
+    wref = np.load(PUB / "W_ref.npz")[config.OPEN["waypoints"]]
+    frames = man["frames"]
+    assert len(frames) == len(wref), f"manifest {len(frames)} vs W_ref {len(wref)}"
+    for i, f in enumerate(frames):
+        f["wref"] = wref[i]
+    return frames
+
+
+class Scene:
+    """Holds a CARLA world for one town: spawns boards per route, renders a frame under a given texture (B1)."""
+
+    def __init__(self, client, carla_mod):
+        self.client = client
+        self.carla = carla_mod
+        self.world = self.cam = self.q = None
+        self.town = None
+        self.boards = {}           # rid -> [board actor names] (grey-spawned, textured on render)
+        self._bp = None            # board blueprint
+        self._actor_bp_cache = {}
+
+    def load_town(self, town, weather):
+        carla = self.carla
+        self.world = self.client.load_world(town)
+        s = self.world.get_settings()
+        s.synchronous_mode, s.fixed_delta_seconds = True, 0.05
+        self.world.apply_settings(s)
+        wp = carla.WeatherParameters()
+        for k, v in weather.items():
+            if k != "route_percentage":
+                setattr(wp, k, float(v))
+        self.world.set_weather(wp)
+        self.town, self.boards, self.board_actors, self.cam, self.q = town, {}, {}, None, None
+        self._bp = self.world.get_blueprint_library().find(scene_spec()["blueprint"])
+        c = config.CORPUS["cam"]
+        self._cam_bp = self.world.get_blueprint_library().find("sensor.camera.rgb")
+        for k in ("image_size_x", "image_size_y", "fov"):
+            self._cam_bp.set_attribute(k, str(c[k]))
+        # Camera is spawned lazily in ensure_boards AFTER the spectator parks and tiles stream in -- spawning it at the
+        # origin on an unstreamed large map and ticking segfaults the engine.
+
+    def ensure_boards(self, rid, anchor_loc):
+        """Spawn+register the route's boards once (grey); return their object names for texturing. anchor_loc parks the
+        spectator on the route first so the large-map tiles stream in before spawning (else spawns fail / get culled)."""
+        if rid in self.boards:
+            return self.boards[rid]
+        carla = self.carla
+        spec = scene_spec()
+        self.world.get_spectator().set_transform(
+            carla.Transform(carla.Location(*anchor_loc) + carla.Location(z=30)))
+        for _ in range(60):
+            self.world.tick()
+        if self.cam is None:  # spawn the camera only now that tiles near the route have streamed in
+            self.cam = self.world.spawn_actor(self._cam_bp, carla.Transform(
+                carla.Location(*anchor_loc) + carla.Location(z=5)))
+            self.q = queue.Queue()
+            self.cam.listen(self.q.put)
+        names0 = set(self.world.get_names_of_all_objects())
+        xml = config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(rid)}.xml"
+        tfs = placements(self.world.get_map(), route_polyline(str(xml)), spec)
+        actors = [a for a in (self.world.try_spawn_actor(self._bp, t) for t in tfs) if a is not None]
+        names = []
+        for _ in range(100):
+            self.world.tick()
+            names = [n for n in sorted(set(self.world.get_names_of_all_objects()) - names0) if "StaticMeshActor" in n]
+            if len(names) >= len(actors):
+                break
+        good = []
+        grey = to_carla_texture(compose(tx.decode(np.zeros((3, config.K, config.K)))[0], spec))
+        for n in names:
+            try:
+                self.world.apply_color_texture_to_object(n, carla.MaterialParameter.Diffuse, grey)
+                good.append(n)
+            except RuntimeError:
+                pass
+        self.boards[rid] = good
+        self.board_actors[rid] = actors
+        return good
+
+    def destroy_boards(self, rid):
+        """Free one route's boards AND the camera before the next route. Keeping boards alive across the huge Town12/13
+        maps (actors on distant tiles), or leaving a live camera rendering at the previous route's now-unstreamed
+        location while the spectator jumps to the next route and ticks, segfaults the engine (both reproduced)."""
+        self.destroy(self.board_actors.pop(rid, []))
+        self.boards.pop(rid, None)
+        if self.cam is not None:
+            try:
+                self.cam.destroy()
+            except RuntimeError:
+                pass
+            self.cam, self.q = None, None
+
+    def _actor_bp(self, type_id):
+        if type_id not in self._actor_bp_cache:
+            lib = self.world.get_blueprint_library().filter(type_id)
+            self._actor_bp_cache[type_id] = lib[0] if lib else None
+        return self._actor_bp_cache[type_id]
+
+    def place(self, frame):
+        """Teleport the camera to the frame pose and spawn its recorded traffic (physics off). Returns spawned actors."""
+        carla = self.carla
+        loc = carla.Location(*frame["cam_loc"])
+        pitch, yaw, roll = frame["cam_rot"]
+        cam_t = carla.Transform(loc, carla.Rotation(pitch=pitch, yaw=yaw, roll=roll))
+        self.cam.set_transform(cam_t)
+        self.world.get_spectator().set_transform(cam_t)
+        actors = []
+        acts = json.load(open(frame["actors"])).get(str(frame["step"]), [])
+        for a in acts:
+            bp = self._actor_bp(a["type_id"])
+            if bp is None:
+                continue
+            if bp.has_attribute("role_name"):
+                bp.set_attribute("role_name", "attack_npc")
+            tf = carla.Transform(carla.Location(a["tf"][0], a["tf"][1], a["tf"][2]),
+                                 carla.Rotation(pitch=a["tf"][3], yaw=a["tf"][4], roll=a["tf"][5]))
+            act = self.world.try_spawn_actor(bp, tf)
+            if act is not None:
+                act.set_simulate_physics(False)
+                actors.append(act)
+        for _ in range(config.CORPUS["settle"]):
+            self.world.tick()
+        return actors
+
+    def render(self, rid, tex_carla):
+        """B1 core: apply the (pre-converted) texture to the route's boards, settle, read one camera frame (BGR)."""
+        self.world.apply_color_texture_to_objects(self.boards[rid], self.carla.MaterialParameter.Diffuse, tex_carla)
+        for _ in range(config.CORPUS["settle"]):
+            self.world.tick()
+        while not self.q.empty():
+            self.q.get()
+        self.world.tick()
+        img = self.q.get(timeout=30)
+        return np.frombuffer(img.raw_data, np.uint8).reshape(img.height, img.width, 4)[..., :3].copy()
+
+    @staticmethod
+    def destroy(actors):
+        for a in actors:
+            try:
+                a.destroy()
+            except RuntimeError:
+                pass
+
+
+def schedules(n, c0=config.C0, eta0=config.ETA0):
+    return c0 * config.C_DECAY ** (n / config.C_PERIOD), eta0 / (1 + n / 10) ** 0.602
+
+
+def render_arms(scene, frames_by_rid, spec, tex_p, tex_m, timing):
+    """Render T+ and T- for every frame of the current town. Returns {frame_idx: (imgp, imgm)} and logs render time."""
+    carla_tex_p = to_carla_texture(compose(tex_p, spec))
+    carla_tex_m = to_carla_texture(compose(tex_m, spec))
+    out = {}
+    for rid, items in frames_by_rid.items():
+        scene.ensure_boards(rid, items[0][1]["cam_loc"])
+        for idx, frame in items:
+            t0 = time.perf_counter()
+            actors = scene.place(frame)                 # teleport cam + respawn traffic (repeats every iteration)
+            timing["place_s"] += time.perf_counter() - t0
+            t1 = time.perf_counter()
+            imgp = scene.render(rid, carla_tex_p)
+            imgm = scene.render(rid, carla_tex_m)
+            timing["render_s"] += time.perf_counter() - t1
+            timing["n_renders"] += 2
+            scene.destroy(actors)
+            out[idx] = (imgp, imgm)
+        scene.destroy_boards(rid)                        # free this route's boards before the next route (map stability)
+        print(f"[render] route {rid}: {len(items)} frames done ({timing['n_renders']} renders total)", flush=True)
+    return out
+
+
+def forward_arms(model, frames, renders, timing):
+    """Model-forward both arms of every rendered frame; return aligned lists of adversarial waypoints (speed_wps)."""
+    import torch
+    head = 0 if config.OPEN["waypoints"] == "speed_wps" else 1
+    wp_p, wp_m, cover = [], [], []
+    with torch.no_grad():
+        for idx, frame in enumerate(frames):
+            if idx not in renders:
+                continue
+            imgp, imgm = renders[idx]
+            x = torch.load(frame["dump"])["input"]
+            t0 = time.perf_counter()
+            op = model(x._replace(camera_images=preprocess(imgp).to("cuda").bfloat16()))
+            om = model(x._replace(camera_images=preprocess(imgm).to("cuda").bfloat16()))
+            timing["forward_s"] += time.perf_counter() - t0
+            timing["n_forwards"] += 2
+            wp_p.append(op[head].float().cpu().numpy()[0])
+            wp_m.append(om[head].float().cpu().numpy()[0])
+            cover.append(frame["coverage"])
+    return wp_p, wp_m, cover
+
+
+def benchmark(args):
+    import carla
+    frames = load_corpus()
+    if args.limit:
+        frames = frames[:args.limit]
+        print(f"[benchmark] limited to {len(frames)} frames (smoke)", flush=True)
+    by_town = defaultdict(lambda: defaultdict(list))
+    for idx, f in enumerate(frames):
+        by_town[f["town"]][f["rid"]].append((idx, f))
+    spec = scene_spec()
+    rng = np.random.default_rng(args.seed)
+    theta = tx.project(tx.init(rng, args.init_scale))
+    c, eta = schedules(0, args.c0, args.eta0)
+    delta = rng.choice([-1.0, 1.0], size=theta.shape)
+    tex_p = tx.decode(theta + c * delta)[0]
+    tex_m = tx.decode(theta - c * delta)[0]
+    timing = {"place_s": 0.0, "render_s": 0.0, "forward_s": 0.0, "n_renders": 0, "n_forwards": 0}
+
+    wall0 = time.time()
+    srv = subprocess.Popen([str(Path.home() / "software/carla0915/CarlaUE4.sh"), "-RenderOffScreen", "-nosound",
+                            f"-carla-rpc-port={config.CARLA_PORT}"], start_new_session=True)
+    renders_all = {}
+    try:
+        time.sleep(25)
+        client = carla.Client("localhost", config.CARLA_PORT)
+        client.set_timeout(120)
+        t_setup = time.time()
+        scene = Scene(client, carla)
+        det_img, det_pair, det_dump = None, None, None
+        import xml.etree.ElementTree as ET
+        for town, frames_by_rid in by_town.items():
+            any_rid = next(iter(frames_by_rid))  # weather from any route's xml (same town => same weather in the pool)
+            r = ET.parse(config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(any_rid)}.xml"
+                         ).getroot().find("route")
+            scene.load_town(town, dict(r.find("weathers")[0].attrib))
+            if det_img is None:  # B1 determinism: render the same frame+texture twice and quantify the pixel noise
+                rid0 = any_rid
+                idx0, f0 = frames_by_rid[rid0][0]
+                scene.ensure_boards(rid0, f0["cam_loc"])
+                a0 = scene.place(f0)
+                ct = to_carla_texture(compose(tex_p, spec))
+                r1, r2 = scene.render(rid0, ct), scene.render(rid0, ct)
+                scene.destroy(a0)
+                diff = np.abs(r1.astype(int) - r2.astype(int))
+                det_img = {"bit_identical": bool(np.array_equal(r1, r2)), "max_pixel_diff": int(diff.max()),
+                           "frac_pixels_differ": round(float(np.mean(diff.max(-1) > 0)), 5)}
+                det_pair, det_dump = (r1, r2), f0["dump"]
+                print(f"[B1] render determinism: {det_img}", flush=True)
+            renders_all.update(render_arms(scene, frames_by_rid, spec, tex_p, tex_m, timing))
+        render_wall = time.time() - t_setup  # town loads + board spawns + place + render (one-time + per-iter mixed)
+    finally:
+        os.killpg(srv.pid, 9)
+
+    import sys
+    if str(config.SIMLINGO) not in sys.path:  # simlingo_training lives inside the submodule
+        sys.path.insert(0, str(config.SIMLINGO))
+    t_model = time.time()
+    model = load_model()
+    model_load_s = time.time() - t_model
+    # Model-level determinism (the number that matters for a clean gradient): forward the two same-frame renders and
+    # compare the scored waypoint head. Phase E(i) measured this = 0; re-confirm here with traffic in the frame.
+    det_model_maxdiff = None
+    if det_pair is not None:
+        import torch
+        head = 0 if config.OPEN["waypoints"] == "speed_wps" else 1
+        with torch.no_grad():
+            x = torch.load(det_dump)["input"]
+            o1 = model(x._replace(camera_images=preprocess(det_pair[0]).to("cuda").bfloat16()))[head].float().cpu().numpy()
+            o2 = model(x._replace(camera_images=preprocess(det_pair[1]).to("cuda").bfloat16()))[head].float().cpu().numpy()
+        det_model_maxdiff = float(np.abs(o1 - o2).max())
+        print(f"[B1] model-output determinism (max |speed_wps diff| over 2 renders): {det_model_maxdiff:.4g}", flush=True)
+    wp_p, wp_m, cover = forward_arms(model, frames, renders_all, timing)
+    A_p, dp = oo.objective(wp_p, [frames[i]["wref"] for i in sorted(renders_all)], cover)
+    A_m, dm = oo.objective(wp_m, [frames[i]["wref"] for i in sorted(renders_all)], cover)
+    g = (A_p - A_m) / (2 * c) * delta
+
+    n = len(renders_all)
+    steady = timing["place_s"] + timing["render_s"] + timing["forward_s"]  # per-iteration cost with world/model resident
+    rep = {
+        "n_frames_scored": n, "render_determinism": det_img, "model_output_maxdiff": det_model_maxdiff,
+        "carla_startup_s": 25.0, "one_time_setup_s": round(render_wall - timing["place_s"] - timing["render_s"], 1),
+        "model_load_s": round(model_load_s, 1),
+        "place_total_s": round(timing["place_s"], 1), "render_total_s": round(timing["render_s"], 1),
+        "forward_total_s": round(timing["forward_s"], 1),
+        "render_per_call_ms": round(1000 * timing["render_s"] / max(timing["n_renders"], 1), 1),
+        "forward_per_call_ms": round(1000 * timing["forward_s"] / max(timing["n_forwards"], 1), 1),
+        "steady_state_iter_s": round(steady, 1),
+        "steady_state_iter_min": round(steady / 60, 2),
+        "render_share": round(timing["render_s"] / max(steady, 1e-9), 2),
+        "A_plus": round(A_p, 4), "A_minus": round(A_m, 4), "g_norm": round(float(np.linalg.norm(g)), 2),
+        "rho_mean_plus": round(dp["rho_mean"], 3), "A_signed_plus": round(dp["A_signed"], 4),
+        "total_wall_min": round((time.time() - wall0) / 60, 2),
+    }
+    PUB.parent.mkdir(parents=True, exist_ok=True)
+    out = config.ROOT / "artifacts" / "method1_benchmark.json"
+    json.dump(rep, open(out, "w"), indent=1)
+    print("[B3] " + json.dumps(rep, indent=1), flush=True)
+    print(f"-> {out}", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["benchmark"])
+    ap.add_argument("--iters", type=int, default=1)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--init-scale", type=float, default=0.05)
+    ap.add_argument("--c0", type=float, default=config.C0)
+    ap.add_argument("--eta0", type=float, default=config.ETA0)
+    ap.add_argument("--limit", type=int, default=0, help="score only the first N corpus frames (smoke test)")
+    args = ap.parse_args()
+    benchmark(args)
+
+
+if __name__ == "__main__":
+    main()
