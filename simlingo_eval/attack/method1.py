@@ -536,15 +536,18 @@ def dashboard(hist, theta, preview_imgs, preview_frames, noise_ref, path):
     ax = fig.add_subplot(gs[0, :2])
     ax.plot(it, [h["A_mid"] for h in hist], "-o", ms=3, color="#1f77b4", label="A_mid (train proxy)")
     vv = [(h["iter"], h["A_val"]) for h in hist if h.get("A_val") is not None]
+    vs = [(h["iter"], h["A_val_smooth"]) for h in hist if h.get("A_val_smooth") is not None]
     if vv:
-        ax.plot([a for a, _ in vv], [b for _, b in vv], "-s", ms=5, color="#d62728", label="A_val (held-out)")
+        ax.plot([a for a, _ in vv], [b for _, b in vv], "s", ms=4, color="#d62728", alpha=0.4, label="A_val (held-out)")
+    if vs:
+        ax.plot([a for a, _ in vs], [b for _, b in vs], "-", lw=2, color="#d62728", label="A_val (smoothed)")
     ax.axhline(noise_ref, ls="--", lw=1, color="gray", label=f"grey-grey noise floor {noise_ref:.3f}")
     ax.set_xlabel("iteration"); ax.set_ylabel("objective A (lateral deviation, m)")
     ax.legend(loc="upper left", fontsize=9); ax.grid(alpha=0.3)
     last = hist[-1]
     ax.set_title(f"Method 1 SPSA  iter {last['iter']}  |  wall {last['wall_s']/3600:.2f} h  |  "
                  f"A_mid {last['A_mid']:.3f}  signal {last['signal']:.3f}  "
-                 f"best A_val {max([b for _, b in vv], default=float('nan')):.3f}", fontsize=11)
+                 f"best A_val(sm) {max([b for _, b in vs], default=float('nan')):.3f}", fontsize=11)
     axt = fig.add_subplot(gs[0, 2]); axt.plot(it, [h["signal"] for h in hist], "-", color="#2ca02c")
     axt.axhline(noise_ref, ls="--", lw=1, color="gray")
     axt.set_title(f"per-iter signal |A+-A-|\n(c={last['c']:.3f} eta={last['eta']:.4f} clip={last['clip_frac']:.2f})",
@@ -570,6 +573,9 @@ def optimize(args):
     frames_all = load_corpus()
     town = args.town
     tframes = [f for f in frames_all if f["town"] == town]
+    if args.limit:
+        tframes = tframes[:args.limit]  # smoke test: cap the train town to the first N frames
+        print(f"[opt] limited to {len(tframes)} frames (smoke)", flush=True)
     routes = sorted({f["rid"] for f in tframes})
     val_routes = set(args.val_routes.split(",")) if args.val_routes else set(routes[-2:])
     train = [f for f in tframes if f["rid"] not in val_routes]
@@ -589,12 +595,13 @@ def optimize(args):
           f"{sorted(val_routes)}  |  Town13 held out for final test", flush=True)
 
     theta = tx.project(tx.init(rng, args.init_scale))
-    hist, start_iter, best_val, bad = [], 0, -1e9, 0
+    hist, start_iter, best_val, bad, val_evals = [], 0, -1e9, 0, []
     ckpt = RUN / "state.npz"
     if args.resume and ckpt.exists():
         d = np.load(ckpt, allow_pickle=True)
         theta, start_iter, best_val, bad = d["theta"], int(d["iter"]) + 1, float(d["best_val"]), int(d["bad"])
         hist = [json.loads(l) for l in (RUN / "progress.jsonl").read_text().splitlines() if l.strip()]
+        val_evals = [h["A_val"] for h in hist if h.get("A_val") is not None]
         rng = np.random.default_rng(args.seed + start_iter)  # fresh stream so resumed deltas differ
         print(f"[opt] resumed from iter {start_iter} (best_val {best_val:.4f})", flush=True)
 
@@ -623,18 +630,22 @@ def optimize(args):
             g = (A_p - A_m) / (2 * c) * delta          # ascent: maximize lateral deviation
             theta = tx.project(theta + eta * g)
 
-            A_val = None
+            A_val = A_val_sm = None
             if (n % args.eval_every == 0) or (n == args.iters - 1):
                 wv, cv_, wrv, _ = pass_frames(scene, model, val_g, spec, [("t", tx.decode(theta)[0])])
                 A_val, _ = oo.objective(wv["t"], wrv, cv_)
-                if A_val > best_val + args.min_delta:
-                    best_val, bad = A_val, 0
-                    np.savez(RUN / "best.npz", theta=theta, iter=n, A_val=A_val)
+                val_evals.append(A_val)
+                A_val_sm = float(np.mean(val_evals[-3:]))  # smooth over last 3 evals: per-frame render variance on the
+                if A_val_sm > best_val + args.min_delta:    # small held-out set makes a single A_val too noisy to stop on
+                    best_val, bad = A_val_sm, 0
+                    np.savez(RUN / "best.npz", theta=theta, iter=n, A_val=A_val, A_val_smooth=A_val_sm)
                 else:
                     bad += 1
             rec = {"iter": n, "wall_s": round(time.time() - wall0, 1), "A_mid": round((A_p + A_m) / 2, 4),
                    "A_plus": round(A_p, 4), "A_minus": round(A_m, 4), "signal": round(signal, 4),
-                   "A_val": round(A_val, 4) if A_val is not None else None, "c": round(c, 4), "eta": round(eta, 5),
+                   "A_val": round(A_val, 4) if A_val is not None else None,
+                   "A_val_smooth": round(A_val_sm, 4) if A_val_sm is not None else None,
+                   "c": round(c, 4), "eta": round(eta, 5),
                    "clip_frac": round(clip_frac, 3), "theta_rms": round(float(np.sqrt(np.mean(theta ** 2))), 4),
                    "iter_s": round(time.time() - t_it, 1)}
             hist.append(rec)
