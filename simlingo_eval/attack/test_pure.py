@@ -1,7 +1,7 @@
 """Phase B unit tests (no simulator). Run: python -m simlingo_eval.attack.test_pure  (or pytest)."""
 import numpy as np
 
-from . import config, objective as obj, texture as tx
+from . import config, objective as obj, open_objective as oo, texture as tx
 
 
 def test_zero_is_grey():
@@ -125,6 +125,56 @@ def test_occlusion_guard():
     assert not _occludes(np.array([15.0, 0.0]), eye, prot, 5.0, 1.25, 60.0)  # beyond the point -> clear
     assert not _occludes(np.array([5.0, 0.0]), eye, np.array([[100.0, 0.0]]), 5.0, 1.25, 60.0)  # out of radius
     assert not _occludes(np.array([5.0, 0.0]), eye, np.empty((0, 2)), 5.0, 1.25, 60.0)          # nothing to block
+
+
+def test_open_signed_cross_track_sign_and_magnitude():
+    ref = np.stack([np.linspace(0, 20, 21), np.zeros(21)], 1)  # straight path along +x
+    w = np.array([[5.0, 2.0], [10.0, -1.5]])                   # left (+2) then right (-1.5) of the path
+    d = oo.signed_cross_track(w, ref)
+    assert abs(d[0] - 2.0) < 1e-6 and abs(d[1] + 1.5) < 1e-6   # magnitude = perp dist, sign = side (left +)
+
+
+def test_open_objective_robust_to_stopping():
+    # reference curves away (a turn); a STOPPED car's few waypoints lie ON the reference line near the origin.
+    ref = np.stack([np.linspace(0, 20, 21), 0.05 * np.linspace(0, 20, 21) ** 2 / 20], 1)  # gentle curve
+    stopped = ref[:4]                     # on-course but no progress
+    veer = ref.copy(); veer[:, 1] += 3.0  # same progress, shoved 3 m sideways off the path
+    A_stop, d_stop = oo.objective([stopped], [ref], [1.0])
+    A_veer, d_veer = oo.objective([veer], [ref], [1.0])
+    assert A_stop < 0.2 and d_stop["rho_mean"] < 0.5          # stopped: ~0 cross-track, low progress ratio
+    assert A_veer > 2.5 and d_veer["rho_mean"] > 0.9          # veer: large cross-track, progress ~1
+
+
+def test_open_objective_abs_rewards_coherent_veer_not_wobble():
+    ref = np.stack([np.linspace(0, 10, 11), np.zeros(11)], 1)
+    coherent = np.stack([np.linspace(1, 9, 10), np.full(10, 1.5)], 1)         # all to one side
+    wobble = np.stack([np.linspace(1, 9, 10), 1.5 * (-1) ** np.arange(10)], 1)  # same |offset|, alternating sides
+    A_coh, _ = oo.objective([coherent], [ref], [1.0])
+    A_wob, _ = oo.objective([wobble], [ref], [1.0])
+    assert A_coh > 1.0                      # coherent one-sided drift scores high
+    assert A_wob < 0.3                      # wobble cancels within the frame (|sum| ~ 0) despite large |offset| each tick
+
+
+def test_open_objective_grey_baseline_is_zero():
+    ref = np.stack([np.linspace(0, 20, 21), np.zeros(21)], 1)
+    A, d = oo.objective([ref, ref], [ref, ref], [0.01, 0.02])  # W_adv == W_ref (grey): no deviation
+    assert abs(A) < 1e-9 and abs(d["A_signed"]) < 1e-9 and abs(d["rho_mean"] - 1.0) < 1e-6
+
+
+def test_open_objective_coverage_weighted_and_stop_guard():
+    ref = np.stack([np.linspace(0, 20, 21), np.zeros(21)], 1)
+    veer = ref.copy(); veer[:, 1] += 2.0
+    stopped = ref[:3]
+    # coverage weighting: a high-coverage veer frame dominates a low-coverage one
+    A_hi, _ = oo.objective([veer], [ref], [1.0])
+    A_lo, _ = oo.objective([veer], [ref], [0.1])
+    assert abs(A_hi - A_lo) < 1e-9          # single frame: weight cancels in the normalized mean
+    A2, _ = oo.objective([veer, veer], [ref, ref], [1.0, 0.0])  # second frame has zero weight -> ignored
+    assert abs(A2 - A_hi) < 1e-9
+    # stopping guard penalizes the stopped frame only when lam>0
+    A_g0, _ = oo.objective([stopped], [ref], [1.0], lam=0.0)
+    A_g1, _ = oo.objective([stopped], [ref], [1.0], lam=1.0)
+    assert A_g1 < A_g0                       # lam>0 subtracts the stopping penalty
 
 
 if __name__ == "__main__":

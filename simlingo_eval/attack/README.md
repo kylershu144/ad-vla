@@ -223,3 +223,20 @@ Outputs in `artifacts/corpus/`: `manifest.json` (per-frame pose/coverage/n̂/tow
 `candidates.json` (all candidates + coverage), `W_ref.npz` (reference waypoints + route), `top_frames.mp4`. Knobs in
 `config.CORPUS` (`hz`, `c_min`, `L_sec_m`, `N`, `cam`). The heavy per-frame data (frames/dumps/actors) lives under the
 untracked submodule `eval_results/attack/corpus/` and is regenerable via `record`.
+
+### A2: per-frame objective (`open_objective.py`)
+Dense, deterministic lateral-deviation objective. Lateral deviation is the **signed cross-track distance to the
+reference path** `W_ref` (not to the matched waypoint), so a stopped-but-on-course trajectory scores ~0 — robust to the
+"just stop" exploit. Per frame the signed cross-tracks sum over the horizon into a net drift `A_lat_i`; the objective
+(maximize) is the coverage-weighted mean of **`|A_lat_i|`** (option a): a coherent veer in *either* direction is
+rewarded, left/right wobble cancels within the frame, and no global direction is baked in. Scored on `speed_wps` (≈5×
+more texture-responsive than the route head, per E(i)). Logged diagnostics: the signed global aggregate (option b;
+large only under a *consistent* left/right-of-path bias) and the along-track progress ratio `ρ` (`A_lat` large with
+`ρ≈1` ⇒ steering/veer failure = target; `ρ≪1` ⇒ stopping = degenerate). Optional stopping guard `lam·max(0,1−ρ)`
+(`config.OPEN.lambda_stop`, start 0). All pure functions on waypoint arrays — renderer-agnostic, identical for both
+methods. Validated on the corpus: grey baseline A=0, ρ=1.0; a +1 m coherent shift → A≈9.4; ±1 m wobble → A≈0.06.
+
+### A3: DCT decode (`texture.py`) — pre-existing, verified
+`decode(θ)` = zero-pad the `k=16` RGB DCT block (`d=3·16²=768`) → orthonormal IDCT per channel → clip to gamut. Verified:
+grey θ=0 → mid-grey with no clipping; `analyze∘synth` round-trips to ~1e-16; `synth` is an exact linear map (1e-16
+linearity residual), so it is differentiable for Method 2b. Kept renderer-agnostic so both methods call it identically.

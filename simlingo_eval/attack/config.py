@@ -45,6 +45,17 @@ CORPUS = {
 }
 CARLA_PORT = 24000
 
+# A2 (open_loop_spec §A2): the dense, per-frame, deterministic open-loop objective. Lateral deviation is the signed
+# cross-track distance of the adversarial waypoints to the REFERENCE PATH (robust to the car stopping), summed over the
+# horizon into a per-frame net drift; the objective is the coverage-weighted mean of the ABSOLUTE per-frame drift, so a
+# coherent veer in EITHER direction is rewarded while left/right wobble cancels within a frame (option a). The signed
+# global aggregate (option b) and the along-track progress ratio rho are logged as diagnostics only.
+OPEN = {
+    "waypoints": "speed_wps",   # which model head to score; speed_wps is ~5x more texture-responsive than route (E(i))
+    "gamma": "uniform",         # horizon weighting: "uniform" (gamma_t=1) or "far" (linear 1->2, up-weights far wps)
+    "lambda_stop": 0.0,         # stopping-guard weight: subtract lam*mean(c_i*max(0,1-rho_i)); start 0, raise if rho drifts
+}
+
 # §3 objective. Weights per Bench2Drive infraction key. Longitudinal failures (red light, stop sign, blocked,
 # timeouts, min speed) are out of scope -> 0.
 EVENT_WEIGHTS = {
