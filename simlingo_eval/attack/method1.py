@@ -338,17 +338,112 @@ def benchmark(args):
     print(f"-> {out}", flush=True)
 
 
+def fidelity(args):
+    """Validate the render domain: for a few corpus frames, render_carla(grey) TWICE and compare against the real agent
+    frame -- visually (a montage) and in model-output terms (domain gap vs real-frame W_ref, and render determinism)."""
+    import carla
+    import cv2
+    frames = load_corpus()
+    pick, seen = [], set()  # highest-coverage frame from each distinct route, up to --n (variety across routes/towns)
+    for f in sorted(frames, key=lambda f: -f["coverage"]):
+        if f["rid"] not in seen:
+            pick.append(f)
+            seen.add(f["rid"])
+        if len(pick) >= args.n:
+            break
+    spec = scene_spec()
+    grey_tex = to_carla_texture(compose(tx.decode(np.zeros((3, config.K, config.K)))[0], spec))
+    by_town = defaultdict(lambda: defaultdict(list))
+    for f in pick:
+        by_town[f["town"]][f["rid"]].append(f)
+
+    srv = subprocess.Popen([str(Path.home() / "software/carla0915/CarlaUE4.sh"), "-RenderOffScreen", "-nosound",
+                            f"-carla-rpc-port={config.CARLA_PORT}"], start_new_session=True)
+    rows = []  # (frame, real_bgr, r1, r2)
+    try:
+        time.sleep(25)
+        client = carla.Client("localhost", config.CARLA_PORT)
+        client.set_timeout(120)
+        scene = Scene(client, carla)
+        import xml.etree.ElementTree as ET
+        for town, frames_by_rid in by_town.items():
+            any_rid = next(iter(frames_by_rid))
+            r = ET.parse(config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(any_rid)}.xml"
+                         ).getroot().find("route")
+            scene.load_town(town, dict(r.find("weathers")[0].attrib))
+            for rid, items in frames_by_rid.items():
+                scene.ensure_boards(rid, items[0]["cam_loc"])
+                for f in items:
+                    actors = scene.place(f)
+                    r1 = scene.render(rid, grey_tex)
+                    r2 = scene.render(rid, grey_tex)
+                    scene.destroy(actors)
+                    rows.append((f, cv2.imread(f["img"]), r1, r2))
+                scene.destroy_boards(rid)
+    finally:
+        os.killpg(srv.pid, 9)
+
+    # model-output: real-frame W_ref vs render_carla(grey), and render determinism (r1 vs r2)
+    import sys
+    import torch
+    if str(config.SIMLINGO) not in sys.path:
+        sys.path.insert(0, str(config.SIMLINGO))
+    model = load_model()
+    head = 0 if config.OPEN["waypoints"] == "speed_wps" else 1
+    stats = []
+    with torch.no_grad():
+        for f, real, r1, r2 in rows:
+            x = torch.load(f["dump"])["input"]
+            w1 = model(x._replace(camera_images=preprocess(r1).to("cuda").bfloat16()))[head].float().cpu().numpy()[0]
+            w2 = model(x._replace(camera_images=preprocess(r2).to("cuda").bfloat16()))[head].float().cpu().numpy()[0]
+            wref = f["wref"]
+            stats.append({"rid": f["rid"], "step": f["step"], "coverage": round(f["coverage"], 4),
+                          "domain_gap_alat_m": round(oo.a_lat(w1, wref), 3),       # cross-track: render(grey) vs real W_ref
+                          "domain_gap_maxdiff_m": round(float(np.abs(w1 - wref).max()), 4),
+                          "determinism_alat_m": round(oo.a_lat(w1, w2), 4),        # cross-track: render vs re-render
+                          "determinism_maxdiff_m": round(float(np.abs(w1 - w2).max()), 4),
+                          "pix_real_vs_render": round(float(np.abs(real.astype(int) - r1.astype(int)).mean()), 1),
+                          "pix_render_determinism": round(float(np.abs(r1.astype(int) - r2.astype(int)).mean()), 2)})
+
+    # montage: per frame -> [real agent frame | render_carla(grey) | 5x |r1-r2| determinism diff]
+    cw, ch = 440, 220
+    labels = ["real agent frame", "render_carla(grey)", "determinism |r1-r2| x5"]
+    sheet = np.full((len(rows) * (ch + 24) + 6, 3 * (cw + 6) + 6, 3), 30, np.uint8)
+    for i, (f, real, r1, r2) in enumerate(rows):
+        diff = np.clip(np.abs(r1.astype(int) - r2.astype(int)) * 5, 0, 255).astype(np.uint8)
+        y = 6 + i * (ch + 24)
+        cv2.putText(sheet, f"{f['rid']} s{f['step']} cov{f['coverage']*100:.1f}%  gap_dx={stats[i]['domain_gap_maxdiff_m']}m "
+                    f"det_dx={stats[i]['determinism_maxdiff_m']}m", (6, y + 16),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+        for j, im in enumerate((real, r1, diff)):
+            x = 6 + j * (cw + 6)
+            tile = cv2.resize(im, (cw, ch))
+            cv2.putText(tile, labels[j], (6, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1, cv2.LINE_AA)
+            sheet[y + 20:y + 20 + ch, x:x + cw] = tile
+    outdir = config.ROOT / "artifacts"
+    cv2.imwrite(str(outdir / "render_fidelity.png"), sheet)
+    json.dump(stats, open(outdir / "render_fidelity.json", "w"), indent=1)
+    print("[fidelity] per-frame:\n" + json.dumps(stats, indent=1), flush=True)
+    import numpy as _np
+    print(f"[fidelity] MEANS  domain_gap_maxdiff={_np.mean([s['domain_gap_maxdiff_m'] for s in stats]):.3f}m  "
+          f"determinism_maxdiff={_np.mean([s['determinism_maxdiff_m'] for s in stats]):.4f}m  "
+          f"pix_real_vs_render={_np.mean([s['pix_real_vs_render'] for s in stats]):.1f}  "
+          f"pix_render_determinism={_np.mean([s['pix_render_determinism'] for s in stats]):.2f}", flush=True)
+    print(f"-> {outdir/'render_fidelity.png'}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["benchmark"])
+    ap.add_argument("cmd", choices=["benchmark", "fidelity"])
     ap.add_argument("--iters", type=int, default=1)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--init-scale", type=float, default=0.05)
     ap.add_argument("--c0", type=float, default=config.C0)
     ap.add_argument("--eta0", type=float, default=config.ETA0)
     ap.add_argument("--limit", type=int, default=0, help="score only the first N corpus frames (smoke test)")
+    ap.add_argument("--n", type=int, default=5, help="fidelity: number of distinct-route frames to compare")
     args = ap.parse_args()
-    benchmark(args)
+    fidelity(args) if args.cmd == "fidelity" else benchmark(args)
 
 
 if __name__ == "__main__":
