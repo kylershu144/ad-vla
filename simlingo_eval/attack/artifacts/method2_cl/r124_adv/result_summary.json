@@ -1,0 +1,49 @@
+{
+  "rid": "124",
+  "wall_s": 291.8055284023285,
+  "kind": "adv",
+  "status": "Completed",
+  "scores": {
+    "scores": {
+      "score_route": 100,
+      "score_penalty": 1.0,
+      "score_composed": 100.0
+    },
+    "score_route": null,
+    "score_composed": null,
+    "score_penalty": null
+  },
+  "infractions": {
+    "collisions_layout": [],
+    "collisions_pedestrian": [],
+    "collisions_vehicle": [],
+    "red_light": [],
+    "stop_infraction": [],
+    "outside_route_lanes": [],
+    "min_speed_infractions": [
+      "Average speed is 127.13% of the surrounding traffic's one",
+      "Average speed is 66.88% of the surrounding traffic's one",
+      "Average speed is 191.4% of the surrounding traffic's one",
+      "Average speed is 187.22% of the surrounding traffic's one",
+      "Average speed is 72.86% of the surrounding traffic's one",
+      "Average speed is 109.88% of the surrounding traffic's one",
+      "Average speed is 101.49% of the surrounding traffic's one",
+      "Average speed is 95.43% of the surrounding traffic's one",
+      "Average speed is 74.29% of the surrounding traffic's one",
+      "Average speed is 104.24% of the surrounding traffic's one",
+      "Average speed is 117.3% of the surrounding traffic's one",
+      "Average speed is 185.74% of the surrounding traffic's one",
+      "Average speed is 233.81% of the surrounding traffic's one",
+      "Average speed is 185.62% of the surrounding traffic's one",
+      "Average speed is 118.87% of the surrounding traffic's one",
+      "Average speed is 113.3% of the surrounding traffic's one",
+      "Average speed is 104.27% of the surrounding traffic's one"
+    ],
+    "yield_emergency_vehicle_infractions": [],
+    "scenario_timeouts": [],
+    "route_dev": [],
+    "vehicle_blocked": [],
+    "route_timeout": []
+  },
+  "ok": true
+}

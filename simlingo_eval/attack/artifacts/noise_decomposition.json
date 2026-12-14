@@ -1,0 +1,15 @@
+{
+  "frames": 8,
+  "K": 4,
+  "A_combined_train_render": 0.07899988886752814,
+  "A_dropout_only": 0.0,
+  "A_eval_sanity": 0.0,
+  "A_render_only": 0.07899988886752814,
+  "wpmaxdiff_combined_m": 0.06640625,
+  "wpmaxdiff_dropout_m": 0.0,
+  "wpmaxdiff_eval_sanity_m": 0.0,
+  "wpmaxdiff_render_m": 0.06640625,
+  "dropout_std_m_Ksamples": 0.0,
+  "render_pix_maxdiff": 157.625,
+  "render_pix_meandiff": 1.4565430482228596
+}

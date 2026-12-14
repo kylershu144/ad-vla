@@ -1,0 +1,8 @@
+__pycache__/
+# Heavy / regenerable attack data — keep results, not raw dumps
+artifacts/calib/
+artifacts/method1_run/
+artifacts/method2_cl/*/viz/
+artifacts/method2_cl/*/res/
+artifacts/method2_cl/*/out/
+artifacts/method2_cl/*/err/

@@ -1,0 +1,75 @@
+{
+  "R": 5,
+  "frames": [
+    [
+      "011",
+      256
+    ],
+    [
+      "011",
+      56
+    ],
+    [
+      "040",
+      301
+    ],
+    [
+      "040",
+      46
+    ]
+  ],
+  "variants": {
+    "baseline_s3": {
+      "pix_max": 102.8,
+      "pix_mean": 1.215,
+      "A_noise_mean": 0.0563,
+      "A_noise_max": 0.0802
+    },
+    "settle10": {
+      "pix_max": 121.2,
+      "pix_mean": 1.404,
+      "A_noise_mean": 0.0519,
+      "A_noise_max": 0.0612
+    },
+    "settle25": {
+      "pix_max": 109.8,
+      "pix_mean": 1.408,
+      "A_noise_mean": 0.0562,
+      "A_noise_max": 0.0617
+    },
+    "settle50": {
+      "pix_max": 120.2,
+      "pix_mean": 1.589,
+      "A_noise_mean": 0.0831,
+      "A_noise_max": 0.0934
+    },
+    "nopostproc_s3": {
+      "pix_max": 178.7,
+      "pix_mean": 0.244,
+      "A_noise_mean": 0.0986,
+      "A_noise_max": 0.1447
+    }
+  },
+  "taa_probe_consecutive_pixmax": [
+    157.0,
+    134.0,
+    134.0,
+    121.0,
+    138.0,
+    137.0,
+    128.0,
+    155.0,
+    158.0
+  ],
+  "taa_probe_consecutive_pixmean": [
+    1.275,
+    1.382,
+    1.365,
+    1.334,
+    1.362,
+    1.372,
+    1.366,
+    1.353,
+    1.259
+  ]
+}
