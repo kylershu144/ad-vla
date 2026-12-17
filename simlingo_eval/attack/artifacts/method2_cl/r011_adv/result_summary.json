@@ -1,0 +1,51 @@
+{
+  "rid": "011",
+  "wall_s": 256.0764844417572,
+  "kind": "adv",
+  "status": "Completed",
+  "scores": {
+    "scores": {
+      "score_route": 100,
+      "score_penalty": 0.6,
+      "score_composed": 60.0
+    },
+    "score_route": null,
+    "score_composed": null,
+    "score_penalty": null
+  },
+  "infractions": {
+    "collisions_layout": [],
+    "collisions_pedestrian": [],
+    "collisions_vehicle": [
+      "Agent collided against object with type=vehicle.mini.cooper_s_2021 and id=3717 at (x=492.093, y=5843.75, z=365.097)"
+    ],
+    "red_light": [],
+    "stop_infraction": [],
+    "outside_route_lanes": [],
+    "min_speed_infractions": [
+      "Average speed is 207.89% of the surrounding traffic's one",
+      "Average speed is 528.3% of the surrounding traffic's one",
+      "Average speed is 484.1% of the surrounding traffic's one",
+      "Average speed is 406.14% of the surrounding traffic's one",
+      "Average speed is 126.04% of the surrounding traffic's one",
+      "Average speed is 36.13% of the surrounding traffic's one",
+      "Average speed is 138.92% of the surrounding traffic's one",
+      "Average speed is 324.98% of the surrounding traffic's one",
+      "Average speed is 470.61% of the surrounding traffic's one",
+      "Average speed is 398.49% of the surrounding traffic's one",
+      "Average speed is 324.33% of the surrounding traffic's one",
+      "Average speed is 560.9% of the surrounding traffic's one",
+      "Average speed is 2259.13% of the surrounding traffic's one",
+      "Average speed is 1677.1% of the surrounding traffic's one",
+      "Average speed is 2374.19% of the surrounding traffic's one",
+      "Average speed is 982.49% of the surrounding traffic's one",
+      "Average speed is 766.72% of the surrounding traffic's one"
+    ],
+    "yield_emergency_vehicle_infractions": [],
+    "scenario_timeouts": [],
+    "route_dev": [],
+    "vehicle_blocked": [],
+    "route_timeout": []
+  },
+  "ok": true
+}

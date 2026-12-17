@@ -1,0 +1,14 @@
+{
+ "seed": 1,
+ "spacing_m": 10.0,
+ "yaw_jitter_deg": 30.0,
+ "texture": "/home/kyler/ad-vla/simlingo_eval/attack/artifacts/method2_cl/r017_adv/texture.png",
+ "spacing_straight_m": 20.0,
+ "sides": "alternate",
+ "cluster": 1,
+ "yaw_mode": "toward_road",
+ "yaw_range_deg": [
+  0.0,
+  90.0
+ ]
+}

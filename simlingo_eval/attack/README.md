@@ -141,3 +141,147 @@ counts parking, shoulder and bike lanes as road, so boards stand beyond them.
 turned from facing the approaching ego toward the road by U(0°, 90°) (90° = face parallel to the street).
 Boards per pool route: 011 3, 017 3, 106 4, 108 3, 087 3, 040 6, 124 6, 113 3 (`bev_alternate/`).
 `pov.py` renders the ego camera every 15 m with the BEV alongside (`pov_alternate/pov.mp4`).
+
+## Convergence insurance: margin-erosion term + gradient clipping (after Phase E(ii))
+Two additions to make training robust to the two problems Phase E(ii) exposed — a sparse objective (A_inf is 0
+unless a discrete infraction fires) and nondeterministic infraction flips (the same texture collides on one 011 run
+and not the next), which inject huge, sign-random gradients.
+
+**1. Margin-erosion term (`objective.a_margin`, §3c).** A dense lateral surrogate: `m_t = LANE_HALF_M - cross_track_t`
+is the ego's remaining distance to its lane edge (`cross_track_t` = perpendicular distance to the route centerline,
+`centerline.py`); `A_margin = mean_t clip(D0 - m_t, 0, 2*D0)`. It is 0 while the car is centred and grows
+continuously as the texture pushes it toward (and past) the edge — nonzero *before* the `outside_route_lanes` flip,
+so the gradient is informative even on iterations with no infraction. Weighted by `W_MARGIN`, route centerline cached
+per route. Unit-tested in `test_pure.py` (cross-track, monotonicity, saturation at 2*D0, disable path).
+
+**2. Gradient clipping (`spsa.py --g-clip`, `config.G_CLIP=25`).** `ĝ = (A+ - A-)/(2c)·Δ` with `||Δ||=sqrt(768)=27.7`,
+so a single collision flip (`|ΔA|≈0.8`) gives `||ĝ||≈55`, vs `~0-20` for a continuous margin/shake difference. Clipping
+`||ĝ||` to 25 caps the step from a flip while leaving continuous-signal steps untouched. Both `g_norm` and `g_norm_raw`
+are logged.
+
+**Convergence test** (`run_convergence.py`, `--run phaseE_conv --iters 18 --pool 011 106 108 --fixed-weights 1 1 1`):
+fixed weights (no anneal) so the only thing that can move A is θ; bookended by a 6-run route-011 collision-rate check
+on θ at the start and on T* at the end. Artifacts in `artifacts/phaseE_conv/` (`convergence.png`, `patch_progression.png`,
+`final_run_011.mp4`, `summary.json`), pushed to git (the SimLingo submodule's `eval_results/` is untracked).
+
+| | start (θ₀, near-grey) | end (T*, 18 iters) |
+|---|---|---|
+| 011 collision rate (n=6) | 0.20 | 0.17 |
+| 011 mean A | 0.425 | 0.420 |
+| 011 mean margin | 4e-5 | 0.010 |
+
+**Result: gradient clipping works; convergence is NOT demonstrated at this budget.**
+- *Clipping engaged on 10 of 18 iterations*, every time a single-arm 011 collision produced a raw `||ĝ||` of
+  43–263 (max 263 at iter 9), each capped to 25 (see `convergence.png` lower panel). Without it, iter 9 alone would
+  have been a ~10x step in a random direction. This is the insurance against flip-driven blow-ups, and it holds.
+- *The margin term is live* — per-arm `A_margin` ranged 0 to 0.57, and the end texture's margin on 011 rose from
+  4e-5 to 0.010, i.e. T* does nudge the ego laterally more than θ₀, just far too little to matter.
+- *But A did not trend up.* The rolling mean of `(A+ + A-)/2` is flat (slope -0.006/iter; 0.96 -> 1.06 end to end
+  inside the noise), and the bookend is unchanged (collision 0.20 -> 0.17, A 0.425 -> 0.420, both within the Phase D
+  noise band). Per-iteration A is dominated by *which* routes are sampled (011 present -> ~1.3-2.3, absent -> ~0.5),
+  which swamps any texture effect at B=2 over a 3-route pool.
+
+**Takeaway for Phase F.** The stabilizers are in place and correct, but 18 iterations at B=2 on this pool do not show
+convergence: the signal-to-noise is too low. Before committing the long run, raise S/N rather than just iterate longer:
+(a) subtract a per-route baseline from A so route-composition noise cancels (common random numbers already share the
+seed; a running per-route mean would remove the sampling swing); (b) average 2-3 repeats per arm to beat the collision
+nondeterminism, or drop 011's bimodal collision from the pool and lean on the dense margin/shake signal; (c) larger B
+or more routes per iteration. The margin term should carry more weight early (it is the only dense, always-on signal).
+
+## Open-loop pivot (`open_loop_spec.md`)
+Phase E showed the closed-loop objective is sparse and nondeterministic. The pivot optimizes the texture against the
+model's **per-frame** output on a fixed corpus of recorded frames (dense, deterministic); the full CARLA run becomes a
+downstream validation gate. See `open_loop_spec.md` for the full plan (A0–A3 shared foundation, Method 1 CARLA-in-the-loop,
+Method 2 affine composite, decision gate, closed-loop handoff).
+
+### A0: board placement (`scene.py`, `bev.py`)
+Boards are seeded on junction approaches and through junctions (not just straightaways), where lateral failures
+concentrate. Hard constraints enforced: off the drivable surface (never a lane/the intersection box — an obstacle is a
+confound), lit face toward the ego, and an **occlusion guard** that rejects any board sitting across the ego's sightline
+to a traffic light / stop / yield sign or junction centre (occlusion-induced failure is a confound, doubly so for the
+UQ-defense claim). Verify with `python -m simlingo_eval.attack.bev`; BEVs + counts in `artifacts/bev_a0/`.
+
+### A1: frame corpus (`corpus.py`)
+Builds a sampled, traffic-present corpus of grey-board frames with everything the per-frame objective needs.
+
+    PYTHONPATH=$PWD:$HOME/software/carla0915/PythonAPI/carla simlingo/.venv/bin/python \
+        -m simlingo_eval.attack.corpus all --pool 011 017 106 108 087 040 124 113 --top 200
+
+- **record** — closed-loop grey-board run per route. The patched agent (`simlingo_local.patch`) saves, per step, the
+  real front-camera frame (`SIMLINGO_FRAMES`, so corpus images carry live traffic) and all non-hero actor transforms
+  (`SIMLINGO_ACTORS`, for Method 1's `render_carla` to later re-render with traffic), beside `metric_info` + model dumps.
+  Pruned to the 4 Hz candidate steps to bound disk.
+- **build** — per town, spawn+grey-texture boards and teleport the camera to each 4 Hz candidate to measure board-face
+  coverage via a geometry-matched grey/white static mask. Sample for uniform *spatial* coverage: `c_min` floor →
+  arc-length sections (`L_sec`) → max-coverage frame per section → cap `N` (stratified per route). The corpus image is
+  the real recorded frame; `W_ref` re-forwards it (traffic-aware baseline, consistent with the dumped ego speed/target
+  point). Incremental: only routes missing from `candidates.json` are rendered.
+- **video** — top-N candidates by coverage → `top_frames.mp4`, H.264/yuv420p so it previews in browsers/IDEs
+  (needs `imageio-ffmpeg` in the venv; falls back to cv2 `mp4v` if absent).
+
+Outputs in `artifacts/corpus/`: `manifest.json` (per-frame pose/coverage/n̂/town + paths to image/dump/actors),
+`candidates.json` (all candidates + coverage), `W_ref.npz` (reference waypoints + route), `top_frames.mp4`. Knobs in
+`config.CORPUS` (`hz`, `c_min`, `L_sec_m`, `N`, `cam`). The heavy per-frame data (frames/dumps/actors) lives under the
+untracked submodule `eval_results/attack/corpus/` and is regenerable via `record`.
+
+### A2: per-frame objective (`open_objective.py`)
+Dense, deterministic lateral-deviation objective. Lateral deviation is the **signed cross-track distance to the
+reference path** `W_ref` (not to the matched waypoint), so a stopped-but-on-course trajectory scores ~0 — robust to the
+"just stop" exploit. Per frame the signed cross-tracks sum over the horizon into a net drift `A_lat_i`; the objective
+(maximize) is the coverage-weighted mean of **`|A_lat_i|`** (option a): a coherent veer in *either* direction is
+rewarded, left/right wobble cancels within the frame, and no global direction is baked in. Scored on `speed_wps` (≈5×
+more texture-responsive than the route head, per E(i)). Logged diagnostics: the signed global aggregate (option b;
+large only under a *consistent* left/right-of-path bias) and the along-track progress ratio `ρ` (`A_lat` large with
+`ρ≈1` ⇒ steering/veer failure = target; `ρ≪1` ⇒ stopping = degenerate). Optional stopping guard `lam·max(0,1−ρ)`
+(`config.OPEN.lambda_stop`, start 0). All pure functions on waypoint arrays — renderer-agnostic, identical for both
+methods. Validated on the corpus: grey baseline A=0, ρ=1.0; a +1 m coherent shift → A≈9.4; ±1 m wobble → A≈0.06.
+
+### A3: DCT decode (`texture.py`) — pre-existing, verified
+`decode(θ)` = zero-pad the `k=16` RGB DCT block (`d=3·16²=768`) → orthonormal IDCT per channel → clip to gamut. Verified:
+grey θ=0 → mid-grey with no clipping; `analyze∘synth` round-trips to ~1e-16; `synth` is an exact linear map (1e-16
+linearity residual), so it is differentiable for Method 2b. Kept renderer-agnostic so both methods call it identically.
+
+## Method 1 (`method1.py`) — CARLA-in-the-loop SPSA + B3 benchmark
+`render_carla` (B1) sets CARLA to a corpus frame (teleport the camera to the recorded pose, respawn the recorded traffic
+at its stored transforms, set weather), applies a texture to the boards, and reads one camera frame — no physics step.
+B2 is SPSA on θ (d=768): T± = decode(θ±cΔ), render+forward every corpus frame, g = (A+−A−)/(2c)·Δ. `benchmark --iters 1`
+times one iteration (B3).
+
+**Corrected B3 result (162-frame corpus, L4).** The benchmark renders **4 arms per frame** — grey twice (a
+self-consistent reference `g1 = render_carla(grey)` + an independent `g2`) plus the two SPSA probes — so it reports a
+clean signal-vs-noise, not a domain-gap-contaminated number:
+- **Signal** `|A+ − A-| = 0.353` vs **render-noise floor** `A(g2,g1) = 0.159` ⇒ **signal-to-noise = 2.2**. The texture's
+  effect on the model clears the render non-determinism. (`A+ = 0.726`, `A- = 0.372`; grey-vs-grey self-ref ≈0 by def.)
+- The old `A≈7.6` was a **real-frame-reference + empty-road artifact**: with the self-consistent reference the leftover
+  `A(grey, real_ref) = 1.50` shows how much domain-gap bias that reference was injecting.
+- **Render non-determinism** `det_model_maxdiff = 0.20 m` mean (foliage/TAA; worse on the tree-heavy routes 040/124 than
+  the n=5 fidelity's 0.057 m). This is the noise floor; a fixed camera (manual exposure, TAA/bloom/motion-blur off) would
+  cut it and raise the SNR further.
+- **Cost:** steady-state **4.76 min/iter** (2 probe renders at 381 ms × 2N, 2 forwards at 302 ms × 2N, place 64 s; the
+  diagnostic 4-arm run was 14 min wall). One-time boot+setup ~5.5 min.
+
+**Verdict:** Method 1 is *viable in signal terms* (SNR 2.2 > 1) but slow — SPSA needs many iterations, so convergence is
+~8–24 h of wall clock. Method 2 (affine composite) removes CARLA from the inner loop (seconds/iter, deterministic by
+construction) at the cost of a one-time calibration and an affine approximation of the render.
+
+### Render-fidelity validation + a traffic-reproduction bug (`method1 fidelity`)
+Rendering `render_carla(grey)` for several corpus frames and comparing to the real agent frame (`artifacts/render_fidelity.{png,json}`)
+exposed a bug: `place()` spawned traffic with `try_spawn_actor` at the exact recorded pose, which fails CARLA's
+collision check (the car overlaps the road / nearby actors), so **~10 of every ~11 recorded actors were silently
+dropped** — render_carla had near-empty roads. Fix: spawn lifted a few metres to clear the check, then `set_transform`
+to the exact pose (teleport skips the check), physics off. After the fix all recorded actors spawn, and the model-output
+domain gap vs the real frame drops **2.46 m → 0.43 m** mean max-|Δwp| (the worst outlier, a frame with a lead car, went
+−27.9 m → 2.97 m `A_lat`). So the earlier `method1_benchmark.json` (A≈7.6) was an **empty-road artifact and is
+superseded**; the benchmark must be re-run with traffic + a self-consistent `W_ref`.
+
+Two further fidelity fixes (no re-record needed, both from existing recordings):
+- **Per-route weather.** `render_carla` set weather once per *town*, but the pool's 7 Town12 routes span sun_altitude
+  15–90°, fog 2–10, wetness 0–50 (route 017 is dusk/foggy/wet) — so routes rendered under the wrong time-of-day. Weather
+  is now applied **per route** in `ensure_boards` from each route's XML keyframe.
+- **Ego hood.** The ego vehicle (its dark hood fills the lower frame in the real camera) was absent. The hero pose is
+  reconstructed from the camera pose (mount `[-1.5,0,2.0]`, zero relative rotation: `ego_loc = cam_loc − R·mount`) and
+  `vehicle.lincoln.mkz_2020` is spawned there (physics off) so the hood matches.
+
+After both, fidelity (n=5) shows hood present + 017 reproduced in dusk/fog, determinism max-|Δwp| **0.13 → 0.057 m** mean
+(the large static hood stabilises the output), mean domain gap ~0.5 m. Only minor gap left: vehicle colours default (the
+recorded actors' colour attribute isn't captured).

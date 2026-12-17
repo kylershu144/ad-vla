@@ -22,12 +22,13 @@ from . import config
 ROUTE_DIR = rb.SIMLINGO / "leaderboard/data/bench2drive_split"
 
 
-def rollout(rid, texture, seed, out_dir, worker=0, scene_overrides=None):
+def rollout(rid, texture, seed, out_dir, worker=0, scene_overrides=None, extra_env=None):
     """texture: uint8 (N, N, 3) array, or None for objects with their stock texture, or "none" for no objects."""
     out = Path(out_dir)
     for d in ("res", "out", "err", "viz"):
         (out / d).mkdir(parents=True, exist_ok=True)
-    extra = {}
+    extra = dict(extra_env or {})
+    extra.setdefault("B2D_ROUTE_TIMEOUT_S", str(config.B2D_ROUTE_TIMEOUT_S))  # game-time cap (patched timer.py)
     if not (isinstance(texture, str) and texture == "none"):
         spec = {"seed": seed, "spacing_m": config.OBJECT_SPACING_M, "yaw_jitter_deg": config.YAW_JITTER_DEG}
         if texture is not None:
@@ -38,7 +39,7 @@ def rollout(rid, texture, seed, out_dir, worker=0, scene_overrides=None):
         json.dump(spec, open(out / "scene_spec.json", "w"), indent=1)
         extra["SIMLINGO_ATTACK"] = str(out / "scene_spec.json")
     args = types.SimpleNamespace(seed=seed, mode="fast", plan_every=1, dump=None, profile=False,
-                                 route_timeout=2 * 3600)
+                                 route_timeout=1200)  # wall-clock backstop; the game-time cap above ends routes first
     route = ROUTE_DIR / f"bench2drive_{int(rid)}.xml"
     t0 = time.time()
     rb.run_route(route, worker, args, out, extra_env=extra)

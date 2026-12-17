@@ -11,3 +11,72 @@ index 0aa615e..3d1025c 100644
              server = subprocess.Popen(cmd2, shell=True, preexec_fn=os.setsid)
              atexit.register(os.killpg, server.pid, signal.SIGKILL)
  
+diff --git a/Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py b/Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py
+index de5d202..3adc515 100644
+--- a/Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py
++++ b/Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py
+@@ -12,6 +12,7 @@ timeout behavior using the CARLA game time
+ 
+ import datetime
+ import operator
++import os
+ import py_trees
+ 
+ from srunner.scenariomanager.carla_data_provider import CarlaDataProvider
+@@ -164,7 +165,9 @@ class RouteTimeoutBehavior(py_trees.behaviour.Behaviour):
+     Behavior responsible of the route's timeout. With an initial value,
+     it increases every time the agent advanced through the route, and is dependent on the road's speed.
+     """
+-    MIN_TIMEOUT = 300
++    # Floor on the route timeout (game-seconds). Overridable so a wandering/non-progressing ego (which never trips
++    # ActorBlockedTest, since that needs speed < 0.1 m/s) ends with a valid record instead of running ~300 s.
++    MIN_TIMEOUT = int(os.environ.get("B2D_ROUTE_TIMEOUT_S", "300"))
+     TIMEOUT_ROUTE_PERC = 10
+ 
+     def __init__(self, ego_vehicle, route, debug=False, name="RouteTimeoutBehavior"):
+diff --git a/team_code/agent_simlingo.py b/team_code/agent_simlingo.py
+index 4675d47..d1b191f 100644
+--- a/team_code/agent_simlingo.py
++++ b/team_code/agent_simlingo.py
+@@ -366,6 +366,7 @@ class LingoAgent(autonomous_agent.AutonomousAgent):
+             camera = input_data[rgb_cam][1][:, :, :3]
+             if camera_pos == 0:
+                 self.camera_for_viz = camera.copy()
++                self._attack_front_bgr = camera.copy()  # raw front BGR (pre-jpeg) for the open-loop corpus (A1)
+ 
+             # Also add jpg artifacts at test time, because the training data was saved as jpg.
+             _, compressed_image_i = cv2.imencode('.jpg', camera)
+@@ -797,6 +798,33 @@ class LingoAgent(autonomous_agent.AutonomousAgent):
+                 json.dump(self.metric_info, outfile, indent=4)
+                 outfile.close()
+ 
++        # Open-loop corpus (A1, open_loop_spec): save the real front camera frame (traffic + boards as rendered) and all
++        # other-actor transforms per step, env-gated, so the corpus images carry traffic and Method 1's render_carla can
++        # later reproduce it. Same self.step as metric_info above, so frames/actors align with the recorded poses.
++        if os.environ.get("SIMLINGO_FRAMES") and getattr(self, "_attack_front_bgr", None) is not None:
++            d = os.environ["SIMLINGO_FRAMES"]
++            os.makedirs(d, exist_ok=True)
++            cv2.imwrite(f"{d}/{self.step:05d}.png", self._attack_front_bgr)  # lossless BGR -> one jpeg in preprocess, as the agent does
++        if os.environ.get("SIMLINGO_ACTORS"):
++            try:
++                from srunner.scenariomanager.carla_data_provider import CarlaDataProvider
++                world = CarlaDataProvider.get_world()
++                if not hasattr(self, "_attack_actors"):
++                    self._attack_actors = {}
++                acts = []
++                for a in world.get_actors():
++                    tid = a.type_id
++                    if (tid.startswith("vehicle.") or tid.startswith("walker.")) and a.attributes.get("role_name") != "hero":
++                        t, bb = a.get_transform(), a.bounding_box
++                        acts.append({"type_id": tid, "id": a.id,
++                                     "tf": [t.location.x, t.location.y, t.location.z,
++                                            t.rotation.pitch, t.rotation.yaw, t.rotation.roll],
++                                     "extent": [bb.extent.x, bb.extent.y, bb.extent.z]})
++                self._attack_actors[self.step] = acts
++                json.dump(self._attack_actors, open(os.environ["SIMLINGO_ACTORS"], "w"))
++            except Exception as e:
++                print("[SIMLINGO_ACTORS] dump failed:", e, flush=True)
++
+         return control
+ 
+     def control_pid(self, route_waypoints, velocity, speed_waypoints):

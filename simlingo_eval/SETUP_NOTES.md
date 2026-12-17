@@ -80,9 +80,19 @@ shuffled order (Random(0)) so partial results are a representative sample. Each 
 - `Bench2Drive/leaderboard/leaderboard/leaderboard_evaluator.py`: after a crash, the upstream code kills every
   process matching `-graphicsadapter=0`, which with parallel workers on one GPU means all the other workers' servers.
   It now kills only its own `-carla-rpc-port=<port>`.
+- `Bench2Drive/scenario_runner/srunner/scenariomanager/timer.py`: `RouteTimeoutBehavior.MIN_TIMEOUT` (the 300 game-s
+  floor on the route timeout) now reads env `B2D_ROUTE_TIMEOUT_S`. An adversarial texture can make the ego *wander*
+  (not stop), which never trips `ActorBlockedTest` (needs speed < 0.1 m/s), so the route would otherwise run the full
+  300 s (~44 min wall at 0.11x). The attack rollout sets it to `config.B2D_ROUTE_TIMEOUT_S` (75 s) so the route ends
+  with a valid record and its path still scores. Default (unset) is unchanged at 300.
 - `PYTHONPATH` puts the repo root first. `Bench2Drive/leaderboard/team_code` is a stale copy without
   `config_simlingo.py` and would otherwise shadow `team_code`.
-- **No changes to the model or agent.**
+- `team_code/agent_simlingo.py`: open-loop corpus capture (A1), env-gated, no effect on driving. In `tick()` the raw
+  front-camera BGR is stashed (`_attack_front_bgr`); alongside the `metric_info` write, if `SIMLINGO_FRAMES` is set it
+  saves that frame to `<dir>/<step>.png`, and if `SIMLINGO_ACTORS` is set it dumps all non-hero vehicle/walker
+  transforms (+extent) for that step to a JSON. Both keyed by the same `self.step` as `metric_info`, so frames/actors
+  align with the recorded poses. Used by `attack/corpus.py` to build a traffic-present frame corpus. The model and the
+  driving loop are otherwise unchanged.
 
 ## Findings
 

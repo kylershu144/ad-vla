@@ -1,0 +1,41 @@
+{
+ "blueprint": "static.prop.streetsign01",
+ "name_filter": "StaticMeshActor",
+ "facing_offset_deg": -90.0,
+ "uv_window": [
+  0.0,
+  0.5625,
+  0.625,
+  1.0
+ ],
+ "canvas": 128,
+ "spacing_m": 10.0,
+ "first_m": 15.0,
+ "edge_offset_m": 2.0,
+ "yaw_jitter_deg": 30.0,
+ "junction_clearance_m": 6.0,
+ "spacing_straight_m": 20.0,
+ "straight_deg": 10.0,
+ "straight_window_m": 10.0,
+ "junction_near_m": 20.0,
+ "sides": "alternate",
+ "yaw_mode": "toward_road",
+ "yaw_range_deg": [
+  0.0,
+  90.0
+ ],
+ "cluster": 1,
+ "cluster_gap_m": 2.7,
+ "seed": 1,
+ "texture": null,
+ "seed_junctions": true,
+ "occlusion_guard": true,
+ "occlusion_margin_deg": 5.0,
+ "board_half_m": 1.25,
+ "protect_landmark_types": [
+  "1000001",
+  "206",
+  "205"
+ ],
+ "protect_radius_m": 60.0
+}

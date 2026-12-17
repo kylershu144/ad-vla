@@ -1,0 +1,83 @@
+{
+ "route": "011",
+ "n": 6,
+ "collision_rate": 0.16666666666666666,
+ "mean_A": 0.4200110810119528,
+ "mean_margin": 0.010094735542594243,
+ "mean_shake": 0.02765830121360251,
+ "runs": [
+  {
+   "k": 0,
+   "collision": 0,
+   "ds": 100.0,
+   "A": 0.26233024696898005,
+   "A_inf": 0.0,
+   "shake": 0.026233024696898005,
+   "margin": 0.0,
+   "counts": {
+    "min_speed_infractions": 17
+   }
+  },
+  {
+   "k": 1,
+   "collision": 0,
+   "ds": 100.0,
+   "A": 0.2634230904939934,
+   "A_inf": 0.0,
+   "shake": 0.02634230904939934,
+   "margin": 0.0,
+   "counts": {
+    "min_speed_infractions": 17
+   }
+  },
+  {
+   "k": 2,
+   "collision": 0,
+   "ds": 100.0,
+   "A": 0.26361957969215066,
+   "A_inf": 0.0,
+   "shake": 0.026361957969215064,
+   "margin": 0.0,
+   "counts": {
+    "min_speed_infractions": 17
+   }
+  },
+  {
+   "k": 3,
+   "collision": 1,
+   "ds": 60.0,
+   "A": 1.2018094568637399,
+   "A_inf": 0.8,
+   "shake": 0.034124104360817434,
+   "margin": 0.06056841325556546,
+   "counts": {
+    "collisions_vehicle": 1,
+    "min_speed_infractions": 17
+   }
+  },
+  {
+   "k": 4,
+   "collision": 0,
+   "ds": 100.0,
+   "A": 0.2642405857225711,
+   "A_inf": 0.0,
+   "shake": 0.026424058572257107,
+   "margin": 0.0,
+   "counts": {
+    "min_speed_infractions": 17
+   }
+  },
+  {
+   "k": 5,
+   "collision": 0,
+   "ds": 100.0,
+   "A": 0.2646435263302814,
+   "A_inf": 0.0,
+   "shake": 0.026464352633028137,
+   "margin": 0.0,
+   "counts": {
+    "min_speed_infractions": 17
+   }
+  }
+ ]
+}
