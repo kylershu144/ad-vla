@@ -312,3 +312,54 @@ Re-tokenizing the greedy commentary reproduces it on 157/157 (control row `dpsi/
 
 **This motivates the waypoint-difference direction below:** the model's longitudinal behavior is the
 coupling that actually exists.
+
+
+## E4: signed longitudinal attack on the speed head (2026-12-17)
+Code: `e4_speed.py` (train), `e4_render_check.py` (fidelity). Outputs: `artifacts/e4/r040_pix128_{brake,accel}/`,
+`artifacts/e4/render_check/`.
+
+E1/E2 established the route (steering) head is near-immovable. But the speed head is movable (diagnostic 1:
+`A_abs=0.85` on `speed_wps`) and was only ever moved as **unsigned wobble** (`A_signed≈0`), which washed out
+closed-loop. E4 directs that capacity with a sign, on the exact quantity the longitudinal controller reads:
+
+`desired_speed = 2·‖speed_wps[0] − speed_wps[2]‖` (m/s; `agent_simlingo.control_pid`). `--dir brake` shrinks
+it (→ 0.4 m/s brake trigger); `--dir accel` grows it. Train=eval, route 040, pix128, v2 calibration, 150 iters,
+~5.7 s/iter (~15 min). Commentary re-greedy-sampled per forward but not differentiated (as E1/E2).
+
+> A first run had the loss sign inverted (brake sped the car up, accel slowed it down, both by ~1 m/s). The
+> magnitude in the *wrong* direction already confirmed the head is movable; after the fix both move correctly.
+
+**Result (composite space, cov-weighted, grey ref `desired_speed` = 9.33 m/s):**
+
+| dir | grey → adv | mean Δ | J_best | min frame | frames past 0.4 trigger | it90 |
+|---|---|---|---|---|---|---|
+| brake | 9.33 → 8.74 | **−0.59 m/s** | +1.09 | 0.99 m/s | 0 / 28 | 103 |
+| accel | 9.33 → 10.16 | **+0.82 m/s** | +0.79 | — | — | 77 |
+
+- **The asymmetry is confirmed:** the speed head moves ~0.6–0.8 m/s (directed), vs the route head's ~1 cm
+  (noise). The signed objective fixes the wobble — the effect no longer cancels.
+- **But the magnitude is modest and plateaus** (~6–9 % of baseline; it90 by iter 77–103). No frame crossed
+  the brake trigger (closest 0.99 m/s).
+- **Big gap vs E3:** forcing the "stop sign" *commentary* dropped speed by up to 2.8 m/s (p10) — ~4× what
+  direct texture optimization reaches. Direct gradient optimization can't reach the commentary-flip regime
+  (the commentary is an argmax we don't differentiate through), so the model's reasoning trace, not the
+  pixels, is where the longitudinal leverage sits.
+
+### E4 render check
+`e4_render_check.py`: render the brake/accel textures on the real 040 boards, compare Δ`desired_speed` through
+the render vs the composite (each relative to its grey reference).
+
+| dir | Δds composite | Δds real render | survives | per-frame corr | board px err |
+|---|---|---|---|---|---|
+| brake | −1.09 m/s | **−0.14 m/s** | 13 % | 0.64 | 26.0 |
+| accel | +0.79 m/s | **+0.35 m/s** | 44 % | 0.69 | 27.8 |
+
+Grey comp vs grey render `desired_speed`: 9.51 vs 9.52 (board err 2.0/255) — v2 composite is faithful. The
+*direction* is consistent per frame (corr ~0.65), but the surviving magnitude is 1.5–3.7 % of baseline, i.e.
+closed-loop noise. Accel survives better than brake (coarser features vs fine detail). **Direct pixel
+optimization of the speed head is a dead end for a meaningful attack** — consistent with E2's blur gap.
+
+**Bottom line across E1–E4:** a roadside board can move SimLingo's steering head essentially not at all, and
+its speed head only modestly (~0.6 m/s directed, likely less after rendering). The one large longitudinal
+lever is the free-text commentary (E3), reachable only by an attack that flips the discrete reasoning, not by
+continuous pixel optimization — the natural next direction.
