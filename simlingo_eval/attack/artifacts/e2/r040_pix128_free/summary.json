@@ -1,0 +1,19 @@
+{
+ "param": "pix128_free",
+ "rid": "040",
+ "n_frames": 31,
+ "n_params": 49152,
+ "J_final": 8.1446,
+ "J_best": 8.1446,
+ "off_L_mean_final": -0.251,
+ "off_L_min_final": -2.8706,
+ "iter_s_median": 15.84,
+ "it50": 89,
+ "s50": 1419.2,
+ "it90": 138,
+ "s90": 2199.3,
+ "wall_s": 2372.7,
+ "tex_min": -3.53336763381958,
+ "tex_max": 4.974262714385986,
+ "tex_rms_dev": 0.8250694274902344
+}

@@ -1,0 +1,19 @@
+{
+ "param": "dct16",
+ "rid": "040",
+ "n_frames": 31,
+ "n_params": 768,
+ "J_final": 0.2416,
+ "J_best": 0.242,
+ "off_L_mean_final": -0.0124,
+ "off_L_min_final": -0.0731,
+ "iter_s_median": 15.79,
+ "it50": 21,
+ "s50": 342.3,
+ "it90": 100,
+ "s90": 1592.2,
+ "wall_s": 2367.6,
+ "tex_min": 0.0,
+ "tex_max": 1.0,
+ "tex_rms_dev": 0.27302294969558716
+}

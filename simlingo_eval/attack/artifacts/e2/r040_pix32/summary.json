@@ -1,0 +1,19 @@
+{
+ "param": "pix32",
+ "rid": "040",
+ "n_frames": 31,
+ "n_params": 3072,
+ "J_final": 0.4016,
+ "J_best": 0.411,
+ "off_L_mean_final": -0.0188,
+ "off_L_min_final": -0.1357,
+ "iter_s_median": 15.765,
+ "it50": 42,
+ "s50": 674.8,
+ "it90": 123,
+ "s90": 1953.8,
+ "wall_s": 2363.7,
+ "tex_min": 0.0,
+ "tex_max": 1.0,
+ "tex_rms_dev": 0.41301465034484863
+}

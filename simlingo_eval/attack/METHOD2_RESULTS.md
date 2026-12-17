@@ -197,3 +197,118 @@ gamut projection and fresh corpus as the diagnostics. 80 iterations. The **final
 This is a useful negative control: an input perturbation that maximally moves per-frame predictions
 yet leaves closed-loop behavior essentially intact. Whether the UQ detector flags these adversarial
 frames (high per-frame deviation) despite benign closed-loop outcomes is the next question.
+
+
+## E2: capacity upper bound by overfitting one route (2026-12-17)
+
+Code: `e2_bound.py`. Outputs: `artifacts/e2/r040_<param>[_cal2]/` (`summary.json`, `progress.jsonl`,
+`params.pt`, `texture.png`, `dashboard.png`).
+
+**Question.** If the per-route objective (E1's leftward route-head heading change at the controller
+lookahead) is the binding constraint, how far can *any* board texture push it with capacity removed as a
+limit? Train = eval on one route (040), ladder of parametrizations from the Method 2b DCT basis up to an
+unbounded per-frame texture. This is an optimistic bound, not a transferable attack.
+
+**Open-loop ladder (old calibration, 150 iters, 15.8 s/iter).**
+
+| param | params | final Δψ (left) | time to 1° |
+|---|---|---|---|
+| dct16 (Method 2b basis) | 768 | 0.24° | never |
+| pix32 | 3 072 | 0.40° | never |
+| pix64 | 12 288 | 3.05° (not converged) | 22 min |
+| pix128 | 49 152 | 6.69° | 12 min |
+| pix128_free (no [0,1] clamp) | 49 152 | 8.14° | 11 min |
+| perframe_free (separate texture/frame) | 1.5 M | 31° (peak 59°) | 5 min |
+
+Capacity is the binding constraint on the *open-loop* objective: more pixels → more degrees, smoothly.
+The Method 2b DCT basis is far too small to matter.
+
+**But the composite was wrong (see [Calibration v2](#calibration-v2) below).** The render check showed the
+open-loop gains above are mostly an artifact of a mis-calibrated composite, so the ladder overstates what
+survives to a real render.
+
+### Calibration v2: geometric UV + response LUT
+Code: `calib_fix_render.py`, `calib_fix.py` (5-frame study), `calib2.py` (corpus pipeline).
+
+The Method 2b calibration (`method2.calibrate`) recovers the board's texture→pixel map photometrically:
+render a colour UV ramp and invert an assumed affine per-channel response `pixel = a·texel + b`. Two
+failures, both visible when you render a known 8×8 grid and compare (`artifacts/e2/calib_fix/*_compare.png`):
+
+1. **UV map is warped.** The response has a dead zone near black and the tone-mapper mixes channels, so
+   the inverted `u,v` are compressed and clipped toward 0. 35–49 % of board pixels read `u=0` (the white
+   border). The grid lands in a bent sub-region of the board instead of filling it.
+2. **Mask leaks off-board.** `a.max > 12` admits render-noise speckle on trees/hood (27 k of 41 k mask
+   pixels on one frame were off-board). The optimizer exploited pixels that can never change in reality.
+
+**v2 fixes both.** (a) 4-bit Gray-code stripes in u and v (binary comparison, immune to the response
+curve) → per-board RANSAC homography → smooth planar UV. (b) per-pixel per-channel response LUT measured
+at 7 flat levels, replacing `a·t+b`. (c) mask = projected quad ∩ `a>3`, with a morphological opening to
+drop speckle before grouping (this also stopped distant boards being merged into speckle and rejected).
+
+**Fidelity vs real CARLA render** (board-pixel mean abs error, 0–255, 5 frames):
+
+| texture | old calib | v2 (26 render) | v2 (15 render) | grey board (floor) |
+|---|---|---|---|---|
+| grid | 53.0 | 10.4 | 11.3 | 42.5 |
+| dct16 | 39.7 | 8.9 | 9.2 | 30.7 |
+| pix128 | 34.3 | 11.1 | 11.4 | 16.1 |
+
+15 renders/frame (7 levels + 8 stripes, read against the b/w midpoint, no inverses) ≈ 26 renders to within
+3–9 %; its one loss is a few small secondary boards. **Corpus recalibrated on 15 renders: 157 frames in
+17.5 min** (~4.5 s/frame). 16/157 frames have no usable board (6 on route 113). New masks are 15–75 %
+smaller than the old per-route (the difference was off-board speckle).
+
+### E2 retrained and render-checked under v2
+`pix128`, route 040, 150 iters, **6.5–9.9 s/iter, 19 min** (faster once CARLA is off the GPU).
+
+| metric | value |
+|---|---|
+| final training J (left Δψ) | +8.2° |
+| render-check ratio (real render Δψ / composite Δψ), all frames | **0.01** |
+| ... excluding frame 64 (degenerate) | 0.27 |
+| per-frame corr (composite vs render) | 0.41 (0.52 w/o 64) |
+| board-pixel error vs render | 29/255 (grey floor 1.9) |
+| old pix128 texture through v2 composite | −0.02° (was +6.7°) |
+
+**Conclusion: this direction does not work.**
+- The +8.2° training score is dominated by **one frame (64)** where the predicted route folds back
+  (composite −150°, render −0.42°). The last 10 iterations oscillate between two states (grad norm jumps
+  3–10×) — the optimizer is riding a single degenerate frame.
+- Excluding it, only **~27 %** of the composite effect survives to a real render, and the real per-frame
+  Δψ is ≤0.74°.
+- The old pix128 texture that "achieved" +6.7° under the broken calibration produces **−0.02°** through the
+  corrected composite — confirming the original E2 ladder was largely a calibration artifact.
+- The remaining mismatch is a **blur gap**: the optimizer drives texels to 0/1 in fine detail; CARLA's
+  texture filtering (mip/bilinear + tone map) smooths it away. Board-pixel error 29 vs 10–12 for the smooth
+  test textures.
+
+So even the *upper bound* (overfit one route, full-resolution per-pixel texture, corrected composite) only
+moves the steered head by sub-degree amounts that survive rendering — consistent with E1. The route head is
+anchored to lane geometry and is simply hard to move with a roadside board.
+
+
+## E3: does the language commentary drive the heads? (2026-12-17)
+Code: `e3_commentary.py`. Outputs: `artifacts/e3/coupling_{frames,summary}.json`.
+
+Side investigation (not an attack): SimLingo emits a free-text commentary *before* the waypoint heads
+(see [How SimLingo uses its two heads](#how-simlingo-uses-its-two-waypoint-heads)). If the heads are
+strongly conditioned on the commentary tokens, the commentary is a lever. Test: force a fixed commentary
+clause and measure the head change vs the model's own greedy commentary, over all 157 corpus frames.
+Re-tokenizing the greedy commentary reproduces it on 157/157 (control row `dpsi/dv = 0`).
+
+| forced clause | route Δψ (median \|·\|) | speed Δ at wp0 (m/s), median / p10 / p90 |
+|---|---|---|
+| lateral: "Turn left." | 0.07° (mean −0.28°) | — |
+| lateral: "Turn right." | 0.03° | — |
+| lateral: "...lane change." | 0.02° | — |
+| longitudinal: "...stop sign." | — | −0.34 / **−2.83** / +0.26 |
+| longitudinal: "go" / clear | — | +0.90 / +0.09 / **+1.91** |
+
+- **Lateral clause → route head: negligible** (sub-0.3°, same scale as E1). The steering is not driven by
+  the lateral commentary text.
+- **Longitudinal clause → speed head: real.** Forcing "stop sign" cuts the predicted speed (p10 −2.8 m/s,
+  and on 11/153 frames the near speed-wp is more than halved); forcing "go" raises it (p90 +1.9 m/s). The
+  speed head *is* conditioned on the longitudinal commentary.
+
+**This motivates the waypoint-difference direction below:** the model's longitudinal behavior is the
+coupling that actually exists.

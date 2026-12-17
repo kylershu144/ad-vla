@@ -91,7 +91,7 @@ def objective_term(dpsi, mode):
     return {"left": -dpsi, "right": dpsi, "abs": dpsi.abs()}[mode]
 
 
-def load_sets(model, dev):
+def load_sets(model, dev, rids=None):
     import torch
     from . import method1 as M, method2 as M2
     D._redirect()
@@ -101,7 +101,7 @@ def load_sets(model, dev):
     with torch.no_grad():
         for i in M2._calibrated_indices():
             f = frames[i]
-            if f["step"] > JAM_MAX_STEP.get(f["rid"], 10 ** 9):
+            if f["step"] > JAM_MAX_STEP.get(f["rid"], 10 ** 9) or (rids and f["rid"] not in rids):
                 continue
             cal = M2.load_calib(i, dev)
             x = torch.load(f["dump"])["input"]

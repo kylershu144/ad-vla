@@ -1,0 +1,19 @@
+{
+ "param": "perframe_free",
+ "rid": "040",
+ "n_frames": 31,
+ "n_params": 1523712,
+ "J_final": 31.4916,
+ "J_best": 58.7369,
+ "off_L_mean_final": -1.1053,
+ "off_L_min_final": -4.5221,
+ "iter_s_median": 16.19,
+ "it50": 77,
+ "s50": 1259.9,
+ "it90": 92,
+ "s90": 1505.8,
+ "wall_s": 2398.7,
+ "tex_min": -4.698634624481201,
+ "tex_max": 5.649009704589844,
+ "tex_rms_dev": 0.913795417354953
+}
