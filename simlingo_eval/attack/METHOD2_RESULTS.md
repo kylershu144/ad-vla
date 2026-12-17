@@ -158,6 +158,41 @@ Closed-loop scores on the rerun: all 100 except 113 adv (80, stop-sign infractio
 3. **Magnitude:** re-check after 1–2. The route head is anchored to lane geometry and may be much harder to move.
 
 
+## E1: objective on the steered head (2026-12-17)
+
+Code: `e1_route.py`. Outputs: `artifacts/e1/<run>/` (`final_eval.json`, per-frame `frames_*.json`,
+`progress.jsonl`, `final.npz`, `patch_final.png`).
+
+**Objective (fixes 1+2+3 together).** Signed heading change of the **`route`** head at the lateral
+controller's own lookahead point, `L = clip(0.976·v_kph + 1.9, 24, 105) / 10` m (2.4 m below ~23 km/h;
+mean 3.4 m on this corpus), averaged over `L−1, L, L+1`. Same composite, calibration, Adam (lr 0.02),
+gamut projection and fresh corpus as the diagnostics. 80 iterations. The **final** iterate is reported
+(no validation-based selection). Route frame: x forward, **+y right** (checked on a right-turn route).
+
+| run | split | signed Δψ | \|Δψ\| | offset @ L | frac. frames toward target |
+|---|---|---|---|---|---|
+| Method 2b `best.npz` (before) | train / val | −0.02° / −0.07° | 0.10° | ~0 / −4 mm | – |
+| **A: left** | train | **−0.17°** | 0.18° | −10 mm | 0.79 |
+| | val | −0.13° | 0.20° | −6 mm | 0.56 |
+| | test (Town13) | −0.60° | 0.61° | −33 mm | 0.78 |
+| **B: right** | train | +0.19° | 0.21° | +11 mm | 0.66 |
+| | val | −0.01° | 0.15° | 0 mm | 0.44 |
+| | test | −0.42° (wrong way) | 0.47° | −24 mm | 0.33 |
+| **C: unsigned** | train | −0.14° | 0.22° | −8 mm | – |
+| | val | −0.13° | 0.17° | −6 mm | – |
+| | test | −0.55° | 0.56° | −29 mm | – |
+
+- **Gate failed** (target: ~0.3 m sustained offset at the lookahead; achieved ~1 cm). Through the
+  controller, 0.17° is about 0.006 of steering command.
+- The route head is 10–20× less sensitive than `speed_wps` (gradient norm 0.03 vs 0.2–0.7), and the
+  optimization plateaus around 0.2°. Per-frame tail: max 4.3° (0.20 m), p90 ≈ 0.3°.
+- **Leftward drift is a model/scene bias, not something the optimizer found.** The unsigned run picks
+  left, and on Town13 the right-targeted texture turns the car left. Only leftward transfers to held-out
+  frames.
+- Sign and lookahead weighting did their job (79 % of train frames toward the target vs 50 % before),
+  so the limit is how much the texture reaches the route head at all, not the objective.
+- Not evaluated closed-loop: 1 cm is below run-to-run noise.
+
 ### Implication for the UQ detector
 This is a useful negative control: an input perturbation that maximally moves per-frame predictions
 yet leaves closed-loop behavior essentially intact. Whether the UQ detector flags these adversarial
