@@ -93,7 +93,7 @@ def _prune(rid):
         print(f"[record {rid}] pruned {n} non-candidate frames/dumps", flush=True)
 
 
-def record_route(rid):
+def record_route(rid, worker=0):
     """Closed-loop grey-board run -> metric_info.json + dump/call_*.pt + frames/*.png + actors.json under RUN/<rid>.
     Guarded by metric_info; prunes per-step frames/dumps to the 4 Hz candidates afterwards to bound disk use."""
     from .. import run_b2d_local as rb
@@ -112,7 +112,7 @@ def record_route(rid):
     a = types.SimpleNamespace(seed=config.SEED, mode="fast", plan_every=1, dump=None, profile=False, route_timeout=3600)
     xml = config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(rid)}.xml"
     print(f"[record {rid}] running closed-loop grey-board route", flush=True)
-    rb.run_route(xml, 0, a, out, extra_env={"SIMLINGO_ATTACK": str(out / "scene_spec.json"),
+    rb.run_route(xml, worker, a, out, extra_env={"SIMLINGO_ATTACK": str(out / "scene_spec.json"),
                  "SIMLINGO_DUMP": str(out / "dump"), "SIMLINGO_DUMP_N": "100000",
                  "SIMLINGO_FRAMES": str(out / "frames"), "SIMLINGO_ACTORS": str(out / "actors.json"),
                  "B2D_ROUTE_TIMEOUT_S": str(config.B2D_ROUTE_TIMEOUT_S)})

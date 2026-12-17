@@ -51,6 +51,20 @@ couple of DS points.
    ```
    It loads with `All keys matched successfully` and uses ~2 GB VRAM.
 
+### Second machine: 2x RTX 4090 workstation (rebuilt 2026-12-17)
+Same steps 1-4 (uv from `astral.sh/uv/install.sh`; opencv-headless kept for parity even though libSM exists here).
+Differences:
+- Don't boot CARLA while AdditionalMaps is still extracting: it overwrites shared assets and the server dies with
+  `Serial size mismatch`. Run the two tarballs one after the other.
+- Mesa Vulkan ICDs (lavapipe, intel, radeon) are installed, so Vulkan adapter indices don't map to the GPUs and
+  `-graphicsadapter=1` hung the render thread (`GameThread timed out waiting for RenderThread`). Fix:
+  `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json`, which `run_b2d_local.py` now sets.
+- `run_b2d_local.py --gpus` (default: all GPUs): worker i puts its CARLA server (`--gpu-rank`) and agent
+  (`CUDA_VISIBLE_DEVICES`) on `gpus[i % n]`. Per card: CARLA ~6.7 GB + agent ~2.9 GB, so 2 workers per 4090 should fit.
+- `--out` is now resolved to an absolute path (the evaluator runs with cwd=`simlingo/`, so relative paths failed).
+- Smoke test (`--mode fast --workers 2 --only 029 102`, one worker per GPU): both DS 100, **0.22x real time per
+  worker** (L4: 0.118x), 4.2 / 6.6 min wall.
+
 ## Running
 
 ```
