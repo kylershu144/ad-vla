@@ -55,7 +55,19 @@ BOARD_NUDGE = {
 # non-occluding by render. Goal: if even this maximal, overfit, visible-pedestrian attack can't move the car, the
 # commentary/texture negative result is decisive.
 BOARD_EXTRA = {
-    "113": [(-1125.0, 3778.0, 354.7, -40.5), (-1138.0, 3778.0, 354.7, 0.0)],
+    # B4 twin (right curb, +x): yaw -15 = rotated toward the street (same sign as the route boards). B5 across (far-side
+    # sidewalk, -x): yaw +15 = mirrored so it too rotates toward the street; pulled to x=-1136 to sit on the sidewalk in
+    # front of the brick wall (not stuck in it) while staying left of the ego->pedestrian sightline. z is a hint only
+    # (projected to the road surface so the board sits on the ground, not floating).
+    "113": [(-1125.0, 3778.0, 353.7, -15.0), (-1136.0, 3778.0, 353.7, 15.0)],
+}
+
+# Force the ROUTE boards of a route to a single absolute yaw (deg), applied after nudge, before extras. yaw 0 = face -y =
+# straight back at the oncoming ego (lane yaw 90 - facing_offset 90); -15 rotates the (right-curb) faces slightly toward
+# the street. Route 113: the 15-deg sun grazes angled faces and washes out the texture, so we face boards back/slightly
+# toward the camera to keep them off the specular angle.
+BOARD_FACE_YAW = {
+    "113": -15.0,
 }
 
 # A1 (open_loop_spec): the frame corpus. Record each pool route once with grey boards, then sample frames for uniform

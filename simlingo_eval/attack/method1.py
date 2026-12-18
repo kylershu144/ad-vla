@@ -134,7 +134,8 @@ class Scene:
             self.cam.listen(self.q.put)
         names0 = set(self.world.get_names_of_all_objects())
         xml = config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(rid)}.xml"
-        tfs = nudge_placements(placements(self.world.get_map(), route_polyline(str(xml)), spec), rid)
+        wmap = self.world.get_map()
+        tfs = nudge_placements(placements(wmap, route_polyline(str(xml)), spec), rid, wmap)
         actors = [a for a in (self._spawn_board(t) for t in tfs) if a is not None]
         names = []
         for _ in range(100):

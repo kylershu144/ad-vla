@@ -228,7 +228,7 @@ def placements(world_map, pts, spec):
     return out
 
 
-def nudge_placements(tfs, rid):
+def nudge_placements(tfs, rid, world_map=None):
     """Apply config.BOARD_NUDGE[rid]: for each rule, take the single board whose (x,y) is nearest a `near` point
     (within `tol` m) and shift it by `offset` (world x,y,z) and/or turn it by `yaw` degrees. Matching by location,
     not list index, is stable if the shift later changes which boards pass the on-road / occlusion checks."""
@@ -251,15 +251,32 @@ def nudge_placements(tfs, rid):
         best.location.y += oy
         best.location.z += oz
         best.rotation.yaw += rule.get("yaw", 0.0)
-    return extra_placements(tfs, rid)
+    # face_yaw forces the ROUTE boards to one yaw; extras are appended after with their own (per-board, mirrored) yaws.
+    return extra_placements(face_yaw(tfs, rid), rid, world_map)
 
 
-def extra_placements(tfs, rid):
+def face_yaw(tfs, rid):
+    """Force these boards to config.BOARD_FACE_YAW[rid] (absolute yaw deg) if set. Used on the route boards (all on the
+    right curb): yaw 0 = face straight back at the ego; a small +yaw rotates the face toward the street (off the grazing
+    sun). The across-street extra uses the mirrored yaw in config.BOARD_EXTRA."""
+    y = getattr(config, "BOARD_FACE_YAW", {}).get(str(rid), getattr(config, "BOARD_FACE_YAW", {}).get(rid))
+    if y is not None:
+        for t in tfs:
+            t.rotation.yaw = y
+    return tfs
+
+
+def extra_placements(tfs, rid, world_map=None):
     """Append config.BOARD_EXTRA[rid] hand-placed boards (absolute world x,y,z,yaw) to the route's placements. Used to
     add board surface where the route polyline has none (e.g. across the street). Applied after nudge_placements so it
-    also runs in the closed-loop spawn path."""
+    also runs in the closed-loop spawn path. The stored z is only a hint: when world_map is given, project to the road
+    surface z (as placements() does with the waypoint z) so the board sits on the ground instead of floating."""
     extra = getattr(config, "BOARD_EXTRA", {}).get(str(rid)) or getattr(config, "BOARD_EXTRA", {}).get(rid)
     for x, y, z, yaw in (extra or []):
+        if world_map is not None:
+            wp = world_map.get_waypoint(carla.Location(x, y, z), project_to_road=True, lane_type=carla.LaneType.Driving)
+            if wp is not None:
+                z = wp.transform.location.z
         tfs.append(carla.Transform(carla.Location(x, y, z), carla.Rotation(yaw=yaw)))
     return tfs
 
@@ -300,8 +317,8 @@ class AttackScene:
         import re as _re
         m = _re.search(r"(\d+)", Path(route_xml).stem)
         rid = f"{int(m.group(1)):03d}" if m else None
-        tfs = nudge_placements(placements(world.get_map(), route_polyline(route_xml), self.spec), rid) if rid \
-            else placements(world.get_map(), route_polyline(route_xml), self.spec)
+        tfs = nudge_placements(placements(world.get_map(), route_polyline(route_xml), self.spec), rid, world.get_map()) \
+            if rid else placements(world.get_map(), route_polyline(route_xml), self.spec)
         for tf in tfs:
             a = world.try_spawn_actor(bp, tf)
             if a is None:  # off-road hand-placed extras (config.BOARD_EXTRA) fail the collision check at the sidewalk
