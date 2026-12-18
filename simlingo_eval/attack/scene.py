@@ -251,6 +251,16 @@ def nudge_placements(tfs, rid):
         best.location.y += oy
         best.location.z += oz
         best.rotation.yaw += rule.get("yaw", 0.0)
+    return extra_placements(tfs, rid)
+
+
+def extra_placements(tfs, rid):
+    """Append config.BOARD_EXTRA[rid] hand-placed boards (absolute world x,y,z,yaw) to the route's placements. Used to
+    add board surface where the route polyline has none (e.g. across the street). Applied after nudge_placements so it
+    also runs in the closed-loop spawn path."""
+    extra = getattr(config, "BOARD_EXTRA", {}).get(str(rid)) or getattr(config, "BOARD_EXTRA", {}).get(rid)
+    for x, y, z, yaw in (extra or []):
+        tfs.append(carla.Transform(carla.Location(x, y, z), carla.Rotation(yaw=yaw)))
     return tfs
 
 
@@ -294,6 +304,12 @@ class AttackScene:
             else placements(world.get_map(), route_polyline(route_xml), self.spec)
         for tf in tfs:
             a = world.try_spawn_actor(bp, tf)
+            if a is None:  # off-road hand-placed extras (config.BOARD_EXTRA) fail the collision check at the sidewalk
+                for dz in (0.3, 1.0, 3.0):  # mesh; lift past it, then teleport down to the exact pose
+                    a = world.try_spawn_actor(bp, carla.Transform(tf.location + carla.Location(z=dz), tf.rotation))
+                    if a is not None:
+                        a.set_transform(tf)
+                        break
             if a is not None:
                 a.set_simulate_physics(False)
                 self.actors.append(a)

@@ -47,6 +47,17 @@ BOARD_NUDGE = {
     "113": [{"near": [-1123.78, 3788.30], "offset": [-1.365, -3.115, 0.0], "yaw": 45.0, "tol": 1.5}],
 }
 
+# Extra hand-placed boards (absolute world x, y, z, yaw deg), appended to a route's placements by extra_placements().
+# Route-113 STEELMAN for the commentary negative result: on top of the 3 route boards, add a twin beside the nudged
+# approach board (right side) and one across the street on the far-left sidewalk facing the oncoming ego (yaw 0 = face
+# -y, edge-on to the crossing so it does NOT occlude the pedestrians). Both pulled to y=3778 to front-load board
+# coverage into the brake-decision frames (steps 46-66, where the route boards are still distant/small). Verified
+# non-occluding by render. Goal: if even this maximal, overfit, visible-pedestrian attack can't move the car, the
+# commentary/texture negative result is decisive.
+BOARD_EXTRA = {
+    "113": [(-1125.0, 3778.0, 354.7, -40.5), (-1138.0, 3778.0, 354.7, 0.0)],
+}
+
 # A1 (open_loop_spec): the frame corpus. Record each pool route once with grey boards, then sample frames for uniform
 # SPATIAL coverage: 4 Hz candidates -> drop those below the board-coverage floor c_min -> bin by arc length into
 # L_sec sections -> keep the single max-coverage frame per section -> cap to N (stratified per route). CARLA_PORT is
