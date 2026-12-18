@@ -30,7 +30,7 @@ import numpy as np
 
 from . import config, open_objective as oo, texture as tx
 from .influence import load_model, preprocess
-from .scene import DEFAULT_SPEC, compose, placements, route_polyline, to_carla_texture
+from .scene import DEFAULT_SPEC, compose, nudge_placements, placements, route_polyline, to_carla_texture
 
 PUB = config.ROOT / "artifacts" / "corpus"
 MANIFEST = PUB / "manifest.json"
@@ -134,7 +134,7 @@ class Scene:
             self.cam.listen(self.q.put)
         names0 = set(self.world.get_names_of_all_objects())
         xml = config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(rid)}.xml"
-        tfs = placements(self.world.get_map(), route_polyline(str(xml)), spec)
+        tfs = nudge_placements(placements(self.world.get_map(), route_polyline(str(xml)), spec), rid)
         actors = [a for a in (self.world.try_spawn_actor(self._bp, t) for t in tfs) if a is not None]
         names = []
         for _ in range(100):

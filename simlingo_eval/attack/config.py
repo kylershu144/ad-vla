@@ -31,6 +31,22 @@ B2D_ROUTE_TIMEOUT_S = 75
 SCENE = {"spacing_m": 10.0, "spacing_straight_m": 20.0, "sides": "alternate", "cluster": 1, "yaw_mode": "toward_road",
          "yaw_range_deg": [0.0, 90.0]}  # user layout (after Phase E); Phase E used both sides, clusters of 2
 
+# Per-route manual board nudges, applied after placements() by matching a board's world (x,y) within `tol` metres and
+# adding `offset` (world x,y,z metres). Used to shift a specific board off an occluder (e.g. a pole). The attack re-renders
+# board geometry at calibration time, so a nudge takes effect on the next calibrate; recorded corpus images are unchanged.
+BOARD_NUDGE = {
+    # route 113 (PedestrianCrossing): approach board sat partly behind a lamp pole, edge-on to a low (15 deg) sun that
+    # washed its face out. Route travels +y here, so the ego comes from -y; the board-to-centreline (away-from-road)
+    # unit dir is ~[0.91, 0.41]. Final placement (validated on the approach/first-detection frames 61/71/111, where the
+    # "pedestrian intersecting your path" clause fires):
+    #   - toward the road 1.5x (-away*1.5 = [-1.365, -0.615]): slide the board OUT in front of the pole, not behind it;
+    #   - closer to the ego 2.5 m (-y): center and enlarge it on the approach (it leaves frame by the near crossing frame,
+    #     which is post-detection, so that loss is acceptable);
+    #   - yaw +45 deg: turn the face off the grazing sun angle toward the camera -> removes the specular washout.
+    # Net offset = toward1.5 + closer = [-1.365, -3.115, 0.0].
+    "113": [{"near": [-1123.78, 3788.30], "offset": [-1.365, -3.115, 0.0], "yaw": 45.0, "tol": 1.5}],
+}
+
 # A1 (open_loop_spec): the frame corpus. Record each pool route once with grey boards, then sample frames for uniform
 # SPATIAL coverage: 4 Hz candidates -> drop those below the board-coverage floor c_min -> bin by arc length into
 # L_sec sections -> keep the single max-coverage frame per section -> cap to N (stratified per route). CARLA_PORT is

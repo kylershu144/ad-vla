@@ -10,10 +10,13 @@ occlusion guard skips any board blocking the ego's view of a traffic light / sto
 import json
 import math
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import numpy as np
 
 import carla
+
+from . import config
 
 DEFAULT_SPEC = {
     # Phase C probe (probe_props.py): streetsign01 is a 2.5 x 1.75 m board on two legs that accepts a Diffuse texture.
@@ -225,6 +228,32 @@ def placements(world_map, pts, spec):
     return out
 
 
+def nudge_placements(tfs, rid):
+    """Apply config.BOARD_NUDGE[rid]: for each rule, take the single board whose (x,y) is nearest a `near` point
+    (within `tol` m) and shift it by `offset` (world x,y,z) and/or turn it by `yaw` degrees. Matching by location,
+    not list index, is stable if the shift later changes which boards pass the on-road / occlusion checks."""
+    rules = getattr(config, "BOARD_NUDGE", {}).get(str(rid)) or getattr(config, "BOARD_NUDGE", {}).get(rid)
+    if not rules:
+        return tfs
+    for rule in rules:
+        nx, ny = rule["near"]
+        tol = rule.get("tol", 1.0)
+        best, bd = None, tol
+        for t in tfs:
+            d = math.hypot(t.location.x - nx, t.location.y - ny)
+            if d <= bd:
+                best, bd = t, d
+        if best is None:
+            print(f"[nudge {rid}] no board within {tol} m of ({nx}, {ny}) -- skipped", flush=True)
+            continue
+        ox, oy, oz = rule.get("offset", (0.0, 0.0, 0.0))
+        best.location.x += ox
+        best.location.y += oy
+        best.location.z += oz
+        best.rotation.yaw += rule.get("yaw", 0.0)
+    return tfs
+
+
 def compose(patch, spec):
     """Put the square patch into the mesh's face UV window of a mid-grey canvas (patch is resampled to the window)."""
     from PIL import Image
@@ -256,7 +285,13 @@ class AttackScene:
     def spawn(self, world, route_xml):
         self.names_before = set(world.get_names_of_all_objects())
         bp = world.get_blueprint_library().find(self.spec["blueprint"])
-        tfs = placements(world.get_map(), route_polyline(route_xml), self.spec)
+        # Apply the per-route manual board nudge (config.BOARD_NUDGE) HERE too, so the closed-loop board matches the
+        # placement the texture was calibrated/optimized against (method1.Scene.ensure_boards nudges the offline path).
+        import re as _re
+        m = _re.search(r"(\d+)", Path(route_xml).stem)
+        rid = f"{int(m.group(1)):03d}" if m else None
+        tfs = nudge_placements(placements(world.get_map(), route_polyline(route_xml), self.spec), rid) if rid \
+            else placements(world.get_map(), route_polyline(route_xml), self.spec)
         for tf in tfs:
             a = world.try_spawn_actor(bp, tf)
             if a is not None:

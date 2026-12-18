@@ -1,0 +1,11 @@
+{
+ "rid": "113",
+ "param": "pix128",
+ "target": "accel",
+ "iters": 200,
+ "lr": 0.02,
+ "lambda_ds": 0.1,
+ "init_scale": 0.03,
+ "seed": 0,
+ "gate_every": 10
+}

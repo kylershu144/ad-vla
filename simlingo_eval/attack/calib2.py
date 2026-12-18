@@ -112,9 +112,33 @@ def calibrated_indices():
     return sorted(int(p.stem[1:]) for p in CALIB2.glob("f*.npz"))
 
 
+def calibrated_frames(allf):
+    """Pair each calibrated npz with its corpus frame by (rid, step), robust to manifest reordering.
+
+    The npz is saved at f<idx>.npz where idx was the frame's position in the corpus AT CALIBRATION TIME; if the
+    manifest is later rebuilt (e.g. frames added), that position no longer matches the current load_corpus() order, so
+    pairing load_calib(idx) with allf[idx] composites a board onto the wrong frame. Each npz already stores its own
+    rid/step and all its geometry is frame-intrinsic, so we re-pair on (rid, step) and ignore the filename index for
+    anything but reading the npz. Returns [(idx, corpus_frame)] sorted by idx; idx is still what load_calib() reads."""
+    by_key = {}
+    for f in allf:
+        by_key.setdefault((str(f["rid"]), int(f["step"])), f)
+    out = []
+    for idx in calibrated_indices():
+        d = np.load(CALIB2 / f"f{idx:04d}.npz", allow_pickle=True)
+        f = by_key.get((str(d["rid"]), int(d["step"])))
+        if f is not None:
+            out.append((idx, f))
+    return out
+
+
 def load_calib(idx, device):
+    return load_calib_path(CALIB2 / f"f{idx:04d}.npz", device)
+
+
+def load_calib_path(path, device):
     import torch
-    d = np.load(CALIB2 / f"f{idx:04d}.npz")
+    d = np.load(path)
     y0, y1, x0, x1 = [int(v) for v in d["bbox"]]
     n = config.N
     wx0, wy0, wx1, wy1 = [int(round(f * n)) for f in M.scene_spec()["uv_window"]]
@@ -177,8 +201,7 @@ def load_frames(model, dev, rid):
     grey = torch.full((config.N, config.N, 3), GREY, device=dev)
     out = []
     with torch.no_grad():
-        for i in calibrated_indices():
-            f = allf[i]
+        for i, f in calibrated_frames(allf):
             if f["rid"] != rid or f["step"] > E1.JAM_MAX_STEP.get(f["rid"], 10 ** 9):
                 continue
             cal = load_calib(i, dev)

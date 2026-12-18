@@ -67,8 +67,7 @@ def load_frames(model, dev, rid):
     grey = torch.full((config.N, config.N, 3), calib2.GREY, device=dev)
     out = []
     with torch.no_grad():
-        for i in calib2.calibrated_indices():
-            f = allf[i]
+        for i, f in calib2.calibrated_frames(allf):
             if f["rid"] != rid or f["step"] > E1.JAM_MAX_STEP.get(f["rid"], 10 ** 9):
                 continue
             cal = calib2.load_calib(i, dev)
