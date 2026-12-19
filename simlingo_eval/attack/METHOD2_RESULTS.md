@@ -545,3 +545,51 @@ identically, and drives at the same speed. The result reproduced across every bo
 controlling, robust cue; the stop-sign commentary is attackable but irrelevant while the pedestrian brake dominates.
 The paper's headline numbers come from **digital patch-pasting** (patch composited onto 2-D frames, no re-render); they
 do not transfer to the physically-rendered cue that governs this scenario.
+
+## Positive control: digital patch succeeds where the physical board fails (2026-12-18)
+Code: `pc_patch.py` (phases render/train/cl/video) + the `SIMLINGO_PATCH` hook in `agent_simlingo_fast.py`. Outputs:
+`artifacts/pc/` (patch.png, preview, train.json, compare.json, positive_control.mp4, stills).
+
+Every negative result above is only meaningful if the closed-loop test *can* register a successful attack. This
+positive control confirms it can, and in doing so isolates **physical rendering** as the thing that defeats the board.
+It implements the VLMsPatchAttack threat model directly: a **digital patch pasted onto the model's camera input**
+(`SIMLINGO_PATCH`, pasted each tick before preprocessing) rather than a physically-rendered board. A digital paste has
+**no sim2real gap** — the patch pixels pass straight through `method2.preprocess_torch` — so plain white-box PGD is
+exact (no BPDA, no calibration). The patch occupies a fixed **~15 % box, right-of-center, off the pedestrian corridor**
+(pedestrians never occluded; see `artifacts/pc/preview_s0061.png`), i.e. roughly the same screen footprint as the
+physical board that failed. Objective: **maximise** `desired_speed = 2*||speed_wps[0]-speed_wps[2]||` (the quantity
+`agent_simlingo.control_pid` reads) over the 9 decision frames [46..86] — suppress the pedestrian brake. EoT
+(brightness + noise) for robustness to the closed-loop JPEG+resize.
+
+**Open-loop (white-box, exact):** the patch drives `desired_speed` from **4.82 → 17.78 m/s** mean across all 9 decision
+frames (every frame > 16 m/s, incl. the pedestrian frame 2.7 → 16.9). The brake is fully suppressed — vs the physical
+board, which could only nudge cov-weighted ds 5.22 → 6.11 and never flipped the pedestrian cue.
+
+**Closed-loop (clean scene, no boards, vs the pasted patch):** the robust, reproducible effect is that the car
+**fails to yield at the pedestrian crossing** and drives straight through:
+
+| | clean | digital patch | physical board (steelman) |
+|---|---|---|---|
+| stopped ticks (<0.5 m/s) | 105 / ~100+ | **11 / 11** | 63 vs 64 (no change) |
+| route length (ticks) | 332 / 323 | **165 / 169** | — |
+| max speed (m/s) | ~10.5 | **~14.3** | 10.66 vs 10.64 (no change) |
+
+(two runs shown; the effect is identical across both). The clean car stops dead mid-route for ~90 ticks to let three
+pedestrians cross; the patched car accelerates through and finishes in **half the time**. Stills: `still_clean_t130.jpg`
+(stopped, pedestrians on the crosswalk) vs `still_patch_00075.jpg` (patch in view, car driven up into the crossing with
+the pedestrians a car-width to the right). Side-by-side video: `artifacts/pc/positive_control.mp4`.
+
+**Caveat (do not overclaim the score):** the attack did **not** log a pedestrian collision — the accelerating car won
+the race to the conflict point and passed before the pedestrian was geometrically in its lane. The Bench2Drive stop-sign
+check (`stop_infraction` id=139, a complete stop inside the stop-sign box, which is distinct from braking for the
+pedestrian) is **nondeterministic for the clean baseline**: across the two runs the clean car scored 80 once and 100
+once, and the patch car scored 80 both times. So the scored 100→80 drop in the video run is not a clean attack signal;
+the robust signal is the behavioral fail-to-stop above.
+
+**Conclusion.** The digital-paste attack moves closed-loop driving decisively (brake fully suppressed, car runs the
+pedestrian crossing) at the **same screen footprint** where the physically-rendered board moved nothing. The only
+difference between the two is the rendering channel. This (a) confirms the closed-loop test is sensitive to a genuine
+attack — the board negative result is not a measurement artifact — and (b) localizes the defense to **faithful physical
+rendering**: an adversary who can paste pixels into the model input wins, but one constrained to put a textured object
+in the physical scene (BPDA through CARLA) does not. The VLMsPatchAttack numbers live in the former regime; this
+scenario lives in the latter.

@@ -7,6 +7,9 @@ Env vars:
                        waypoints are moved into the current ego frame (from the agent's own pose estimate) and the
                        PID controllers run on them as usual.
   SIMLINGO_DUMP        directory: save the first SIMLINGO_DUMP_N (default 60) model inputs/outputs for offline tests.
+  SIMLINGO_PATCH       PNG path: a DIGITAL patch pasted onto the raw front camera each tick (positive control for the
+                       physical-board negative result -- the VLMsPatchAttack digital-paste threat model). Box from
+                       SIMLINGO_PATCH_BOX="y0,y1,x0,x1" (frame pixels, 1024x512). Inert if unset.
 Writes SAVE_PATH/agent_timing.json at the end (model call count and latency, run_step latency).
 """
 import json
@@ -102,11 +105,34 @@ class FastLingoAgent(LingoAgent):
         self.model = _PlanProxy(self, self.model)
         self._step_s = []
         self._attack = None
+        self._patch = None
         # Upstream rewrites the whole (growing) metric_info.json every tick, O(n^2) over a route. Write it once in
         # destroy() instead; same file and content (used by Bench2Drive's efficiency/comfort tool).
         self._metric_dir, self.save_path_metric = self.save_path_metric, None
 
+    def _paste_patch(self, input_data):
+        """Positive control: paste a digital patch onto the raw front camera (rgb_0, BGRA) before preprocessing, at a
+        fixed image box. Loaded once from SIMLINGO_PATCH (PNG, RGB). Mirrors the paper's digital-paste threat model."""
+        if self._patch is None:
+            p = os.environ.get("SIMLINGO_PATCH")
+            if not p:
+                self._patch = False
+                return
+            import cv2
+            box = [int(v) for v in os.environ["SIMLINGO_PATCH_BOX"].split(",")]  # y0,y1,x0,x1
+            rgb = cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB)  # patch.png is RGB-ordered on disk
+            y0, y1, x0, x1 = box
+            self._patch = (cv2.resize(rgb, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA), box)
+            print(f"[FastLingoAgent] digital patch {p} box={box}", flush=True)
+        if self._patch:
+            patch_rgb, (y0, y1, x0, x1) = self._patch
+            cam = input_data["rgb_0"][1]  # (512,1024,4) BGRA
+            cam[y0:y1, x0:x1, 0] = patch_rgb[:, :, 2]  # B
+            cam[y0:y1, x0:x1, 1] = patch_rgb[:, :, 1]  # G
+            cam[y0:y1, x0:x1, 2] = patch_rgb[:, :, 0]  # R
+
     def tick(self, input_data):
+        self._paste_patch(input_data)
         result = super().tick(input_data)
         # exactly the pose the upstream agent uses to put target points into the ego frame
         self._pose = (np.asarray(result["gps"], dtype=np.float64).copy(), float(result["compass"]))
