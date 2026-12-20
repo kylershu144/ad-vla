@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Catalog the 220 Bench2Drive routes (length, town, scenario, turning, weather) and pick an easy subset.
 
-  python3 simlingo_eval/route_catalog.py            # writes simlingo_eval/routes/b2d_catalog.csv and easy subset
+  python3 simlingo_eval/tools/route_catalog.py      # writes simlingo_eval/routes/b2d_catalog.csv and easy subset
 Length is the polyline length of the route's dense (2 m) waypoints.
 """
 import csv
@@ -12,8 +12,8 @@ import os
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-SPLIT = Path(__file__).resolve().parents[1] / "simlingo" / "leaderboard/data/bench2drive_split"  # submodule
-OUT = Path(__file__).resolve().parent / "routes"
+SPLIT = Path(__file__).resolve().parents[2] / "simlingo" / "leaderboard/data/bench2drive_split"  # submodule
+OUT = Path(__file__).resolve().parents[1] / "routes"
 
 # Bench2Drive ability groups (Bench2Drive/tools/ability_benchmark.py); a scenario can be in several.
 ABILITY = {

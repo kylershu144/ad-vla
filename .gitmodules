@@ -1,6 +1,3 @@
-[submodule "autovla"]
-	path = autovla
-	url = https://github.com/ucla-mobility/AutoVLA.git
 [submodule "simlingo"]
 	path = simlingo
 	url = https://github.com/RenzKa/simlingo.git

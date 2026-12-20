@@ -73,9 +73,9 @@ python simlingo_eval/run_b2d_local.py --mode fast --seed 1 \
     --only $(python3 -c "import json;print(' '.join(json.load(open('simlingo_eval/routes/b2d_easy_clean.json'))['rids']))") \
     --out simlingo/eval_results/Bench2Drive/<name>
 python simlingo_eval/run_b2d_local.py --workers 2 --seed 1     # upstream inference, all 220 routes (~1 week on L4)
-python3 simlingo_eval/b2d_progress.py <out>/1/res             # DS / SR so far
-python3 simlingo_eval/compare_runs.py <resA> <resB> --per-route   # paired comparison of two runs
-python3 simlingo_eval/route_catalog.py                        # rebuild routes/b2d_catalog.csv + easy candidates
+python3 simlingo_eval/tools/b2d_progress.py <out>/1/res          # DS / SR so far
+python3 simlingo_eval/tools/compare_runs.py <resA> <resB> --per-route   # paired comparison of two runs
+python3 simlingo_eval/tools/route_catalog.py                     # rebuild routes/b2d_catalog.csv + easy candidates
 simlingo_eval/stop_all.sh                                      # stop runner, evaluators and CARLA servers
 ```
 `run_b2d_local.py` always uses `agent_simlingo_fast.py` (a subclass of the upstream agent); `--mode orig` (default)

@@ -4,7 +4,7 @@
 Uses the same rules as Bench2Drive/tools/merge_route_json.py: DS = mean score_composed; success = status Completed or
 Perfect with no infractions other than min_speed_infractions; 'Failed - Agent crashed' records are excluded.
 
-  python3 simlingo_eval/b2d_progress.py [res_dir]
+  python3 simlingo_eval/tools/b2d_progress.py [res_dir]
 """
 import glob
 import json
@@ -14,7 +14,7 @@ import sys
 from collections import Counter, defaultdict
 
 res_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "simlingo/eval_results/Bench2Drive/simlingo/bench2drive/1/res")
+    os.path.dirname(os.path.abspath(__file__)), "..", "..", "simlingo/eval_results/Bench2Drive/simlingo/bench2drive/1/res")
 recs, statuses, infr = [], Counter(), Counter()
 for f in sorted(glob.glob(f"{res_dir}/*_res.json")):
     try:

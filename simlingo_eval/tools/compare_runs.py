@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paired comparison of two Bench2Drive runs over the routes both finished.
 
-  python3 simlingo_eval/compare_runs.py <res_dir_A> <res_dir_B> [--names A B]
+  python3 simlingo_eval/tools/compare_runs.py <res_dir_A> <res_dir_B> [--names A B]
 """
 import argparse
 import glob
