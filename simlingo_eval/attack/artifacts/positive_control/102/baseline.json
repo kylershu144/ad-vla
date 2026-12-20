@@ -1,0 +1,82 @@
+[
+ {
+  "name": "clean_0",
+  "status": "Completed",
+  "score_composed": 100.0,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "min_speed_infractions": 15
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 13.572550060427933,
+  "route_ticks": 1075,
+  "n_ticks_below_0.5mps": 906
+ },
+ {
+  "name": "clean_1",
+  "status": "Completed",
+  "score_composed": 100.0,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "min_speed_infractions": 15
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 12.853677222003103,
+  "route_ticks": 1077,
+  "n_ticks_below_0.5mps": 904
+ },
+ {
+  "name": "clean_2",
+  "status": "Completed",
+  "score_composed": 100.0,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "min_speed_infractions": 15
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 14.556560827845484,
+  "route_ticks": 1068,
+  "n_ticks_below_0.5mps": 905
+ },
+ {
+  "name": "clean_3",
+  "status": "Completed",
+  "score_composed": 100.0,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "min_speed_infractions": 15
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 13.859235175802564,
+  "route_ticks": 271,
+  "n_ticks_below_0.5mps": 98
+ },
+ {
+  "name": "patch_0",
+  "status": "Failed - Agent timed out",
+  "score_composed": 11.04,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "min_speed_infractions": 1,
+   "route_timeout": 1
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 5.18111504722964,
+  "route_ticks": 1671,
+  "n_ticks_below_0.5mps": 1618
+ },
+ {
+  "name": "patch_1",
+  "status": "Failed - Agent timed out",
+  "score_composed": 9.49,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "min_speed_infractions": 1,
+   "route_timeout": 1
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 5.053946816657071,
+  "route_ticks": 1647,
+  "n_ticks_below_0.5mps": 1600
+ }
+]

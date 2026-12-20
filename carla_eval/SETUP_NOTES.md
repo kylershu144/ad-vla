@@ -1,7 +1,8 @@
 # AutoVLA-in-CARLA setup notes (handoff)
 
 Last updated 2026-11-26. Goal: closed-loop evaluation of AutoVLA in CARLA 1.0, the first step toward patch
-generation (see `../cs283_project_plan.md`). The environment works end to end on an NVIDIA L4. The clean
+generation. This is the earlier AutoVLA / CARLA 1.0 stack, since superseded by the SimLingo stack in
+`../simlingo_eval/` (see `../README.md`). The environment works end to end on an NVIDIA L4. The clean
 baseline still has to be rerun after the fixes below; every AutoVLA result so far predates at least one of them.
 
 ## Where things stand

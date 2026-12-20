@@ -1,0 +1,10 @@
+{
+ "name": "A_left",
+ "direction": "left",
+ "iters": 80,
+ "lr": 0.02,
+ "eval_every": 5,
+ "init_scale": 0.03,
+ "seed": 0,
+ "baseline": false
+}

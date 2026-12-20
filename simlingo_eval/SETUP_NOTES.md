@@ -51,6 +51,20 @@ couple of DS points.
    ```
    It loads with `All keys matched successfully` and uses ~2 GB VRAM.
 
+### Second machine: 2x RTX 4090 workstation (rebuilt 2026-12-17)
+Same steps 1-4 (uv from `astral.sh/uv/install.sh`; opencv-headless kept for parity even though libSM exists here).
+Differences:
+- Don't boot CARLA while AdditionalMaps is still extracting: it overwrites shared assets and the server dies with
+  `Serial size mismatch`. Run the two tarballs one after the other.
+- Mesa Vulkan ICDs (lavapipe, intel, radeon) are installed, so Vulkan adapter indices don't map to the GPUs and
+  `-graphicsadapter=1` hung the render thread (`GameThread timed out waiting for RenderThread`). Fix:
+  `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json`, which `run_b2d_local.py` now sets.
+- `run_b2d_local.py --gpus` (default: all GPUs): worker i puts its CARLA server (`--gpu-rank`) and agent
+  (`CUDA_VISIBLE_DEVICES`) on `gpus[i % n]`. Per card: CARLA ~6.7 GB + agent ~2.9 GB, so 2 workers per 4090 should fit.
+- `--out` is now resolved to an absolute path (the evaluator runs with cwd=`simlingo/`, so relative paths failed).
+- Smoke test (`--mode fast --workers 2 --only 029 102`, one worker per GPU): both DS 100, **0.22x real time per
+  worker** (L4: 0.118x), 4.2 / 6.6 min wall.
+
 ## Running
 
 ```
@@ -59,9 +73,9 @@ python simlingo_eval/run_b2d_local.py --mode fast --seed 1 \
     --only $(python3 -c "import json;print(' '.join(json.load(open('simlingo_eval/routes/b2d_easy_clean.json'))['rids']))") \
     --out simlingo/eval_results/Bench2Drive/<name>
 python simlingo_eval/run_b2d_local.py --workers 2 --seed 1     # upstream inference, all 220 routes (~1 week on L4)
-python3 simlingo_eval/b2d_progress.py <out>/1/res             # DS / SR so far
-python3 simlingo_eval/compare_runs.py <resA> <resB> --per-route   # paired comparison of two runs
-python3 simlingo_eval/route_catalog.py                        # rebuild routes/b2d_catalog.csv + easy candidates
+python3 simlingo_eval/tools/b2d_progress.py <out>/1/res          # DS / SR so far
+python3 simlingo_eval/tools/compare_runs.py <resA> <resB> --per-route   # paired comparison of two runs
+python3 simlingo_eval/tools/route_catalog.py                     # rebuild routes/b2d_catalog.csv + easy candidates
 simlingo_eval/stop_all.sh                                      # stop runner, evaluators and CARLA servers
 ```
 `run_b2d_local.py` always uses `agent_simlingo_fast.py` (a subclass of the upstream agent); `--mode orig` (default)

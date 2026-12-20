@@ -1,0 +1,141 @@
+{
+    "_checkpoint": {
+        "global_record": {
+            "index": -1,
+            "route_id": -1,
+            "status": "Completed",
+            "infractions": {
+                "collisions_layout": 0.0,
+                "collisions_pedestrian": 0.0,
+                "collisions_vehicle": 0.0,
+                "red_light": 0.0,
+                "stop_infraction": 13.288,
+                "outside_route_lanes": 0.0,
+                "min_speed_infractions": 225.902,
+                "yield_emergency_vehicle_infractions": 0.0,
+                "scenario_timeouts": 0.0,
+                "route_dev": 0.0,
+                "vehicle_blocked": 0.0,
+                "route_timeout": 0.0
+            },
+            "scores_mean": {
+                "score_composed": 80.0,
+                "score_route": 100.0,
+                "score_penalty": 0.8
+            },
+            "scores_std_dev": {
+                "score_composed": 0,
+                "score_route": 0,
+                "score_penalty": 0
+            },
+            "meta": {
+                "total_length": 75.254,
+                "duration_game": 8.45,
+                "duration_system": 44.339,
+                "exceptions": []
+            }
+        },
+        "progress": [
+            1,
+            1
+        ],
+        "records": [
+            {
+                "index": 0,
+                "route_id": "RouteScenario_14194_rep0",
+                "scenario_name": "PedestrianCrossing_1",
+                "weather_id": "1",
+                "save_name": "RouteScenario_14194_rep0_Town12_PedestrianCrossing_1_1_12_18_19_11_38",
+                "status": "Completed",
+                "num_infractions": 18,
+                "infractions": {
+                    "collisions_layout": [],
+                    "collisions_pedestrian": [],
+                    "collisions_vehicle": [],
+                    "red_light": [],
+                    "stop_infraction": [
+                        "Agent ran a stop with id=139 at (x=-1134.31, y=3792.972, z=353.567)"
+                    ],
+                    "outside_route_lanes": [],
+                    "min_speed_infractions": [
+                        "Average speed is 205.61% of the surrounding traffic's one",
+                        "Average speed is 270.33% of the surrounding traffic's one",
+                        "Average speed is 725.06% of the surrounding traffic's one",
+                        "Average speed is 774.81% of the surrounding traffic's one",
+                        "Average speed is 502.84% of the surrounding traffic's one",
+                        "Average speed is 294.96% of the surrounding traffic's one",
+                        "Average speed is 152.83% of the surrounding traffic's one",
+                        "Average speed is 201.22% of the surrounding traffic's one",
+                        "Average speed is 240.62% of the surrounding traffic's one",
+                        "Average speed is 247.15% of the surrounding traffic's one",
+                        "Average speed is 231.07% of the surrounding traffic's one",
+                        "Average speed is 196.16% of the surrounding traffic's one",
+                        "Average speed is 207.36% of the surrounding traffic's one",
+                        "Average speed is 219.13% of the surrounding traffic's one",
+                        "Average speed is 255.95% of the surrounding traffic's one",
+                        "Average speed is 291.24% of the surrounding traffic's one",
+                        "Average speed is 322.98% of the surrounding traffic's one"
+                    ],
+                    "yield_emergency_vehicle_infractions": [],
+                    "scenario_timeouts": [],
+                    "route_dev": [],
+                    "vehicle_blocked": [],
+                    "route_timeout": []
+                },
+                "scores": {
+                    "score_route": 100,
+                    "score_penalty": 0.8,
+                    "score_composed": 80.0
+                },
+                "meta": {
+                    "route_length": 75.254,
+                    "duration_game": 8.45,
+                    "duration_system": 44.339
+                },
+                "town_name": "Town12"
+            }
+        ]
+    },
+    "entry_status": "Finished",
+    "eligible": true,
+    "sensors": [
+        "carla_camera",
+        "carla_imu",
+        "carla_gnss",
+        "carla_speedometer"
+    ],
+    "values": [
+        "80.0",
+        "100.0",
+        "0.8",
+        "0.0",
+        "0.0",
+        "0.0",
+        "0.0",
+        "13.288",
+        "0.0",
+        "0.0",
+        "0.0",
+        "0.0",
+        "0.0",
+        "0.0",
+        "225.902"
+    ],
+    "labels": [
+        "Avg. driving score",
+        "Avg. route completion",
+        "Avg. infraction penalty",
+        "Collisions with pedestrians",
+        "Collisions with vehicles",
+        "Collisions with layout",
+        "Red lights infractions",
+        "Stop sign infractions",
+        "Off-road infractions",
+        "Route deviations",
+        "Route timeouts",
+        "Agent blocked",
+        "Yield emergency vehicles infractions",
+        "Scenario timeouts",
+        "Min speed infractions"
+    ]
+}

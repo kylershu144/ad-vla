@@ -1,0 +1,19 @@
+{
+ "param": "pix64",
+ "rid": "040",
+ "n_frames": 31,
+ "n_params": 12288,
+ "J_final": 3.0475,
+ "J_best": 3.0475,
+ "off_L_mean_final": -0.0942,
+ "off_L_min_final": -1.354,
+ "iter_s_median": 15.8,
+ "it50": 103,
+ "s50": 1637.9,
+ "it90": 148,
+ "s90": 2352.3,
+ "wall_s": 2366.3,
+ "tex_min": 0.0,
+ "tex_max": 1.0,
+ "tex_rms_dev": 0.40834468603134155
+}

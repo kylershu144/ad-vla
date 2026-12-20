@@ -1,0 +1,3789 @@
+{
+ "n_frames": 157,
+ "n_candidates": 934,
+ "config": {
+  "hz": 4.0,
+  "c_min": 0.0015,
+  "L_sec_m": 4.0,
+  "N": 256,
+  "settle": 3,
+  "cam": {
+   "image_size_x": 1024,
+   "image_size_y": 512,
+   "fov": 110,
+   "x": -1.5,
+   "y": 0.0,
+   "z": 2.0
+  }
+ },
+ "frames": [
+  {
+   "rid": "011",
+   "step": 251,
+   "arc": 52.24125649852037,
+   "coverage": 0.09847640991210938,
+   "cam_loc": [
+    494.8962707519531,
+    5854.2783203125,
+    366.85943603515625
+   ],
+   "cam_rot": [
+    -1.2763301134109497,
+    69.48209381103516,
+    0.0
+   ],
+   "n_hat": [
+    -0.9366011326137026,
+    0.35039737211732835
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00251.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0251.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 56,
+   "arc": 14.195016875551174,
+   "coverage": 0.09193611145019531,
+   "cam_loc": [
+    515.1792602539062,
+    5832.7548828125,
+    367.46392822265625
+   ],
+   "cam_rot": [
+    -1.108669400215149,
+    166.1259002685547,
+    0.0
+   ],
+   "n_hat": [
+    -0.23979019018954253,
+    -0.9708247342795007
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00056.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0056.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 51,
+   "arc": 11.977426494674567,
+   "coverage": 0.08146858215332031,
+   "cam_loc": [
+    517.3535766601562,
+    5832.2109375,
+    367.46612548828125
+   ],
+   "cam_rot": [
+    -0.43731650710105896,
+    165.91326904296875,
+    0.0
+   ],
+   "n_hat": [
+    -0.24337189579131066,
+    -0.969933049410599
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00051.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0051.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 266,
+   "arc": 59.98349359043148,
+   "coverage": 0.05220222473144531,
+   "cam_loc": [
+    497.7808837890625,
+    5861.4599609375,
+    366.6897277832031
+   ],
+   "cam_rot": [
+    -1.214837908744812,
+    66.23851013183594,
+    0.0
+   ],
+   "n_hat": [
+    -0.9152696970189197,
+    0.4028416335470989
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00266.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0266.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 246,
+   "arc": 50.00084567125651,
+   "coverage": 0.04452323913574219,
+   "cam_loc": [
+    494.13671875,
+    5852.181640625,
+    366.917236328125
+   ],
+   "cam_rot": [
+    -1.5730538368225098,
+    70.20479583740234,
+    0.0
+   ],
+   "n_hat": [
+    -0.9409944597704022,
+    0.33842196542394964
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00246.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0246.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 86,
+   "arc": 20.458598849023208,
+   "coverage": 0.04140281677246094,
+   "cam_loc": [
+    509.103515625,
+    5834.25390625,
+    367.39508056640625
+   ],
+   "cam_rot": [
+    -0.9564791321754456,
+    165.22213745117188,
+    0.0
+   ],
+   "n_hat": [
+    -0.25506262400672175,
+    -0.9669245357497169
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00086.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0086.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 81,
+   "arc": 19.663871950384145,
+   "coverage": 0.032108306884765625,
+   "cam_loc": [
+    509.8897705078125,
+    5834.0498046875,
+    367.38885498046875
+   ],
+   "cam_rot": [
+    -0.45748603343963623,
+    165.5252227783203,
+    0.0
+   ],
+   "n_hat": [
+    -0.24995206550550883,
+    -0.968258211919491
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00081.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0081.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 241,
+   "arc": 47.67572383595734,
+   "coverage": 0.0211334228515625,
+   "cam_loc": [
+    493.37158203125,
+    5849.97802734375,
+    366.962158203125
+   ],
+   "cam_rot": [
+    -1.3612908124923706,
+    70.98312377929688,
+    0.0
+   ],
+   "n_hat": [
+    -0.9455691871739929,
+    0.32542113064015155
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00241.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0241.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 41,
+   "arc": 6.927281057093149,
+   "coverage": 0.020254135131835938,
+   "cam_loc": [
+    522.293212890625,
+    5831.0615234375,
+    367.4977111816406
+   ],
+   "cam_rot": [
+    0.18362963199615479,
+    167.5455322265625,
+    0.0
+   ],
+   "n_hat": [
+    -0.21567049264389462,
+    -0.9764661994164161
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00041.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0041.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 271,
+   "arc": 62.52955880261839,
+   "coverage": 0.01865386962890625,
+   "cam_loc": [
+    498.81280517578125,
+    5863.79248046875,
+    366.6388854980469
+   ],
+   "cam_rot": [
+    -1.3453354835510254,
+    65.27091217041016,
+    0.0
+   ],
+   "n_hat": [
+    -0.9083373688818813,
+    0.4182382386783172
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00271.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0271.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 221,
+   "arc": 37.85529960475173,
+   "coverage": 0.017095565795898438,
+   "cam_loc": [
+    493.0760498046875,
+    5840.51904296875,
+    367.1627197265625
+   ],
+   "cam_rot": [
+    -1.0944831371307373,
+    116.14688873291016,
+    0.0
+   ],
+   "n_hat": [
+    -0.8970167358170055,
+    -0.4419965787924205
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00221.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0221.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 226,
+   "arc": 40.27760164358314,
+   "coverage": 0.013645172119140625,
+   "cam_loc": [
+    492.1243591308594,
+    5842.7529296875,
+    367.11834716796875
+   ],
+   "cam_rot": [
+    -1.1988142728805542,
+    93.47895050048828,
+    0.0
+   ],
+   "n_hat": [
+    -0.9980443506537345,
+    -0.06250979225821665
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00226.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0226.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 291,
+   "arc": 72.09237034263691,
+   "coverage": 0.013368606567382812,
+   "cam_loc": [
+    503.0276184082031,
+    5872.359375,
+    366.424072265625
+   ],
+   "cam_rot": [
+    -0.9545871019363403,
+    61.98075485229492,
+    0.0
+   ],
+   "n_hat": [
+    -0.8828138205989521,
+    0.46972306539010955
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00291.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0291.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 281,
+   "arc": 67.08808433794148,
+   "coverage": 0.012414932250976562,
+   "cam_loc": [
+    500.7593078613281,
+    5867.916015625,
+    366.5431213378906
+   ],
+   "cam_rot": [
+    -1.3900731801986694,
+    63.5626335144043,
+    0.0
+   ],
+   "n_hat": [
+    -0.895459765405544,
+    0.44514245870265884
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00281.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0281.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 31,
+   "arc": 3.147178624302027,
+   "coverage": 0.012187957763671875,
+   "cam_loc": [
+    525.987060546875,
+    5830.29443359375,
+    367.5417175292969
+   ],
+   "cam_rot": [
+    -0.029670342803001404,
+    168.63963317871094,
+    0.0
+   ],
+   "n_hat": [
+    -0.19697899413912923,
+    -0.9804077090006672
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00031.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0031.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 206,
+   "arc": 30.566452992724248,
+   "coverage": 0.011943817138671875,
+   "cam_loc": [
+    499.4432373046875,
+    5837.10498046875,
+    367.25030517578125
+   ],
+   "cam_rot": [
+    -0.05197090655565262,
+    161.6212615966797,
+    0.0
+   ],
+   "n_hat": [
+    -0.315291980072509,
+    -0.9489947140537488
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00206.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0206.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 286,
+   "arc": 69.46287271179061,
+   "coverage": 0.01192474365234375,
+   "cam_loc": [
+    501.8156433105469,
+    5870.02392578125,
+    366.4788818359375
+   ],
+   "cam_rot": [
+    -0.9162903428077698,
+    62.70926284790039,
+    0.0
+   ],
+   "n_hat": [
+    -0.8887182144696512,
+    0.4584538529338314
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00286.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0286.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 216,
+   "arc": 35.55222575347086,
+   "coverage": 0.011312484741210938,
+   "cam_loc": [
+    494.79278564453125,
+    5838.98583984375,
+    367.21002197265625
+   ],
+   "cam_rot": [
+    -1.1392481327056885,
+    140.97140502929688,
+    0.0
+   ],
+   "n_hat": [
+    -0.6290451526317493,
+    -0.7773687644551324
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00216.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0216.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "011",
+   "step": 196,
+   "arc": 26.539243485404718,
+   "coverage": 0.00656890869140625,
+   "cam_loc": [
+    503.28839111328125,
+    5835.92333984375,
+    367.3037414550781
+   ],
+   "cam_rot": [
+    -0.1824275106191635,
+    163.062744140625,
+    0.0
+   ],
+   "n_hat": [
+    -0.2913240711548329,
+    -0.9566244224175828
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/frames/00196.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/dump/call_0196.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/011/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 76,
+   "arc": 13.39878112629505,
+   "coverage": 0.08269691467285156,
+   "cam_loc": [
+    248.93634033203125,
+    3836.95654296875,
+    365.8905334472656
+   ],
+   "cam_rot": [
+    -0.9961761832237244,
+    -90.02198028564453,
+    0.0
+   ],
+   "n_hat": [
+    0.9999999251397669,
+    -0.0003869372826644675
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00076.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0076.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 66,
+   "arc": 11.328466213758487,
+   "coverage": 0.04278755187988281,
+   "cam_loc": [
+    248.93560791015625,
+    3839.040283203125,
+    365.9056701660156
+   ],
+   "cam_rot": [
+    -0.609894871711731,
+    -89.92639923095703,
+    0.0
+   ],
+   "n_hat": [
+    0.9999991763853942,
+    0.0012834440124713275
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00066.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0066.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 331,
+   "arc": 21.024358289904615,
+   "coverage": 0.034088134765625,
+   "cam_loc": [
+    248.88357543945312,
+    3829.35498046875,
+    365.7817687988281
+   ],
+   "cam_rot": [
+    -0.3443644344806671,
+    -90.45660400390625,
+    0.0
+   ],
+   "n_hat": [
+    0.9999682437458043,
+    -0.007969410262470519
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00331.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0331.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 326,
+   "arc": 19.967935135695818,
+   "coverage": 0.024518966674804688,
+   "cam_loc": [
+    248.89295959472656,
+    3830.401123046875,
+    365.8023986816406
+   ],
+   "cam_rot": [
+    -0.6421197056770325,
+    -90.53612518310547,
+    0.0
+   ],
+   "n_hat": [
+    0.9999562228359761,
+    -0.009356944565806793
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00326.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0326.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 46,
+   "arc": 7.854252336148814,
+   "coverage": 0.012866973876953125,
+   "cam_loc": [
+    248.9171905517578,
+    3842.46630859375,
+    365.9914245605469
+   ],
+   "cam_rot": [
+    -1.965905785560608,
+    -89.30587768554688,
+    0.0
+   ],
+   "n_hat": [
+    0.9999266300805274,
+    0.01211339984480579
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00046.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0046.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 441,
+   "arc": 39.51089219363157,
+   "coverage": 0.010663986206054688,
+   "cam_loc": [
+    245.29347229003906,
+    3811.596923828125,
+    365.6490478515625
+   ],
+   "cam_rot": [
+    -3.281092882156372,
+    -141.9586639404297,
+    0.0
+   ],
+   "n_hat": [
+    0.6165041364196484,
+    -0.7873516684287037
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00441.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0441.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 421,
+   "arc": 32.39235827168187,
+   "coverage": 0.0068912506103515625,
+   "cam_loc": [
+    248.3523712158203,
+    3818.025146484375,
+    365.6590270996094
+   ],
+   "cam_rot": [
+    -0.36092767119407654,
+    -103.26456451416016,
+    0.0
+   ],
+   "n_hat": [
+    0.9733502662127469,
+    -0.22932348170995218
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00421.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0421.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 416,
+   "arc": 30.358814426518087,
+   "coverage": 0.0060520172119140625,
+   "cam_loc": [
+    248.678466796875,
+    3820.047607421875,
+    365.6712951660156
+   ],
+   "cam_rot": [
+    0.10961087048053741,
+    -98.53974151611328,
+    0.0
+   ],
+   "n_hat": [
+    0.9889102079128235,
+    -0.1485146480513498
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00416.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0416.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 406,
+   "arc": 27.37174660244276,
+   "coverage": 0.00543212890625,
+   "cam_loc": [
+    248.85165405273438,
+    3823.025146484375,
+    365.7015686035156
+   ],
+   "cam_rot": [
+    0.14917130768299103,
+    -90.6189193725586,
+    0.0
+   ],
+   "n_hat": [
+    0.9999416245691447,
+    -0.010804973577931089
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00406.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0406.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "017",
+   "step": 31,
+   "arc": 3.1551230628386353,
+   "coverage": 0.0048828125,
+   "cam_loc": [
+    248.91180419921875,
+    3847.223388671875,
+    366.0107727050781
+   ],
+   "cam_rot": [
+    -0.32808810472488403,
+    -90.16582489013672,
+    0.0
+   ],
+   "n_hat": [
+    0.999995811045416,
+    -0.0028944587784978494
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/frames/00031.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/dump/call_0031.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/017/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 206,
+   "arc": 51.14825518112317,
+   "coverage": 0.04905891418457031,
+   "cam_loc": [
+    1365.7744140625,
+    5565.8125,
+    371.6208190917969
+   ],
+   "cam_rot": [
+    0.6037545204162598,
+    -88.8529052734375,
+    0.0
+   ],
+   "n_hat": [
+    0.9998065844268107,
+    0.019667072400195603
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00206.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0206.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 231,
+   "arc": 71.19891938357716,
+   "coverage": 0.04049491882324219,
+   "cam_loc": [
+    1365.8026123046875,
+    5545.74560546875,
+    371.6938171386719
+   ],
+   "cam_rot": [
+    0.10558106005191803,
+    -89.9610595703125,
+    0.0
+   ],
+   "n_hat": [
+    0.9999997691590317,
+    0.0006794717679996544
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00231.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0231.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 56,
+   "arc": 9.829421210944266,
+   "coverage": 0.036205291748046875,
+   "cam_loc": [
+    1334.964599609375,
+    5581.80224609375,
+    371.6527404785156
+   ],
+   "cam_rot": [
+    0.4981802701950073,
+    -0.6305235624313354,
+    0.0
+   ],
+   "n_hat": [
+    0.011010388694333994,
+    0.99993938383324
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00056.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0056.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 216,
+   "arc": 59.10707823005099,
+   "coverage": 0.025995254516601562,
+   "cam_loc": [
+    1365.8321533203125,
+    5557.84716796875,
+    371.6488037109375
+   ],
+   "cam_rot": [
+    0.40059739351272583,
+    -90.4566879272461,
+    0.0
+   ],
+   "n_hat": [
+    0.9999677507515484,
+    -0.008031030873355847
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00216.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0216.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 51,
+   "arc": 7.721390371232861,
+   "coverage": 0.021312713623046875,
+   "cam_loc": [
+    1332.8568115234375,
+    5581.81982421875,
+    371.6587829589844
+   ],
+   "cam_rot": [
+    0.49384307861328125,
+    -0.4363708198070526,
+    0.0
+   ],
+   "n_hat": [
+    0.007622929478344224,
+    0.9999709450509889
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00051.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0051.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 201,
+   "arc": 47.39327135864397,
+   "coverage": 0.019121170043945312,
+   "cam_loc": [
+    1365.55078125,
+    5569.56640625,
+    371.5991516113281
+   ],
+   "cam_rot": [
+    0.7472158074378967,
+    -86.70364379882812,
+    0.0
+   ],
+   "n_hat": [
+    0.9983880751284432,
+    0.056756069643006904
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00201.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0201.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 91,
+   "arc": 17.66259514997477,
+   "coverage": 0.018789291381835938,
+   "cam_loc": [
+    1342.801513671875,
+    5581.72998046875,
+    371.633544921875
+   ],
+   "cam_rot": [
+    0.37762752175331116,
+    0.13793952763080597,
+    0.0
+   ],
+   "n_hat": [
+    -0.002406181596756037,
+    0.9999971051408716
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00091.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0091.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 61,
+   "arc": 12.133141008672686,
+   "coverage": 0.014795303344726562,
+   "cam_loc": [
+    1337.27783203125,
+    5581.7763671875,
+    371.65447998046875
+   ],
+   "cam_rot": [
+    0.22062192857265472,
+    -0.572540283203125,
+    0.0
+   ],
+   "n_hat": [
+    0.009991426947561433,
+    0.9999500844479946
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00061.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0061.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 226,
+   "arc": 67.22382035171755,
+   "coverage": 0.013299942016601562,
+   "cam_loc": [
+    1365.797607421875,
+    5549.7216796875,
+    371.6805419921875
+   ],
+   "cam_rot": [
+    0.14018963277339935,
+    -89.89020538330078,
+    0.0
+   ],
+   "n_hat": [
+    0.9999981639720913,
+    0.0019162600153188039
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00226.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0226.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 211,
+   "arc": 55.073329754139664,
+   "coverage": 0.013004302978515625,
+   "cam_loc": [
+    1365.848876953125,
+    5561.88330078125,
+    371.6357421875
+   ],
+   "cam_rot": [
+    0.4599176049232483,
+    -90.30046081542969,
+    0.0
+   ],
+   "n_hat": [
+    0.9999854225466321,
+    -0.0053995087029801315
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00211.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0211.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 196,
+   "arc": 43.905060528316426,
+   "coverage": 0.012361526489257812,
+   "cam_loc": [
+    1365.00048828125,
+    5573.01416015625,
+    371.57305908203125
+   ],
+   "cam_rot": [
+    0.7563204169273376,
+    -81.38048553466797,
+    0.0
+   ],
+   "n_hat": [
+    0.9888722543020468,
+    0.14876714916804704
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00196.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0196.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 186,
+   "arc": 37.490458403222476,
+   "coverage": 0.010282516479492188,
+   "cam_loc": [
+    1361.7938232421875,
+    5578.50927734375,
+    371.58575439453125
+   ],
+   "cam_rot": [
+    0.1935812085866928,
+    -50.2130241394043,
+    0.0
+   ],
+   "n_hat": [
+    0.768596760629892,
+    0.6397335535590082
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00186.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0186.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 36,
+   "arc": 3.7608680938770576,
+   "coverage": 0.009525299072265625,
+   "cam_loc": [
+    1328.9388427734375,
+    5581.82421875,
+    371.705810546875
+   ],
+   "cam_rot": [
+    -0.7241162061691284,
+    0.1632956713438034,
+    0.0
+   ],
+   "n_hat": [
+    -0.002855615496107728,
+    0.9999959227217572
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00036.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0036.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 221,
+   "arc": 63.190126408373835,
+   "coverage": 0.0063724517822265625,
+   "cam_loc": [
+    1365.80419921875,
+    5553.759765625,
+    371.6645202636719
+   ],
+   "cam_rot": [
+    0.2673608958721161,
+    -90.0671615600586,
+    0.0
+   ],
+   "n_hat": [
+    0.999999300236554,
+    -0.0011830158082461579
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00221.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0221.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 181,
+   "arc": 34.62064346829584,
+   "coverage": 0.0060634613037109375,
+   "cam_loc": [
+    1359.454345703125,
+    5580.181640625,
+    371.5901794433594
+   ],
+   "cam_rot": [
+    0.2128218412399292,
+    -33.47892379760742,
+    0.0
+   ],
+   "n_hat": [
+    0.5517952658154773,
+    0.833979606839176
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00181.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0181.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 166,
+   "arc": 26.984310061425724,
+   "coverage": 0.00565338134765625,
+   "cam_loc": [
+    1352.10986328125,
+    5581.83447265625,
+    371.59820556640625
+   ],
+   "cam_rot": [
+    0.6503432393074036,
+    -0.075958251953125,
+    0.0
+   ],
+   "n_hat": [
+    0.0014205660284330392,
+    0.9999989909955705
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00166.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0166.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 171,
+   "arc": 29.28759971545134,
+   "coverage": 0.0054950714111328125,
+   "cam_loc": [
+    1354.4178466796875,
+    5581.80078125,
+    371.5970764160156
+   ],
+   "cam_rot": [
+    0.4667409658432007,
+    -6.718756198883057,
+    0.0
+   ],
+   "n_hat": [
+    0.11721735932137067,
+    0.9931062836744738
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00171.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0171.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "106",
+   "step": 156,
+   "arc": 23.543243640466702,
+   "coverage": 0.0046863555908203125,
+   "cam_loc": [
+    1348.6734619140625,
+    5581.75244140625,
+    371.61114501953125
+   ],
+   "cam_rot": [
+    0.5594265460968018,
+    0.7802255749702454,
+    0.0
+   ],
+   "n_hat": [
+    -0.013637255106500221,
+    0.9999070083128532
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/frames/00156.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/dump/call_0156.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/106/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 156,
+   "arc": 32.15504756279411,
+   "coverage": 0.08998489379882812,
+   "cam_loc": [
+    3129.958984375,
+    5232.326171875,
+    370.29833984375
+   ],
+   "cam_rot": [
+    -0.31249478459358215,
+    74.56952667236328,
+    0.0
+   ],
+   "n_hat": [
+    -0.9638270626049495,
+    0.26652841009977707
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00156.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0156.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 56,
+   "arc": 12.63106296466474,
+   "coverage": 0.08415985107421875,
+   "cam_loc": [
+    3112.01708984375,
+    5226.36083984375,
+    370.3448181152344
+   ],
+   "cam_rot": [
+    -1.2338873147964478,
+    9.728070259094238,
+    0.0
+   ],
+   "n_hat": [
+    -0.16896366497661439,
+    0.9856222805505517
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00056.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0056.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 151,
+   "arc": 30.015165910814734,
+   "coverage": 0.07538986206054688,
+   "cam_loc": [
+    3128.669921875,
+    5230.59326171875,
+    370.28900146484375
+   ],
+   "cam_rot": [
+    -0.11740412563085556,
+    52.136898040771484,
+    0.0
+   ],
+   "n_hat": [
+    -0.7893682016099999,
+    0.6139200618052767
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00151.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0151.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 201,
+   "arc": 51.31745038793841,
+   "coverage": 0.059478759765625,
+   "cam_loc": [
+    3128.5419921875,
+    5251.25146484375,
+    370.3200378417969
+   ],
+   "cam_rot": [
+    0.3618360757827759,
+    99.10836791992188,
+    0.0
+   ],
+   "n_hat": [
+    -0.9873907065491999,
+    -0.15830221925251647
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00201.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0201.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 51,
+   "arc": 11.197296515248967,
+   "coverage": 0.05129814147949219,
+   "cam_loc": [
+    3110.574462890625,
+    5226.119140625,
+    370.3233642578125
+   ],
+   "cam_rot": [
+    -0.41265949606895447,
+    9.555298805236816,
+    0.0
+   ],
+   "n_hat": [
+    -0.1659937738560602,
+    0.9861268006909777
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00051.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0051.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 141,
+   "arc": 25.0639082796568,
+   "coverage": 0.0494537353515625,
+   "cam_loc": [
+    3124.196533203125,
+    5228.49560546875,
+    370.271728515625
+   ],
+   "cam_rot": [
+    0.5583747029304504,
+    16.690319061279297,
+    0.0
+   ],
+   "n_hat": [
+    -0.28737327382748046,
+    0.9578186683760532
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00141.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0141.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 131,
+   "arc": 20.75984243707488,
+   "coverage": 0.04212379455566406,
+   "cam_loc": [
+    3119.978759765625,
+    5227.6591796875,
+    370.2800598144531
+   ],
+   "cam_rot": [
+    0.5050787329673767,
+    9.40952205657959,
+    0.0
+   ],
+   "n_hat": [
+    -0.16350129668960406,
+    0.9865431191695667
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00131.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0131.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 126,
+   "arc": 19.287061970664375,
+   "coverage": 0.028751373291015625,
+   "cam_loc": [
+    3118.51904296875,
+    5227.4248046875,
+    370.2777404785156
+   ],
+   "cam_rot": [
+    0.6620979905128479,
+    9.113224029541016,
+    0.0
+   ],
+   "n_hat": [
+    -0.15837982121402364,
+    0.9873782619807943
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00126.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0126.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 176,
+   "arc": 39.5773034586936,
+   "coverage": 0.022504806518554688,
+   "cam_loc": [
+    3130.31884765625,
+    5239.6474609375,
+    370.2957458496094
+   ],
+   "cam_rot": [
+    0.3572530150413513,
+    97.46273803710938,
+    0.0
+   ],
+   "n_hat": [
+    -0.9915204943842582,
+    -0.12995041060341417
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00176.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0176.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 41,
+   "arc": 6.914003211622962,
+   "coverage": 0.013128280639648438,
+   "cam_loc": [
+    3106.314453125,
+    5225.423828125,
+    370.30230712890625
+   ],
+   "cam_rot": [
+    0.5330347418785095,
+    9.140693664550781,
+    0.0
+   ],
+   "n_hat": [
+    -0.15886533853505566,
+    0.9873002604132858
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00041.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0041.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 191,
+   "arc": 46.18335260990098,
+   "coverage": 0.010572433471679688,
+   "cam_loc": [
+    3129.351806640625,
+    5246.18359375,
+    370.3111267089844
+   ],
+   "cam_rot": [
+    0.3061290681362152,
+    98.88320922851562,
+    0.0
+   ],
+   "n_hat": [
+    -0.9880041116739828,
+    -0.154427573040904
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00191.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0191.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 206,
+   "arc": 53.92537684864551,
+   "coverage": 0.009016036987304688,
+   "cam_loc": [
+    3128.129150390625,
+    5253.8359375,
+    370.33343505859375
+   ],
+   "cam_rot": [
+    0.0919821560382843,
+    98.77581787109375,
+    0.0
+   ],
+   "n_hat": [
+    -0.9882931224074301,
+    -0.15256704821871803
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00206.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0206.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 181,
+   "arc": 41.659088304918804,
+   "coverage": 0.008190155029296875,
+   "cam_loc": [
+    3130.040283203125,
+    5241.71142578125,
+    370.3011779785156
+   ],
+   "cam_rot": [
+    0.32116231322288513,
+    98.66483306884766,
+    0.0
+   ],
+   "n_hat": [
+    -0.9885817923322338,
+    -0.1506852344099722
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00181.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0181.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "108",
+   "step": 31,
+   "arc": 3.1247686881074777,
+   "coverage": 0.0062408447265625,
+   "cam_loc": [
+    3102.573486328125,
+    5224.83447265625,
+    370.3109130859375
+   ],
+   "cam_rot": [
+    0.46808651089668274,
+    8.920065879821777,
+    0.0
+   ],
+   "n_hat": [
+    -0.15505462545231802,
+    0.987905897910242
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/frames/00031.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/dump/call_0031.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/108/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 391,
+   "arc": 89.26710206084492,
+   "coverage": 0.040126800537109375,
+   "cam_loc": [
+    -825.252197265625,
+    5182.71533203125,
+    378.33416748046875
+   ],
+   "cam_rot": [
+    -0.48141223192214966,
+    89.99981689453125,
+    0.0
+   ],
+   "n_hat": [
+    -0.999999999997307,
+    2.3207689991915033e-06
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00391.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0391.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 46,
+   "arc": 8.96977144575385,
+   "coverage": 0.03352546691894531,
+   "cam_loc": [
+    -825.3372802734375,
+    5102.396484375,
+    378.1634826660156
+   ],
+   "cam_rot": [
+    0.30614954233169556,
+    89.75517272949219,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999908680367535,
+    0.004273621777871088
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00046.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0046.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 431,
+   "arc": 107.68966037867828,
+   "coverage": 0.03265571594238281,
+   "cam_loc": [
+    -825.1146850585938,
+    5201.130859375,
+    378.3421630859375
+   ],
+   "cam_rot": [
+    -0.3181775212287903,
+    89.14076232910156,
+    0.0
+   ],
+   "n_hat": [
+    -0.9998874738107586,
+    0.015001323819561659
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00431.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0431.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 241,
+   "arc": 50.18527769552782,
+   "coverage": 0.031970977783203125,
+   "cam_loc": [
+    -825.3333129882812,
+    5143.6376953125,
+    378.2839660644531
+   ],
+   "cam_rot": [
+    -0.4951408803462982,
+    89.8636703491211,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999971836701914,
+    0.0023733208138237167
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00241.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0241.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 386,
+   "arc": 87.05958226015834,
+   "coverage": 0.026269912719726562,
+   "cam_loc": [
+    -825.2490844726562,
+    5180.501953125,
+    378.3270263671875
+   ],
+   "cam_rot": [
+    -0.3173169195652008,
+    90.1139144897461,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999980219755392,
+    -0.0019889808971022805
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00386.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0386.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 346,
+   "arc": 67.7728826411261,
+   "coverage": 0.021770477294921875,
+   "cam_loc": [
+    -825.278564453125,
+    5161.17578125,
+    378.2691345214844
+   ],
+   "cam_rot": [
+    0.8138101696968079,
+    89.6203842163086,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999780684757561,
+    0.006622882114004186
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00346.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0346.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 41,
+   "arc": 6.826198730506848,
+   "coverage": 0.0213165283203125,
+   "cam_loc": [
+    -825.3442993164062,
+    5100.2373046875,
+    378.14373779296875
+   ],
+   "cam_rot": [
+    0.7528712153434753,
+    89.80779266357422,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999943564316687,
+    0.0033596286718566622
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00041.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0041.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 201,
+   "arc": 26.28473212405724,
+   "coverage": 0.020751953125,
+   "cam_loc": [
+    -825.2684936523438,
+    5119.69970703125,
+    378.200927734375
+   ],
+   "cam_rot": [
+    0.5826970934867859,
+    89.83943176269531,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999961054437541,
+    0.002790895434191088
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00201.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0201.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 421,
+   "arc": 102.8660929477035,
+   "coverage": 0.020023345947265625,
+   "cam_loc": [
+    -825.2024536132812,
+    5196.2939453125,
+    378.32763671875
+   ],
+   "cam_rot": [
+    0.08971453458070755,
+    89.14407348632812,
+    0.0
+   ],
+   "n_hat": [
+    -0.9998883869215818,
+    0.014940337993413365
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00421.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0421.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 206,
+   "arc": 29.36383859687349,
+   "coverage": 0.019079208374023438,
+   "cam_loc": [
+    -825.26171875,
+    5122.78076171875,
+    378.2103576660156
+   ],
+   "cam_rot": [
+    0.5227689743041992,
+    90.15259552001953,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999964183523511,
+    -0.0026764309199807292
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00206.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0206.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 436,
+   "arc": 109.9006421712758,
+   "coverage": 0.018810272216796875,
+   "cam_loc": [
+    -825.0864868164062,
+    5203.33154296875,
+    378.33465576171875
+   ],
+   "cam_rot": [
+    -0.030148455873131752,
+    89.71363830566406,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999875071565099,
+    0.004998552881525172
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00436.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0436.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 161,
+   "arc": 12.12738408521899,
+   "coverage": 0.016872406005859375,
+   "cam_loc": [
+    -825.306396484375,
+    5105.5478515625,
+    378.1681823730469
+   ],
+   "cam_rot": [
+    0.44872286915779114,
+    90.8491439819336,
+    0.0
+   ],
+   "n_hat": [
+    -0.9998901486401497,
+    -0.014821965199632088
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00161.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0161.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 451,
+   "arc": 117.57747453247492,
+   "coverage": 0.016687393188476562,
+   "cam_loc": [
+    -825.1744995117188,
+    5211.00390625,
+    378.3356628417969
+   ],
+   "cam_rot": [
+    0.05485324561595917,
+    91.45323944091797,
+    0.0
+   ],
+   "n_hat": [
+    -0.9996783667443147,
+    -0.025360659759149574
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00451.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0451.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 411,
+   "arc": 97.78668950729275,
+   "coverage": 0.015787124633789062,
+   "cam_loc": [
+    -825.24072265625,
+    5191.2021484375,
+    378.3138122558594
+   ],
+   "cam_rot": [
+    0.4493034780025482,
+    89.68743133544922,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999851133819957,
+    0.005456465375802869
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00411.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0411.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 376,
+   "arc": 81.67480512338035,
+   "coverage": 0.015411376953125,
+   "cam_loc": [
+    -825.2570190429688,
+    5175.099609375,
+    378.30584716796875
+   ],
+   "cam_rot": [
+    0.17903973162174225,
+    89.7790756225586,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999925617825617,
+    0.0038569909967953162
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00376.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0376.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 401,
+   "arc": 93.18703363175146,
+   "coverage": 0.015302658081054688,
+   "cam_loc": [
+    -825.2493896484375,
+    5186.61669921875,
+    378.322509765625
+   ],
+   "cam_rot": [
+    0.0406874343752861,
+    90.03508758544922,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999998124296997,
+    -0.0006124871962157521
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00401.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0401.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 446,
+   "arc": 114.98085939791554,
+   "coverage": 0.0152740478515625,
+   "cam_loc": [
+    -825.0877075195312,
+    5208.4033203125,
+    378.3296203613281
+   ],
+   "cam_rot": [
+    0.21661260724067688,
+    92.15357971191406,
+    0.0
+   ],
+   "n_hat": [
+    -0.999292774859656,
+    -0.0376025280172642
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00446.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0446.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 351,
+   "arc": 69.18744495098173,
+   "coverage": 0.015035629272460938,
+   "cam_loc": [
+    -825.2687377929688,
+    5162.5986328125,
+    378.27838134765625
+   ],
+   "cam_rot": [
+    0.5716253519058228,
+    89.7999496459961,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999939259240529,
+    0.0034854146094557615
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00351.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0351.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 456,
+   "arc": 120.14942135890726,
+   "coverage": 0.014659881591796875,
+   "cam_loc": [
+    -825.2328491210938,
+    5213.57763671875,
+    378.3387756347656
+   ],
+   "cam_rot": [
+    -0.009644226171076298,
+    90.25584411621094,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999900286146511,
+    -0.004465721808295924
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00456.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0456.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 196,
+   "arc": 23.399447797946614,
+   "coverage": 0.01403045654296875,
+   "cam_loc": [
+    -825.2886962890625,
+    5116.8115234375,
+    378.19122314453125
+   ],
+   "cam_rot": [
+    0.6610597968101501,
+    89.55376434326172,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999697311886175,
+    0.0077805338225616786
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00196.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0196.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 216,
+   "arc": 36.11636450440866,
+   "coverage": 0.013647079467773438,
+   "cam_loc": [
+    -825.2869873046875,
+    5129.5361328125,
+    378.22900390625
+   ],
+   "cam_rot": [
+    0.4319069981575012,
+    90.40754699707031,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999746588119565,
+    -0.0071191104719165645
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00216.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0216.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 231,
+   "arc": 45.43527041368654,
+   "coverage": 0.013589859008789062,
+   "cam_loc": [
+    -825.3248901367188,
+    5138.88037109375,
+    378.2696838378906
+   ],
+   "cam_rot": [
+    -0.29345905780792236,
+    90.19327545166016,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999943074150404,
+    -0.0033741869412256043
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00231.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0231.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 226,
+   "arc": 42.65351663068413,
+   "coverage": 0.013368606567382812,
+   "cam_loc": [
+    -825.3168334960938,
+    5136.10302734375,
+    378.26812744140625
+   ],
+   "cam_rot": [
+    -0.42138171195983887,
+    90.14717864990234,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999966965866133,
+    -0.0025703727086689287
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00226.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0226.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 371,
+   "arc": 78.8022289352935,
+   "coverage": 0.01308441162109375,
+   "cam_loc": [
+    -825.2651977539062,
+    5172.21728515625,
+    378.2935485839844
+   ],
+   "cam_rot": [
+    0.46702778339385986,
+    89.8477783203125,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999964673336831,
+    0.002658066995774063
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00371.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0371.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 211,
+   "arc": 32.67440541381071,
+   "coverage": 0.012235641479492188,
+   "cam_loc": [
+    -825.27001953125,
+    5126.09130859375,
+    378.21820068359375
+   ],
+   "cam_rot": [
+    0.5217376351356506,
+    90.25613403320312,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999899684017134,
+    -0.004479184740575254
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00211.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0211.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 31,
+   "arc": 3.1035273585705205,
+   "coverage": 0.012182235717773438,
+   "cam_loc": [
+    -825.34130859375,
+    5096.51416015625,
+    378.1304626464844
+   ],
+   "cam_rot": [
+    0.7705955505371094,
+    90.07564544677734,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999991316121473,
+    -0.0013178675773936113
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00031.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0031.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 366,
+   "arc": 75.94919012510887,
+   "coverage": 0.010890960693359375,
+   "cam_loc": [
+    -825.2736206054688,
+    5169.353515625,
+    378.2809143066406
+   ],
+   "cam_rot": [
+    0.7675697803497314,
+    89.8346939086914,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999958089063323,
+    0.002895197708272619
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00366.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0366.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 186,
+   "arc": 18.30785359473744,
+   "coverage": 0.00994110107421875,
+   "cam_loc": [
+    -825.3488159179688,
+    5111.70849609375,
+    378.1683654785156
+   ],
+   "cam_rot": [
+    0.9978427886962891,
+    89.28862762451172,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999226690943361,
+    0.012436069767358827
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00186.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0186.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 286,
+   "arc": 62.312526606642784,
+   "coverage": 0.009233474731445312,
+   "cam_loc": [
+    -825.3650512695312,
+    5155.7236328125,
+    378.2686767578125
+   ],
+   "cam_rot": [
+    0.6047518253326416,
+    88.49485778808594,
+    0.0
+   ],
+   "n_hat": [
+    -0.999654765175305,
+    0.0262745211622517
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00286.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0286.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 251,
+   "arc": 54.116443858825406,
+   "coverage": 0.0064220428466796875,
+   "cam_loc": [
+    -825.323486328125,
+    5147.5634765625,
+    378.285888671875
+   ],
+   "cam_rot": [
+    -0.3469257950782776,
+    89.87867736816406,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999977537120043,
+    0.0021195685753462724
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00251.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0251.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "040",
+   "step": 276,
+   "arc": 58.72778494560095,
+   "coverage": 0.0063991546630859375,
+   "cam_loc": [
+    -825.4057006835938,
+    5152.1416015625,
+    378.26544189453125
+   ],
+   "cam_rot": [
+    0.5545293688774109,
+    90.49437713623047,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999631900105217,
+    -0.008580129601659253
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/frames/00276.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/dump/call_0276.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/040/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 56,
+   "arc": 10.271032925196854,
+   "coverage": 0.04338645935058594,
+   "cam_loc": [
+    1176.5548095703125,
+    5535.4306640625,
+    372.30145263671875
+   ],
+   "cam_rot": [
+    -0.697389543056488,
+    -90.36795806884766,
+    0.0
+   ],
+   "n_hat": [
+    0.999979328732307,
+    -0.0064297828955992295
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00056.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0056.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 176,
+   "arc": 50.60552490593645,
+   "coverage": 0.038082122802734375,
+   "cam_loc": [
+    1176.59130859375,
+    5495.1181640625,
+    372.4433898925781
+   ],
+   "cam_rot": [
+    -0.09548603743314743,
+    -89.6990966796875,
+    0.0
+   ],
+   "n_hat": [
+    0.9999862118122271,
+    0.005251303212682957
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00176.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0176.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 276,
+   "arc": 90.05222709259014,
+   "coverage": 0.03652191162109375,
+   "cam_loc": [
+    1176.538330078125,
+    5455.6787109375,
+    372.5881042480469
+   ],
+   "cam_rot": [
+    0.10511660575866699,
+    -89.79885864257812,
+    0.0
+   ],
+   "n_hat": [
+    0.9999938408730332,
+    0.0035097316135165916
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00276.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0276.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 66,
+   "arc": 12.114787817164748,
+   "coverage": 0.032398223876953125,
+   "cam_loc": [
+    1176.5479736328125,
+    5533.64013671875,
+    372.26324462890625
+   ],
+   "cam_rot": [
+    0.8353115916252136,
+    -90.16337585449219,
+    0.0
+   ],
+   "n_hat": [
+    0.9999959306129333,
+    -0.002852850780037586
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00066.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0066.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 181,
+   "arc": 52.03180742414665,
+   "coverage": 0.030744552612304688,
+   "cam_loc": [
+    1176.5982666015625,
+    5493.71435546875,
+    372.4297790527344
+   ],
+   "cam_rot": [
+    0.5480201244354248,
+    -89.74262237548828,
+    0.0
+   ],
+   "n_hat": [
+    0.9999899189408478,
+    0.004490213433313716
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00181.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0181.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 281,
+   "arc": 92.46531567146555,
+   "coverage": 0.026544570922851562,
+   "cam_loc": [
+    1176.545166015625,
+    5453.2822265625,
+    372.5830993652344
+   ],
+   "cam_rot": [
+    0.5742276310920715,
+    -90.03833770751953,
+    0.0
+   ],
+   "n_hat": [
+    0.9999997695789626,
+    -0.0006788534609624821
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00281.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0281.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 101,
+   "arc": 28.989426551415097,
+   "coverage": 0.02386474609375,
+   "cam_loc": [
+    1176.5777587890625,
+    5516.734375,
+    372.3575439453125
+   ],
+   "cam_rot": [
+    -0.06878682971000671,
+    -89.6572494506836,
+    0.0
+   ],
+   "n_hat": [
+    0.9999821111089675,
+    0.005981426422933139
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00101.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0101.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 231,
+   "arc": 68.97925801705405,
+   "coverage": 0.023569107055664062,
+   "cam_loc": [
+    1176.558837890625,
+    5476.75634765625,
+    372.5043029785156
+   ],
+   "cam_rot": [
+    0.23908394575119019,
+    -90.25501251220703,
+    0.0
+   ],
+   "n_hat": [
+    0.9999900866956554,
+    -0.0044526969822392915
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00231.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0231.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 316,
+   "arc": 108.95769108167133,
+   "coverage": 0.022256851196289062,
+   "cam_loc": [
+    1176.521728515625,
+    5436.77783203125,
+    372.65545654296875
+   ],
+   "cam_rot": [
+    0.22670762240886688,
+    -89.72021484375,
+    0.0
+   ],
+   "n_hat": [
+    0.9999880798708064,
+    0.00488263415563195
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00316.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0316.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 271,
+   "arc": 87.86617239065139,
+   "coverage": 0.01923370361328125,
+   "cam_loc": [
+    1176.524658203125,
+    5457.853515625,
+    372.5896911621094
+   ],
+   "cam_rot": [
+    -0.224754199385643,
+    -89.61737060546875,
+    0.0
+   ],
+   "n_hat": [
+    0.9999777067038166,
+    0.006677282035061988
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00271.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0271.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 166,
+   "arc": 47.72660061248041,
+   "coverage": 0.017711639404296875,
+   "cam_loc": [
+    1176.588134765625,
+    5497.9990234375,
+    372.43035888671875
+   ],
+   "cam_rot": [
+    -0.03860422596335411,
+    -89.94026947021484,
+    0.0
+   ],
+   "n_hat": [
+    0.9999994569465936,
+    0.00104216434312721
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00166.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0166.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 311,
+   "arc": 106.79848374337047,
+   "coverage": 0.016567230224609375,
+   "cam_loc": [
+    1176.5089111328125,
+    5438.935546875,
+    372.6488342285156
+   ],
+   "cam_rot": [
+    0.17807668447494507,
+    -89.64537811279297,
+    0.0
+   ],
+   "n_hat": [
+    0.9999808326684267,
+    0.006191469596148803
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00311.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0311.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 41,
+   "arc": 6.765089332435842,
+   "coverage": 0.015300750732421875,
+   "cam_loc": [
+    1176.5643310546875,
+    5538.98583984375,
+    372.2454833984375
+   ],
+   "cam_rot": [
+    0.712115466594696,
+    -90.54778289794922,
+    0.0
+   ],
+   "n_hat": [
+    0.9999543791952571,
+    -0.009551938453944638
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00041.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0041.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 226,
+   "arc": 67.16234642997973,
+   "coverage": 0.014944076538085938,
+   "cam_loc": [
+    1176.5625,
+    5478.5830078125,
+    372.4892578125
+   ],
+   "cam_rot": [
+    0.5134389400482178,
+    -90.0955810546875,
+    0.0
+   ],
+   "n_hat": [
+    0.9999986003805398,
+    -0.0016730920361845763
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00226.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0226.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 96,
+   "arc": 26.181280456407816,
+   "coverage": 0.0128173828125,
+   "cam_loc": [
+    1176.5657958984375,
+    5519.560546875,
+    372.3306884765625
+   ],
+   "cam_rot": [
+    0.4537908732891083,
+    -89.77535247802734,
+    0.0
+   ],
+   "n_hat": [
+    0.999992309812122,
+    0.003921774676995696
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00096.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0096.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 261,
+   "arc": 82.9901241311498,
+   "coverage": 0.0085601806640625,
+   "cam_loc": [
+    1176.505859375,
+    5462.74658203125,
+    372.55645751953125
+   ],
+   "cam_rot": [
+    0.26846739649772644,
+    -89.8862533569336,
+    0.0
+   ],
+   "n_hat": [
+    0.9999980236494916,
+    0.0019881391075092392
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00261.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0261.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 31,
+   "arc": 3.1041880239290784,
+   "coverage": 0.008274078369140625,
+   "cam_loc": [
+    1176.6099853515625,
+    5542.6484375,
+    372.2289733886719
+   ],
+   "cam_rot": [
+    0.7797343730926514,
+    -90.6627197265625,
+    0.0
+   ],
+   "n_hat": [
+    0.9999330281472154,
+    -0.01157321132357289
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00031.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0031.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 301,
+   "arc": 102.5723668406462,
+   "coverage": 0.00801849365234375,
+   "cam_loc": [
+    1176.5,
+    5443.15283203125,
+    372.6405334472656
+   ],
+   "cam_rot": [
+    -0.07315132021903992,
+    -89.95667266845703,
+    0.0
+   ],
+   "n_hat": [
+    0.9999997149730732,
+    0.0007550190540819203
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00301.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0301.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 91,
+   "arc": 23.160262850176007,
+   "coverage": 0.007305145263671875,
+   "cam_loc": [
+    1176.5555419921875,
+    5522.591796875,
+    372.309814453125
+   ],
+   "cam_rot": [
+    0.7513822317123413,
+    -89.81526947021484,
+    0.0
+   ],
+   "n_hat": [
+    0.9999948036376423,
+    0.0032237707290426907
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00091.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0091.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 151,
+   "arc": 41.94282900123736,
+   "coverage": 0.00724029541015625,
+   "cam_loc": [
+    1176.6290283203125,
+    5503.8076171875,
+    372.3860778808594
+   ],
+   "cam_rot": [
+    0.6776708364486694,
+    -90.75454711914062,
+    0.0
+   ],
+   "n_hat": [
+    0.9999132607001042,
+    -0.013170841889764693
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00151.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0151.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 216,
+   "arc": 63.749736458773626,
+   "coverage": 0.007091522216796875,
+   "cam_loc": [
+    1176.5557861328125,
+    5481.99072265625,
+    372.480224609375
+   ],
+   "cam_rot": [
+    0.3822583556175232,
+    -89.90935516357422,
+    0.0
+   ],
+   "n_hat": [
+    0.9999987441499265,
+    0.0015848339249967724
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00216.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0216.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 146,
+   "arc": 39.705815650036655,
+   "coverage": 0.0059604644775390625,
+   "cam_loc": [
+    1176.65283203125,
+    5506.056640625,
+    372.3665466308594
+   ],
+   "cam_rot": [
+    1.0316590070724487,
+    -90.53353881835938,
+    0.0
+   ],
+   "n_hat": [
+    0.9999564297166817,
+    -0.009334809492799155
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00146.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0146.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 251,
+   "arc": 77.65369391838443,
+   "coverage": 0.0053958892822265625,
+   "cam_loc": [
+    1176.513427734375,
+    5468.09375,
+    372.5270690917969
+   ],
+   "cam_rot": [
+    0.5747808218002319,
+    -90.1865234375,
+    0.0
+   ],
+   "n_hat": [
+    0.999994714730522,
+    -0.003251232231322481
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00251.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0251.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 246,
+   "arc": 75.0999642557475,
+   "coverage": 0.004535675048828125,
+   "cam_loc": [
+    1176.525634765625,
+    5470.6552734375,
+    372.5107116699219
+   ],
+   "cam_rot": [
+    0.7954232692718506,
+    -90.28277587890625,
+    0.0
+   ],
+   "n_hat": [
+    0.9999878493279717,
+    -0.004929624368828769
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00246.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0246.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 291,
+   "arc": 97.6607003173024,
+   "coverage": 0.00452423095703125,
+   "cam_loc": [
+    1176.5267333984375,
+    5448.07421875,
+    372.6134948730469
+   ],
+   "cam_rot": [
+    0.21320433914661407,
+    -90.3613510131836,
+    0.0
+   ],
+   "n_hat": [
+    0.9999801014680957,
+    -0.006308460022606283
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00291.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0291.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 81,
+   "arc": 17.622622978330135,
+   "coverage": 0.0041656494140625,
+   "cam_loc": [
+    1176.5340576171875,
+    5528.1337890625,
+    372.28399658203125
+   ],
+   "cam_rot": [
+    0.8775153160095215,
+    -89.81585693359375,
+    0.0
+   ],
+   "n_hat": [
+    0.9999947847196804,
+    0.003229633638695607
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00081.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0081.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 201,
+   "arc": 59.97675217996928,
+   "coverage": 0.0041446685791015625,
+   "cam_loc": [
+    1176.571533203125,
+    5485.75,
+    372.4774169921875
+   ],
+   "cam_rot": [
+    -0.010620943270623684,
+    -90.263671875,
+    0.0
+   ],
+   "n_hat": [
+    0.9999894114609819,
+    -0.004601843752152972
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00201.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0201.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 131,
+   "arc": 35.026031584500934,
+   "coverage": 0.0038013458251953125,
+   "cam_loc": [
+    1176.64306640625,
+    5510.7275390625,
+    372.3555908203125
+   ],
+   "cam_rot": [
+    0.7819473147392273,
+    -89.44835662841797,
+    0.0
+   ],
+   "n_hat": [
+    0.9999537371254064,
+    0.009618919322560883
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00131.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0131.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "124",
+   "step": 326,
+   "arc": 113.19208111480877,
+   "coverage": 0.00152587890625,
+   "cam_loc": [
+    1176.5340576171875,
+    5432.54248046875,
+    372.67205810546875
+   ],
+   "cam_rot": [
+    0.20239897072315216,
+    -90.1730728149414,
+    0.0
+   ],
+   "n_hat": [
+    0.99999542759853,
+    -0.0030240340661438474
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/frames/00326.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/dump/call_0326.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/124/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 321,
+   "arc": 61.987572163806234,
+   "coverage": 0.04122352600097656,
+   "cam_loc": [
+    -1130.515625,
+    3823.321044921875,
+    355.6811218261719
+   ],
+   "cam_rot": [
+    0.20353280007839203,
+    89.98856353759766,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999999802213548,
+    0.00019889014554316025
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00321.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0321.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 231,
+   "arc": 21.550343444536885,
+   "coverage": 0.03947257995605469,
+   "cam_loc": [
+    -1130.561767578125,
+    3782.882568359375,
+    355.6626892089844
+   ],
+   "cam_rot": [
+    0.2659538984298706,
+    89.42945098876953,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999504222379393,
+    0.009957563264513636
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00231.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0231.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 316,
+   "arc": 59.52956398759772,
+   "coverage": 0.03571319580078125,
+   "cam_loc": [
+    -1130.518310546875,
+    3820.861083984375,
+    355.6673583984375
+   ],
+   "cam_rot": [
+    0.25806501507759094,
+    89.91873168945312,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999989945285666,
+    0.0014180768159107598
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00316.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0316.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 276,
+   "arc": 40.00252797773186,
+   "coverage": 0.0302734375,
+   "cam_loc": [
+    -1130.4736328125,
+    3801.29638671875,
+    355.56494140625
+   ],
+   "cam_rot": [
+    1.3548977375030518,
+    90.51669311523438,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999611445230031,
+    -0.008815296038464749
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00276.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0276.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 111,
+   "arc": 19.456331673704398,
+   "coverage": 0.022726058959960938,
+   "cam_loc": [
+    -1130.5789794921875,
+    3780.82568359375,
+    355.69818115234375
+   ],
+   "cam_rot": [
+    -0.6277831196784973,
+    89.82406616210938,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999952848206333,
+    0.0030708852958455245
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00111.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0111.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 71,
+   "arc": 14.24876115936733,
+   "coverage": 0.020721435546875,
+   "cam_loc": [
+    -1130.5660400390625,
+    3775.630126953125,
+    355.73016357421875
+   ],
+   "cam_rot": [
+    -0.9641426205635071,
+    90.1397476196289,
+    0.0
+   ],
+   "n_hat": [
+    -0.999997025524439,
+    -0.00243904536131419
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00071.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0071.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 61,
+   "arc": 10.929655484246295,
+   "coverage": 0.01971435546875,
+   "cam_loc": [
+    -1130.556884765625,
+    3772.267822265625,
+    355.7096862792969
+   ],
+   "cam_rot": [
+    0.2657216787338257,
+    90.12724304199219,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999975328925672,
+    -0.002221307898299985
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00061.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0061.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 36,
+   "arc": 4.745788298789334,
+   "coverage": 0.018690109252929688,
+   "cam_loc": [
+    -1130.5543212890625,
+    3766.087646484375,
+    355.7456970214844
+   ],
+   "cam_rot": [
+    0.1613563746213913,
+    90.24834442138672,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999906167966062,
+    -0.004332010935243415
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00036.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0036.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 31,
+   "arc": 3.1459149455657363,
+   "coverage": 0.016855239868164062,
+   "cam_loc": [
+    -1130.539306640625,
+    3764.4873046875,
+    355.7550964355469
+   ],
+   "cam_rot": [
+    0.17511238157749176,
+    90.5369873046875,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999560884876827,
+    -0.009371291075072435
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00031.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0031.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 271,
+   "arc": 37.46849034814777,
+   "coverage": 0.016515731811523438,
+   "cam_loc": [
+    -1130.462646484375,
+    3798.792236328125,
+    355.56182861328125
+   ],
+   "cam_rot": [
+    0.4939592182636261,
+    90.10067749023438,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999987537765426,
+    -0.0015787480361762831
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00271.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0271.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 306,
+   "arc": 54.45753411984123,
+   "coverage": 0.016141891479492188,
+   "cam_loc": [
+    -1130.5244140625,
+    3815.7802734375,
+    355.637939453125
+   ],
+   "cam_rot": [
+    0.5106453895568848,
+    90.01467895507812,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999999674961154,
+    -0.0002549662091017868
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00306.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0306.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 301,
+   "arc": 51.93092142645406,
+   "coverage": 0.01451873779296875,
+   "cam_loc": [
+    -1130.524658203125,
+    3813.259033203125,
+    355.6329650878906
+   ],
+   "cam_rot": [
+    0.35775846242904663,
+    89.98188018798828,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999999492854078,
+    0.000318479484108065
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00301.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0301.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 266,
+   "arc": 35.13595118802679,
+   "coverage": 0.012891769409179688,
+   "cam_loc": [
+    -1130.4532470703125,
+    3796.4853515625,
+    355.5736999511719
+   ],
+   "cam_rot": [
+    -0.24386504292488098,
+    90.16770935058594,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999954161471648,
+    -0.003027818465241989
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00266.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0266.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 291,
+   "arc": 47.500006197517216,
+   "coverage": 0.011445999145507812,
+   "cam_loc": [
+    -1130.521728515625,
+    3808.845458984375,
+    355.63751220703125
+   ],
+   "cam_rot": [
+    -0.1423616260290146,
+    89.87371826171875,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999975735734417,
+    0.0022029178897349008
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00291.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0291.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 336,
+   "arc": 68.5075994421839,
+   "coverage": 0.011409759521484375,
+   "cam_loc": [
+    -1130.5185546875,
+    3829.832763671875,
+    355.7086181640625
+   ],
+   "cam_rot": [
+    0.4402671456336975,
+    90.12776947021484,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999975092383627,
+    -0.002231931242272541
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00336.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0336.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 251,
+   "arc": 27.795155627327187,
+   "coverage": 0.011125564575195312,
+   "cam_loc": [
+    -1130.5028076171875,
+    3789.118408203125,
+    355.6298522949219
+   ],
+   "cam_rot": [
+    0.5196953415870667,
+    89.06266021728516,
+    0.0
+   ],
+   "n_hat": [
+    -0.9998659456411558,
+    0.01637347694037573
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00251.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0251.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 256,
+   "arc": 30.292153711955603,
+   "coverage": 0.0110015869140625,
+   "cam_loc": [
+    -1130.4635009765625,
+    3791.627197265625,
+    355.62432861328125
+   ],
+   "cam_rot": [
+    0.17166313529014587,
+    89.4530258178711,
+    0.0
+   ],
+   "n_hat": [
+    -0.9999543446717758,
+    0.009555551896120097
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00256.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0256.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "113",
+   "step": 326,
+   "arc": 64.17775956710116,
+   "coverage": 0.010797500610351562,
+   "cam_loc": [
+    -1130.5166015625,
+    3825.5205078125,
+    355.700439453125
+   ],
+   "cam_rot": [
+    -0.06555615365505219,
+    90.03352355957031,
+    0.0
+   ],
+   "n_hat": [
+    -0.999999828760259,
+    -0.0005852174407424546
+   ],
+   "town": "Town12",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/frames/00326.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/dump/call_0326.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/113/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 241,
+   "arc": 34.2199980380043,
+   "coverage": 0.1543407440185547,
+   "cam_loc": [
+    -4160.380859375,
+    3337.78369140625,
+    187.69830322265625
+   ],
+   "cam_rot": [
+    -0.2231149524450302,
+    -58.40549087524414,
+    0.0
+   ],
+   "n_hat": [
+    0.8519312844611076,
+    0.5236535940451927
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00241.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0241.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 236,
+   "arc": 31.64099808143072,
+   "coverage": 0.12203407287597656,
+   "cam_loc": [
+    -4161.087890625,
+    3340.279296875,
+    187.7111053466797
+   ],
+   "cam_rot": [
+    0.20563650131225586,
+    -76.92752838134766,
+    0.0
+   ],
+   "n_hat": [
+    0.9740490851818572,
+    0.22633687206548386
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00236.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0236.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 66,
+   "arc": 12.45430515077615,
+   "coverage": 0.09980583190917969,
+   "cam_loc": [
+    -4160.91796875,
+    3359.46337890625,
+    187.8326416015625
+   ],
+   "cam_rot": [
+    0.41705816984176636,
+    -91.04867553710938,
+    0.0
+   ],
+   "n_hat": [
+    0.9998324326886054,
+    -0.01830591554621727
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00066.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0066.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 281,
+   "arc": 53.87854909763159,
+   "coverage": 0.08526992797851562,
+   "cam_loc": [
+    -4142.65576171875,
+    3332.4130859375,
+    187.654541015625
+   ],
+   "cam_rot": [
+    -0.04660237953066826,
+    -0.3753966987133026,
+    0.0
+   ],
+   "n_hat": [
+    0.006554006773808678,
+    0.9999785222669578
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00281.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0281.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 276,
+   "arc": 51.40482958762103,
+   "coverage": 0.07265663146972656,
+   "cam_loc": [
+    -4145.1318359375,
+    3332.443359375,
+    187.6531524658203
+   ],
+   "cam_rot": [
+    0.03393920883536339,
+    -0.7590636014938354,
+    0.0
+   ],
+   "n_hat": [
+    0.01324514991607725,
+    0.999912279154377
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00276.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0276.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 101,
+   "arc": 20.989178001306687,
+   "coverage": 0.048389434814453125,
+   "cam_loc": [
+    -4161.05029296875,
+    3350.906982421875,
+    187.79685974121094
+   ],
+   "cam_rot": [
+    -0.2322947233915329,
+    -90.74566650390625,
+    0.0
+   ],
+   "n_hat": [
+    0.9999153169208389,
+    -0.013013799871608155
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00101.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0101.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 256,
+   "arc": 41.606951336877295,
+   "coverage": 0.04601478576660156,
+   "cam_loc": [
+    -4154.87646484375,
+    3333.15185546875,
+    187.66015625
+   ],
+   "cam_rot": [
+    -0.18892984092235565,
+    -11.540453910827637,
+    0.0
+   ],
+   "n_hat": [
+    0.20026717299694285,
+    0.9797413227070768
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00256.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0256.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 61,
+   "arc": 10.441763300299964,
+   "coverage": 0.0410308837890625,
+   "cam_loc": [
+    -4160.8857421875,
+    3361.469970703125,
+    187.85028076171875
+   ],
+   "cam_rot": [
+    0.2506747543811798,
+    -90.8826904296875,
+    0.0
+   ],
+   "n_hat": [
+    0.9998813628524482,
+    -0.015403253563162864
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00061.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0061.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 296,
+   "arc": 61.29022192676048,
+   "coverage": 0.03886604309082031,
+   "cam_loc": [
+    -4135.2421875,
+    3332.38037109375,
+    187.65145874023438
+   ],
+   "cam_rot": [
+    -0.09905823320150375,
+    -0.1512451320886612,
+    0.0
+   ],
+   "n_hat": [
+    0.0026405383882288948,
+    0.9999965137724334
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00296.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0296.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 291,
+   "arc": 58.82488012120819,
+   "coverage": 0.028947830200195312,
+   "cam_loc": [
+    -4137.71044921875,
+    3332.38818359375,
+    187.65101623535156
+   ],
+   "cam_rot": [
+    -0.013182264752686024,
+    -0.1902465522289276,
+    0.0
+   ],
+   "n_hat": [
+    0.003320517584705108,
+    0.9999944870662885
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00291.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0291.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 91,
+   "arc": 19.457555486902006,
+   "coverage": 0.023328781127929688,
+   "cam_loc": [
+    -4161.0322265625,
+    3352.4169921875,
+    187.8248748779297
+   ],
+   "cam_rot": [
+    -0.8432892560958862,
+    -90.69461059570312,
+    0.0
+   ],
+   "n_hat": [
+    0.9999264834453859,
+    -0.012125498115303746
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00091.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0091.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 226,
+   "arc": 27.320137792506852,
+   "coverage": 0.020093917846679688,
+   "cam_loc": [
+    -4161.16162109375,
+    3344.595458984375,
+    187.74012756347656
+   ],
+   "cam_rot": [
+    0.23299138247966766,
+    -90.89034271240234,
+    0.0
+   ],
+   "n_hat": [
+    0.9998792590769285,
+    -0.015539217090070286
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00226.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0226.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 51,
+   "arc": 7.643487726250054,
+   "coverage": 0.01971435546875,
+   "cam_loc": [
+    -4160.83984375,
+    3364.253662109375,
+    187.87916564941406
+   ],
+   "cam_rot": [
+    -0.15384317934513092,
+    -90.82697296142578,
+    0.0
+   ],
+   "n_hat": [
+    0.9998958534989308,
+    -0.014431983773718083
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00051.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0051.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 251,
+   "arc": 39.2383275172128,
+   "coverage": 0.01798248291015625,
+   "cam_loc": [
+    -4157.0517578125,
+    3334.085693359375,
+    187.6641082763672
+   ],
+   "cam_rot": [
+    -0.2888145446777344,
+    -24.486276626586914,
+    0.0
+   ],
+   "n_hat": [
+    0.41483109546934677,
+    0.9098984351188333
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00251.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0251.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 266,
+   "arc": 46.49426891739418,
+   "coverage": 0.017953872680664062,
+   "cam_loc": [
+    -4150.0390625,
+    3332.55810546875,
+    187.65567016601562
+   ],
+   "cam_rot": [
+    -0.016720302402973175,
+    -1.673431396484375,
+    0.0
+   ],
+   "n_hat": [
+    0.02920866399842209,
+    0.999573335952609
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00266.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0266.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 31,
+   "arc": 3.1557932069235335,
+   "coverage": 0.010789871215820312,
+   "cam_loc": [
+    -4160.84033203125,
+    3368.7548828125,
+    187.89459228515625
+   ],
+   "cam_rot": [
+    0.2310994565486908,
+    -89.86693572998047,
+    0.0
+   ],
+   "n_hat": [
+    0.9999972967598547,
+    0.0023251823547676877
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00031.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0031.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 311,
+   "arc": 68.59445388069254,
+   "coverage": 0.0030460357666015625,
+   "cam_loc": [
+    -4127.93798828125,
+    3332.386474609375,
+    187.64312744140625
+   ],
+   "cam_rot": [
+    -0.096927210688591,
+    0.29697051644325256,
+    0.0
+   ],
+   "n_hat": [
+    -0.0051821455396202296,
+    0.9999865725936555
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00311.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0311.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  },
+  {
+   "rid": "087",
+   "step": 306,
+   "arc": 66.15985748146157,
+   "coverage": 0.002933502197265625,
+   "cam_loc": [
+    -4130.3740234375,
+    3332.379150390625,
+    187.64474487304688
+   ],
+   "cam_rot": [
+    -0.049833059310913086,
+    0.14587217569351196,
+    0.0
+   ],
+   "n_hat": [
+    -0.0025456253013264726,
+    0.9999967598906635
+   ],
+   "town": "Town13",
+   "img": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/frames/00306.png",
+   "dump": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/dump/call_0306.pt",
+   "actors": "/home/kyler/ad-vla/simlingo/eval_results/attack/corpus/087/actors.json"
+  }
+ ]
+}

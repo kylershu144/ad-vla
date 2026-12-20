@@ -1,0 +1,17 @@
+{
+ "rid": "113",
+ "param": "pix128",
+ "target": "accel",
+ "steps": "31,36,61,71,111",
+ "iters": 200,
+ "lr": 0.02,
+ "lambda_ds": 0.0,
+ "tv": 0.0,
+ "init_scale": 0.03,
+ "seed": 0,
+ "gate_every": 25,
+ "dense": true,
+ "step_lo": 46,
+ "step_hi": 86,
+ "town": "Town12"
+}

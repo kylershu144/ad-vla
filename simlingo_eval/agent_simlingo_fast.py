@@ -7,6 +7,11 @@ Env vars:
                        waypoints are moved into the current ego frame (from the agent's own pose estimate) and the
                        PID controllers run on them as usual.
   SIMLINGO_DUMP        directory: save the first SIMLINGO_DUMP_N (default 60) model inputs/outputs for offline tests.
+  SIMLINGO_PATCH       PNG path: a DIGITAL patch pasted onto the raw front camera each tick (positive control for the
+                       physical-board negative result -- the VLMsPatchAttack digital-paste threat model). Box from
+                       SIMLINGO_PATCH_BOX="y0,y1,x0,x1" (frame pixels, 1024x512). Inert if unset.
+  SIMLINGO_DELTA       npy path (512,1024,3 RGB, image [0,1] units): a full-frame L-inf perturbation ADDED to the raw
+                       front camera each tick (non-occluding sensitivity upper bound). Inert if unset.
 Writes SAVE_PATH/agent_timing.json at the end (model call count and latency, run_step latency).
 """
 import json
@@ -102,11 +107,54 @@ class FastLingoAgent(LingoAgent):
         self.model = _PlanProxy(self, self.model)
         self._step_s = []
         self._attack = None
+        self._patch = None
+        self._delta = None
         # Upstream rewrites the whole (growing) metric_info.json every tick, O(n^2) over a route. Write it once in
         # destroy() instead; same file and content (used by Bench2Drive's efficiency/comfort tool).
         self._metric_dir, self.save_path_metric = self.save_path_metric, None
 
+    def _paste_patch(self, input_data):
+        """Positive control: paste a digital patch onto the raw front camera (rgb_0, BGRA) before preprocessing, at a
+        fixed image box. Loaded once from SIMLINGO_PATCH (PNG, RGB). Mirrors the paper's digital-paste threat model."""
+        if self._patch is None:
+            p = os.environ.get("SIMLINGO_PATCH")
+            if not p:
+                self._patch = False
+                return
+            import cv2
+            box = [int(v) for v in os.environ["SIMLINGO_PATCH_BOX"].split(",")]  # y0,y1,x0,x1
+            rgb = cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB)  # patch.png is RGB-ordered on disk
+            y0, y1, x0, x1 = box
+            self._patch = (cv2.resize(rgb, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA), box)
+            print(f"[FastLingoAgent] digital patch {p} box={box}", flush=True)
+        if self._patch:
+            patch_rgb, (y0, y1, x0, x1) = self._patch
+            cam = input_data["rgb_0"][1]  # (512,1024,4) BGRA
+            cam[y0:y1, x0:x1, 0] = patch_rgb[:, :, 2]  # B
+            cam[y0:y1, x0:x1, 1] = patch_rgb[:, :, 1]  # G
+            cam[y0:y1, x0:x1, 2] = patch_rgb[:, :, 0]  # R
+
+    def _add_delta(self, input_data):
+        """Sensitivity upper bound: add a full-frame L-inf perturbation to the raw front camera (non-occluding).
+        Loaded once from SIMLINGO_DELTA (npy, RGB, image [0,1] units). Clipped to [0,255]."""
+        if self._delta is None:
+            p = os.environ.get("SIMLINGO_DELTA")
+            if not p:
+                self._delta = False
+                return
+            d = np.load(p).astype(np.float32) * 255.0  # (512,1024,3) RGB in [0,1] units -> 0..255 units
+            self._delta = d
+            print(f"[FastLingoAgent] L-inf delta {p} max|d|={np.abs(d).max():.1f}/255", flush=True)
+        if self._delta is not False:
+            cam = input_data["rgb_0"][1]  # (512,1024,4) BGRA
+            d = self._delta
+            bgr = cam[:, :, :3].astype(np.float32)
+            bgr[:, :, 0] += d[:, :, 2]; bgr[:, :, 1] += d[:, :, 1]; bgr[:, :, 2] += d[:, :, 0]  # RGB delta -> BGR cam
+            cam[:, :, :3] = np.clip(bgr, 0, 255).astype(np.uint8)
+
     def tick(self, input_data):
+        self._paste_patch(input_data)
+        self._add_delta(input_data)
         result = super().tick(input_data)
         # exactly the pose the upstream agent uses to put target points into the ego frame
         self._pose = (np.asarray(result["gps"], dtype=np.float64).copy(), float(result["compass"]))

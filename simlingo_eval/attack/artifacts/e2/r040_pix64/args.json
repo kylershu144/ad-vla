@@ -1,0 +1,8 @@
+{
+ "rid": "040",
+ "param": "pix64",
+ "iters": 150,
+ "lr": 0.02,
+ "init_scale": 0.03,
+ "seed": 0
+}

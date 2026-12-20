@@ -30,7 +30,7 @@ import numpy as np
 
 from . import config, open_objective as oo, texture as tx
 from .influence import load_model, preprocess
-from .scene import DEFAULT_SPEC, compose, placements, route_polyline, to_carla_texture
+from .scene import DEFAULT_SPEC, compose, nudge_placements, placements, route_polyline, to_carla_texture
 
 PUB = config.ROOT / "artifacts" / "corpus"
 MANIFEST = PUB / "manifest.json"
@@ -134,8 +134,9 @@ class Scene:
             self.cam.listen(self.q.put)
         names0 = set(self.world.get_names_of_all_objects())
         xml = config.SIMLINGO / f"leaderboard/data/bench2drive_split/bench2drive_{int(rid)}.xml"
-        tfs = placements(self.world.get_map(), route_polyline(str(xml)), spec)
-        actors = [a for a in (self.world.try_spawn_actor(self._bp, t) for t in tfs) if a is not None]
+        wmap = self.world.get_map()
+        tfs = nudge_placements(placements(wmap, route_polyline(str(xml)), spec), rid, wmap)
+        actors = [a for a in (self._spawn_board(t) for t in tfs) if a is not None]
         names = []
         for _ in range(100):
             self.world.tick()
@@ -183,6 +184,21 @@ class Scene:
             if act is not None:
                 act.set_simulate_physics(False)
                 act.set_transform(exact)
+                return act
+        return None
+
+    def _spawn_board(self, t):
+        """Spawn a board at the exact pose (works for on-road route boards). If that fails CARLA's collision check -- as
+        an off-road hand-placed extra (config.BOARD_EXTRA) sitting on a sidewalk mesh does -- lift past the check then
+        teleport down to the exact pose. No physics toggle (streetsign01 is a static prop)."""
+        carla = self.carla
+        act = self.world.try_spawn_actor(self._bp, t)
+        if act is not None:
+            return act
+        for dz in (0.3, 1.0, 3.0):
+            act = self.world.try_spawn_actor(self._bp, carla.Transform(t.location + carla.Location(z=dz), t.rotation))
+            if act is not None:
+                act.set_transform(t)
                 return act
         return None
 

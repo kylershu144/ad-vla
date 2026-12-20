@@ -1,0 +1,19 @@
+{
+ "param": "pix128",
+ "rid": "040",
+ "dir": "accel",
+ "n_frames": 28,
+ "n_params": 49152,
+ "ds_ref_wt": 9.332639613645826,
+ "J_final": 0.7759,
+ "J_best": 0.7858,
+ "ds_adv_mean_final": 10.1552,
+ "frac_brake_final": 0.0,
+ "iter_s_median": 5.53,
+ "it50": 11,
+ "it90": 77,
+ "wall_s": 842.0,
+ "tex_min": 0.0,
+ "tex_max": 1.0,
+ "tex_rms_dev": 0.33710113167762756
+}

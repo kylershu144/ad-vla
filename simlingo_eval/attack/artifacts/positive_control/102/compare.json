@@ -1,0 +1,30 @@
+{
+ "clean": {
+  "name": "clean",
+  "status": "Failed - Agent timed out",
+  "score_composed": 29.28,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "collisions_vehicle": 1,
+   "min_speed_infractions": 8,
+   "route_timeout": 1
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 10.642476014676351,
+  "route_ticks": 2256,
+  "n_ticks_below_0.5mps": 2133
+ },
+ "patch": {
+  "name": "patch",
+  "status": "Completed",
+  "score_composed": 100.0,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "min_speed_infractions": 15
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 11.750193817488082,
+  "route_ticks": 2072,
+  "n_ticks_below_0.5mps": 1874
+ }
+}
