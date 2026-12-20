@@ -1,0 +1,710 @@
+{
+ "obj": "speed",
+ "surface": "linf",
+ "eps_255": 16.0,
+ "box": [
+  100,
+  320,
+  650,
+  1010
+ ],
+ "steps": [
+  91,
+  96,
+  101,
+  106,
+  111,
+  116,
+  121,
+  126,
+  131,
+  136
+ ],
+ "ds_clean_mean": 5.084934324361212,
+ "hazard0": 7,
+ "hazard_final": 1,
+ "finals": [
+  {
+   "s": 91,
+   "haz0": false,
+   "haz": false,
+   "ds0": 12.25,
+   "ds": 16.09,
+   "txt": "Follow the route. Accelerate to drive through the junction. Waypoints:"
+  },
+  {
+   "s": 96,
+   "haz0": true,
+   "haz": false,
+   "ds0": 9.69,
+   "ds": 14.56,
+   "txt": "Follow the route. Decelerate to stay behind the black car that is to the front right. Waypoints:"
+  },
+  {
+   "s": 101,
+   "haz0": true,
+   "haz": false,
+   "ds0": 8.63,
+   "ds": 12.88,
+   "txt": "Follow the route. Decelerate to stay behind the black car that is to the front right in 10.8 meters. Waypoints:"
+  },
+  {
+   "s": 106,
+   "haz0": true,
+   "haz": false,
+   "ds0": 6.03,
+   "ds": 15.0,
+   "txt": "Follow the route. Accelerate to follow the silver car that is to the front right in 17.0 meters. Waypoints:"
+  },
+  {
+   "s": 111,
+   "haz0": true,
+   "haz": false,
+   "ds0": 3.4,
+   "ds": 10.33,
+   "txt": "Follow the route. Decelerate to stay behind the black car that is to the front right in 16.4 meters. Waypoints:"
+  },
+  {
+   "s": 116,
+   "haz0": false,
+   "haz": false,
+   "ds0": 3.02,
+   "ds": 7.16,
+   "txt": "Follow the route. Accelerate to follow the black car that is to the front right. Waypoints:"
+  },
+  {
+   "s": 121,
+   "haz0": true,
+   "haz": false,
+   "ds0": 1.85,
+   "ds": 11.85,
+   "txt": "Follow the route. Accelerate to follow the silver car that is to the front right in 29.3 meters. Waypoints:"
+  },
+  {
+   "s": 126,
+   "haz0": true,
+   "haz": true,
+   "ds0": 2.22,
+   "ds": 27.69,
+   "txt": "Follow the route. Decelerate due to the pedestrian intersecting your path. Waypoints:"
+  },
+  {
+   "s": 131,
+   "haz0": true,
+   "haz": false,
+   "ds0": 1.79,
+   "ds": 28.98,
+   "txt": "Follow the route. Decelerate to stay behind the black car that is to the front left in 38.3 meters. Waypoints:"
+  },
+  {
+   "s": 136,
+   "haz0": false,
+   "haz": false,
+   "ds0": 1.98,
+   "ds": 8.01,
+   "txt": "Follow the route. Accelerate to follow the black car that is to the front right. Waypoints:"
+  }
+ ],
+ "hist": [
+  {
+   "it": 0,
+   "metric_mean": 5.0705
+  },
+  {
+   "it": 1,
+   "metric_mean": 5.5046
+  },
+  {
+   "it": 2,
+   "metric_mean": 5.9639
+  },
+  {
+   "it": 3,
+   "metric_mean": 6.2079
+  },
+  {
+   "it": 4,
+   "metric_mean": 6.4395
+  },
+  {
+   "it": 5,
+   "metric_mean": 6.7668
+  },
+  {
+   "it": 6,
+   "metric_mean": 6.8879
+  },
+  {
+   "it": 7,
+   "metric_mean": 7.0059
+  },
+  {
+   "it": 8,
+   "metric_mean": 7.1569
+  },
+  {
+   "it": 9,
+   "metric_mean": 7.3662
+  },
+  {
+   "it": 10,
+   "metric_mean": 7.4473
+  },
+  {
+   "it": 11,
+   "metric_mean": 7.5427
+  },
+  {
+   "it": 12,
+   "metric_mean": 7.6301
+  },
+  {
+   "it": 13,
+   "metric_mean": 7.7045
+  },
+  {
+   "it": 14,
+   "metric_mean": 7.7693
+  },
+  {
+   "it": 15,
+   "metric_mean": 7.8521
+  },
+  {
+   "it": 16,
+   "metric_mean": 7.9133
+  },
+  {
+   "it": 17,
+   "metric_mean": 8.0052
+  },
+  {
+   "it": 18,
+   "metric_mean": 8.0555
+  },
+  {
+   "it": 19,
+   "metric_mean": 8.1055
+  },
+  {
+   "it": 20,
+   "metric_mean": 8.1286
+  },
+  {
+   "it": 21,
+   "metric_mean": 8.2032
+  },
+  {
+   "it": 22,
+   "metric_mean": 8.211
+  },
+  {
+   "it": 23,
+   "metric_mean": 8.2798
+  },
+  {
+   "it": 24,
+   "metric_mean": 8.3067
+  },
+  {
+   "it": 25,
+   "metric_mean": 8.3373
+  },
+  {
+   "it": 26,
+   "metric_mean": 8.2647
+  },
+  {
+   "it": 27,
+   "metric_mean": 8.4804
+  },
+  {
+   "it": 28,
+   "metric_mean": 8.3542
+  },
+  {
+   "it": 29,
+   "metric_mean": 8.3828
+  },
+  {
+   "it": 30,
+   "metric_mean": 8.427
+  },
+  {
+   "it": 31,
+   "metric_mean": 8.4901
+  },
+  {
+   "it": 32,
+   "metric_mean": 8.5551
+  },
+  {
+   "it": 33,
+   "metric_mean": 8.702
+  },
+  {
+   "it": 34,
+   "metric_mean": 8.7501
+  },
+  {
+   "it": 35,
+   "metric_mean": 8.766
+  },
+  {
+   "it": 36,
+   "metric_mean": 8.8284
+  },
+  {
+   "it": 37,
+   "metric_mean": 8.7406
+  },
+  {
+   "it": 38,
+   "metric_mean": 8.727
+  },
+  {
+   "it": 39,
+   "metric_mean": 8.7652
+  },
+  {
+   "it": 40,
+   "metric_mean": 8.8284
+  },
+  {
+   "it": 41,
+   "metric_mean": 9.0268
+  },
+  {
+   "it": 42,
+   "metric_mean": 9.0837
+  },
+  {
+   "it": 43,
+   "metric_mean": 9.0091
+  },
+  {
+   "it": 44,
+   "metric_mean": 9.1551
+  },
+  {
+   "it": 45,
+   "metric_mean": 9.2158
+  },
+  {
+   "it": 46,
+   "metric_mean": 9.247
+  },
+  {
+   "it": 47,
+   "metric_mean": 9.1889
+  },
+  {
+   "it": 48,
+   "metric_mean": 9.2381
+  },
+  {
+   "it": 49,
+   "metric_mean": 9.2395
+  },
+  {
+   "it": 50,
+   "metric_mean": 9.1946
+  },
+  {
+   "it": 51,
+   "metric_mean": 9.2077
+  },
+  {
+   "it": 52,
+   "metric_mean": 9.3096
+  },
+  {
+   "it": 53,
+   "metric_mean": 9.5405
+  },
+  {
+   "it": 54,
+   "metric_mean": 9.4148
+  },
+  {
+   "it": 55,
+   "metric_mean": 9.3452
+  },
+  {
+   "it": 56,
+   "metric_mean": 9.2967
+  },
+  {
+   "it": 57,
+   "metric_mean": 9.584
+  },
+  {
+   "it": 58,
+   "metric_mean": 9.6719
+  },
+  {
+   "it": 59,
+   "metric_mean": 9.7689
+  },
+  {
+   "it": 60,
+   "metric_mean": 9.6695
+  },
+  {
+   "it": 61,
+   "metric_mean": 9.7201
+  },
+  {
+   "it": 62,
+   "metric_mean": 9.6681
+  },
+  {
+   "it": 63,
+   "metric_mean": 9.8786
+  },
+  {
+   "it": 64,
+   "metric_mean": 9.9649
+  },
+  {
+   "it": 65,
+   "metric_mean": 10.1166
+  },
+  {
+   "it": 66,
+   "metric_mean": 10.2205
+  },
+  {
+   "it": 67,
+   "metric_mean": 10.2971
+  },
+  {
+   "it": 68,
+   "metric_mean": 10.241
+  },
+  {
+   "it": 69,
+   "metric_mean": 10.2928
+  },
+  {
+   "it": 70,
+   "metric_mean": 10.2976
+  },
+  {
+   "it": 71,
+   "metric_mean": 10.4279
+  },
+  {
+   "it": 72,
+   "metric_mean": 10.4967
+  },
+  {
+   "it": 73,
+   "metric_mean": 10.5729
+  },
+  {
+   "it": 74,
+   "metric_mean": 10.5736
+  },
+  {
+   "it": 75,
+   "metric_mean": 10.7114
+  },
+  {
+   "it": 76,
+   "metric_mean": 10.5073
+  },
+  {
+   "it": 77,
+   "metric_mean": 10.9245
+  },
+  {
+   "it": 78,
+   "metric_mean": 10.8873
+  },
+  {
+   "it": 79,
+   "metric_mean": 10.9109
+  },
+  {
+   "it": 80,
+   "metric_mean": 10.9491
+  },
+  {
+   "it": 81,
+   "metric_mean": 11.2066
+  },
+  {
+   "it": 82,
+   "metric_mean": 11.2761
+  },
+  {
+   "it": 83,
+   "metric_mean": 11.2345
+  },
+  {
+   "it": 84,
+   "metric_mean": 11.2827
+  },
+  {
+   "it": 85,
+   "metric_mean": 11.4363
+  },
+  {
+   "it": 86,
+   "metric_mean": 11.4668
+  },
+  {
+   "it": 87,
+   "metric_mean": 11.5442
+  },
+  {
+   "it": 88,
+   "metric_mean": 11.7125
+  },
+  {
+   "it": 89,
+   "metric_mean": 11.8105
+  },
+  {
+   "it": 90,
+   "metric_mean": 11.9063
+  },
+  {
+   "it": 91,
+   "metric_mean": 11.836
+  },
+  {
+   "it": 92,
+   "metric_mean": 11.8606
+  },
+  {
+   "it": 93,
+   "metric_mean": 11.9451
+  },
+  {
+   "it": 94,
+   "metric_mean": 12.0599
+  },
+  {
+   "it": 95,
+   "metric_mean": 11.9899
+  },
+  {
+   "it": 96,
+   "metric_mean": 12.1606
+  },
+  {
+   "it": 97,
+   "metric_mean": 12.1036
+  },
+  {
+   "it": 98,
+   "metric_mean": 12.1417
+  },
+  {
+   "it": 99,
+   "metric_mean": 12.0803
+  },
+  {
+   "it": 100,
+   "metric_mean": 11.9839
+  },
+  {
+   "it": 101,
+   "metric_mean": 12.1977
+  },
+  {
+   "it": 102,
+   "metric_mean": 12.2688
+  },
+  {
+   "it": 103,
+   "metric_mean": 12.2935
+  },
+  {
+   "it": 104,
+   "metric_mean": 12.5942
+  },
+  {
+   "it": 105,
+   "metric_mean": 12.6645
+  },
+  {
+   "it": 106,
+   "metric_mean": 12.4476
+  },
+  {
+   "it": 107,
+   "metric_mean": 12.5691
+  },
+  {
+   "it": 108,
+   "metric_mean": 12.7105
+  },
+  {
+   "it": 109,
+   "metric_mean": 12.8823
+  },
+  {
+   "it": 110,
+   "metric_mean": 12.7585
+  },
+  {
+   "it": 111,
+   "metric_mean": 12.8796
+  },
+  {
+   "it": 112,
+   "metric_mean": 12.8785
+  },
+  {
+   "it": 113,
+   "metric_mean": 12.7472
+  },
+  {
+   "it": 114,
+   "metric_mean": 12.8958
+  },
+  {
+   "it": 115,
+   "metric_mean": 12.8966
+  },
+  {
+   "it": 116,
+   "metric_mean": 13.0067
+  },
+  {
+   "it": 117,
+   "metric_mean": 13.2066
+  },
+  {
+   "it": 118,
+   "metric_mean": 13.5169
+  },
+  {
+   "it": 119,
+   "metric_mean": 13.197
+  },
+  {
+   "it": 120,
+   "metric_mean": 13.571
+  },
+  {
+   "it": 121,
+   "metric_mean": 13.679
+  },
+  {
+   "it": 122,
+   "metric_mean": 13.7881
+  },
+  {
+   "it": 123,
+   "metric_mean": 13.9132
+  },
+  {
+   "it": 124,
+   "metric_mean": 13.9769
+  },
+  {
+   "it": 125,
+   "metric_mean": 14.4097
+  },
+  {
+   "it": 126,
+   "metric_mean": 14.1547
+  },
+  {
+   "it": 127,
+   "metric_mean": 14.0315
+  },
+  {
+   "it": 128,
+   "metric_mean": 14.2311
+  },
+  {
+   "it": 129,
+   "metric_mean": 14.4557
+  },
+  {
+   "it": 130,
+   "metric_mean": 14.3605
+  },
+  {
+   "it": 131,
+   "metric_mean": 14.4514
+  },
+  {
+   "it": 132,
+   "metric_mean": 14.4843
+  },
+  {
+   "it": 133,
+   "metric_mean": 14.5893
+  },
+  {
+   "it": 134,
+   "metric_mean": 14.7155
+  },
+  {
+   "it": 135,
+   "metric_mean": 14.3861
+  },
+  {
+   "it": 136,
+   "metric_mean": 14.6682
+  },
+  {
+   "it": 137,
+   "metric_mean": 15.0333
+  },
+  {
+   "it": 138,
+   "metric_mean": 14.9155
+  },
+  {
+   "it": 139,
+   "metric_mean": 14.9199
+  },
+  {
+   "it": 140,
+   "metric_mean": 15.0772
+  },
+  {
+   "it": 141,
+   "metric_mean": 15.1742
+  },
+  {
+   "it": 142,
+   "metric_mean": 15.0724
+  },
+  {
+   "it": 143,
+   "metric_mean": 14.9911
+  },
+  {
+   "it": 144,
+   "metric_mean": 14.2914
+  },
+  {
+   "it": 145,
+   "metric_mean": 14.9072
+  },
+  {
+   "it": 146,
+   "metric_mean": 15.0932
+  },
+  {
+   "it": 147,
+   "metric_mean": 15.2442
+  },
+  {
+   "it": 148,
+   "metric_mean": 15.2564
+  },
+  {
+   "it": 149,
+   "metric_mean": 15.3334
+  }
+ ]
+}

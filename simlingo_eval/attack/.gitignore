@@ -6,3 +6,8 @@ artifacts/method2_cl/*/viz/
 artifacts/method2_cl/*/res/
 artifacts/method2_cl/*/out/
 artifacts/method2_cl/*/err/
+# Positive-control closed-loop rollout dumps (regenerable; keep result JSON/PNG/npy, not raw frames)
+artifacts/positive_control/**/cl/
+artifacts/positive_control/**/cl_linf/
+artifacts/positive_control/**/cl_linf_speed/
+artifacts/positive_control/**/clean/

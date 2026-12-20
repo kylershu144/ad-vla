@@ -34,6 +34,7 @@ def run(args):
     out = dense_dir(args.rid); out.mkdir(parents=True, exist_ok=True)
     mi, dumps, cands = C._candidates(args.rid)
     cands = sorted(cands, key=lambda c: c["step"])
+    cands = [c for c in cands if args.step_lo <= c["step"] <= args.step_hi]  # restrict to the decision window
     spec = M.scene_spec()
     T = [(k, to_carla_texture(compose(p, spec))) for k, p in calib2.shots().items()]
     # face area (max possible board px) for a coverage proxy
@@ -74,6 +75,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rid", default="113")
     ap.add_argument("--rid-town", default="Town12")
+    ap.add_argument("--step-lo", type=int, default=0)
+    ap.add_argument("--step-hi", type=int, default=10 ** 9)
     run(ap.parse_args())
 
 

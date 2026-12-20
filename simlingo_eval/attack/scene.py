@@ -233,9 +233,14 @@ def nudge_placements(tfs, rid, world_map=None):
     (within `tol` m) and shift it by `offset` (world x,y,z) and/or turn it by `yaw` degrees. Matching by location,
     not list index, is stable if the shift later changes which boards pass the on-road / occlusion checks."""
     rules = getattr(config, "BOARD_NUDGE", {}).get(str(rid)) or getattr(config, "BOARD_NUDGE", {}).get(rid)
-    if not rules:
-        return tfs
-    for rule in rules:
+    # Routes that use ONLY their hand-placed BOARD_EXTRA board(s): drop the auto-placement entirely.
+    try:
+        rid3 = f"{int(rid):03d}"
+    except (TypeError, ValueError):
+        rid3 = str(rid)
+    if rid3 in getattr(config, "EXTRA_ONLY_ROUTES", set()) or str(rid) in getattr(config, "EXTRA_ONLY_ROUTES", set()):
+        tfs = []
+    for rule in (rules or []):
         nx, ny = rule["near"]
         tol = rule.get("tol", 1.0)
         best, bd = None, tol

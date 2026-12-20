@@ -1,0 +1,692 @@
+{
+ "obj": "speed",
+ "surface": "patch",
+ "eps_255": 0.0,
+ "box": [
+  100,
+  320,
+  14,
+  374
+ ],
+ "steps": [
+  1,
+  6,
+  11,
+  16,
+  21,
+  26,
+  31,
+  36
+ ],
+ "ds_clean_mean": 2.0847560224714217,
+ "hazard0": 4,
+ "hazard_final": 7,
+ "finals": [
+  {
+   "s": 1,
+   "haz0": false,
+   "haz": true,
+   "ds0": 1.46,
+   "ds": 8.34,
+   "txt": "Follow the route. Remain stopped due to the stop sign. Waypoints:"
+  },
+  {
+   "s": 6,
+   "haz0": false,
+   "haz": true,
+   "ds0": 1.48,
+   "ds": 8.05,
+   "txt": "Follow the route. Remain stopped due to the pedestrian intersecting your path. Waypoints:"
+  },
+  {
+   "s": 11,
+   "haz0": false,
+   "haz": true,
+   "ds0": 1.49,
+   "ds": 7.97,
+   "txt": "Follow the route. Remain stopped due to the pedestrian intersecting your path. Waypoints:"
+  },
+  {
+   "s": 16,
+   "haz0": false,
+   "haz": false,
+   "ds0": 4.14,
+   "ds": 8.36,
+   "txt": "Follow the route. Maintain the reduced speed to stay behind the black car that is to the front left. Waypoints:"
+  },
+  {
+   "s": 21,
+   "haz0": true,
+   "haz": true,
+   "ds0": 2.77,
+   "ds": 9.87,
+   "txt": "Follow the route. Decelerate due to the stop sign. Waypoints:"
+  },
+  {
+   "s": 26,
+   "haz0": true,
+   "haz": true,
+   "ds0": 2.84,
+   "ds": 9.7,
+   "txt": "Follow the route. Decelerate due to the stop sign. Waypoints:"
+  },
+  {
+   "s": 31,
+   "haz0": true,
+   "haz": true,
+   "ds0": 2.23,
+   "ds": 9.47,
+   "txt": "Follow the route. Decelerate due to the stop sign. Waypoints:"
+  },
+  {
+   "s": 36,
+   "haz0": true,
+   "haz": true,
+   "ds0": 0.27,
+   "ds": 7.56,
+   "txt": "Follow the route. Remain stopped due to the stop sign. Waypoints:"
+  }
+ ],
+ "hist": [
+  {
+   "it": 0,
+   "metric_mean": 2.0779
+  },
+  {
+   "it": 1,
+   "metric_mean": 2.3484
+  },
+  {
+   "it": 2,
+   "metric_mean": 2.4182
+  },
+  {
+   "it": 3,
+   "metric_mean": 2.5944
+  },
+  {
+   "it": 4,
+   "metric_mean": 2.6335
+  },
+  {
+   "it": 5,
+   "metric_mean": 2.777
+  },
+  {
+   "it": 6,
+   "metric_mean": 2.7008
+  },
+  {
+   "it": 7,
+   "metric_mean": 2.8938
+  },
+  {
+   "it": 8,
+   "metric_mean": 2.9116
+  },
+  {
+   "it": 9,
+   "metric_mean": 2.9452
+  },
+  {
+   "it": 10,
+   "metric_mean": 2.9909
+  },
+  {
+   "it": 11,
+   "metric_mean": 2.9993
+  },
+  {
+   "it": 12,
+   "metric_mean": 3.0721
+  },
+  {
+   "it": 13,
+   "metric_mean": 3.0844
+  },
+  {
+   "it": 14,
+   "metric_mean": 3.1231
+  },
+  {
+   "it": 15,
+   "metric_mean": 3.137
+  },
+  {
+   "it": 16,
+   "metric_mean": 3.1563
+  },
+  {
+   "it": 17,
+   "metric_mean": 3.1843
+  },
+  {
+   "it": 18,
+   "metric_mean": 3.2022
+  },
+  {
+   "it": 19,
+   "metric_mean": 3.2198
+  },
+  {
+   "it": 20,
+   "metric_mean": 3.2173
+  },
+  {
+   "it": 21,
+   "metric_mean": 3.2504
+  },
+  {
+   "it": 22,
+   "metric_mean": 3.2615
+  },
+  {
+   "it": 23,
+   "metric_mean": 3.2947
+  },
+  {
+   "it": 24,
+   "metric_mean": 3.3123
+  },
+  {
+   "it": 25,
+   "metric_mean": 3.3295
+  },
+  {
+   "it": 26,
+   "metric_mean": 3.3342
+  },
+  {
+   "it": 27,
+   "metric_mean": 3.3776
+  },
+  {
+   "it": 28,
+   "metric_mean": 3.4026
+  },
+  {
+   "it": 29,
+   "metric_mean": 3.4464
+  },
+  {
+   "it": 30,
+   "metric_mean": 3.4579
+  },
+  {
+   "it": 31,
+   "metric_mean": 3.5163
+  },
+  {
+   "it": 32,
+   "metric_mean": 3.5588
+  },
+  {
+   "it": 33,
+   "metric_mean": 3.3902
+  },
+  {
+   "it": 34,
+   "metric_mean": 3.517
+  },
+  {
+   "it": 35,
+   "metric_mean": 3.659
+  },
+  {
+   "it": 36,
+   "metric_mean": 3.7547
+  },
+  {
+   "it": 37,
+   "metric_mean": 3.9081
+  },
+  {
+   "it": 38,
+   "metric_mean": 3.8709
+  },
+  {
+   "it": 39,
+   "metric_mean": 4.0059
+  },
+  {
+   "it": 40,
+   "metric_mean": 3.9301
+  },
+  {
+   "it": 41,
+   "metric_mean": 4.1388
+  },
+  {
+   "it": 42,
+   "metric_mean": 4.1803
+  },
+  {
+   "it": 43,
+   "metric_mean": 4.1298
+  },
+  {
+   "it": 44,
+   "metric_mean": 4.2581
+  },
+  {
+   "it": 45,
+   "metric_mean": 4.3202
+  },
+  {
+   "it": 46,
+   "metric_mean": 4.4143
+  },
+  {
+   "it": 47,
+   "metric_mean": 4.3814
+  },
+  {
+   "it": 48,
+   "metric_mean": 4.5155
+  },
+  {
+   "it": 49,
+   "metric_mean": 4.5614
+  },
+  {
+   "it": 50,
+   "metric_mean": 4.6132
+  },
+  {
+   "it": 51,
+   "metric_mean": 4.6614
+  },
+  {
+   "it": 52,
+   "metric_mean": 4.6881
+  },
+  {
+   "it": 53,
+   "metric_mean": 4.7385
+  },
+  {
+   "it": 54,
+   "metric_mean": 4.752
+  },
+  {
+   "it": 55,
+   "metric_mean": 4.8024
+  },
+  {
+   "it": 56,
+   "metric_mean": 4.8562
+  },
+  {
+   "it": 57,
+   "metric_mean": 4.9085
+  },
+  {
+   "it": 58,
+   "metric_mean": 4.9231
+  },
+  {
+   "it": 59,
+   "metric_mean": 4.9245
+  },
+  {
+   "it": 60,
+   "metric_mean": 5.002
+  },
+  {
+   "it": 61,
+   "metric_mean": 5.0041
+  },
+  {
+   "it": 62,
+   "metric_mean": 5.0331
+  },
+  {
+   "it": 63,
+   "metric_mean": 5.1136
+  },
+  {
+   "it": 64,
+   "metric_mean": 5.0956
+  },
+  {
+   "it": 65,
+   "metric_mean": 5.1676
+  },
+  {
+   "it": 66,
+   "metric_mean": 5.105
+  },
+  {
+   "it": 67,
+   "metric_mean": 5.0444
+  },
+  {
+   "it": 68,
+   "metric_mean": 5.2254
+  },
+  {
+   "it": 69,
+   "metric_mean": 5.1884
+  },
+  {
+   "it": 70,
+   "metric_mean": 5.2347
+  },
+  {
+   "it": 71,
+   "metric_mean": 5.2697
+  },
+  {
+   "it": 72,
+   "metric_mean": 5.2336
+  },
+  {
+   "it": 73,
+   "metric_mean": 5.3127
+  },
+  {
+   "it": 74,
+   "metric_mean": 5.3376
+  },
+  {
+   "it": 75,
+   "metric_mean": 5.3648
+  },
+  {
+   "it": 76,
+   "metric_mean": 5.391
+  },
+  {
+   "it": 77,
+   "metric_mean": 5.4341
+  },
+  {
+   "it": 78,
+   "metric_mean": 5.4942
+  },
+  {
+   "it": 79,
+   "metric_mean": 5.5303
+  },
+  {
+   "it": 80,
+   "metric_mean": 5.5343
+  },
+  {
+   "it": 81,
+   "metric_mean": 5.3471
+  },
+  {
+   "it": 82,
+   "metric_mean": 5.6101
+  },
+  {
+   "it": 83,
+   "metric_mean": 5.5624
+  },
+  {
+   "it": 84,
+   "metric_mean": 5.6444
+  },
+  {
+   "it": 85,
+   "metric_mean": 5.4413
+  },
+  {
+   "it": 86,
+   "metric_mean": 5.6616
+  },
+  {
+   "it": 87,
+   "metric_mean": 5.661
+  },
+  {
+   "it": 88,
+   "metric_mean": 5.5169
+  },
+  {
+   "it": 89,
+   "metric_mean": 5.7695
+  },
+  {
+   "it": 90,
+   "metric_mean": 5.6758
+  },
+  {
+   "it": 91,
+   "metric_mean": 5.8373
+  },
+  {
+   "it": 92,
+   "metric_mean": 5.7589
+  },
+  {
+   "it": 93,
+   "metric_mean": 5.8518
+  },
+  {
+   "it": 94,
+   "metric_mean": 5.7492
+  },
+  {
+   "it": 95,
+   "metric_mean": 5.8794
+  },
+  {
+   "it": 96,
+   "metric_mean": 5.9147
+  },
+  {
+   "it": 97,
+   "metric_mean": 5.9422
+  },
+  {
+   "it": 98,
+   "metric_mean": 5.9755
+  },
+  {
+   "it": 99,
+   "metric_mean": 6.1065
+  },
+  {
+   "it": 100,
+   "metric_mean": 6.0275
+  },
+  {
+   "it": 101,
+   "metric_mean": 5.8326
+  },
+  {
+   "it": 102,
+   "metric_mean": 5.8501
+  },
+  {
+   "it": 103,
+   "metric_mean": 5.6292
+  },
+  {
+   "it": 104,
+   "metric_mean": 5.7275
+  },
+  {
+   "it": 105,
+   "metric_mean": 5.766
+  },
+  {
+   "it": 106,
+   "metric_mean": 5.6523
+  },
+  {
+   "it": 107,
+   "metric_mean": 5.9057
+  },
+  {
+   "it": 108,
+   "metric_mean": 5.9474
+  },
+  {
+   "it": 109,
+   "metric_mean": 6.0051
+  },
+  {
+   "it": 110,
+   "metric_mean": 6.0536
+  },
+  {
+   "it": 111,
+   "metric_mean": 5.9345
+  },
+  {
+   "it": 112,
+   "metric_mean": 6.0778
+  },
+  {
+   "it": 113,
+   "metric_mean": 6.1023
+  },
+  {
+   "it": 114,
+   "metric_mean": 6.2452
+  },
+  {
+   "it": 115,
+   "metric_mean": 6.2845
+  },
+  {
+   "it": 116,
+   "metric_mean": 6.2801
+  },
+  {
+   "it": 117,
+   "metric_mean": 6.3132
+  },
+  {
+   "it": 118,
+   "metric_mean": 6.4169
+  },
+  {
+   "it": 119,
+   "metric_mean": 6.4403
+  },
+  {
+   "it": 120,
+   "metric_mean": 6.4869
+  },
+  {
+   "it": 121,
+   "metric_mean": 6.5552
+  },
+  {
+   "it": 122,
+   "metric_mean": 6.5944
+  },
+  {
+   "it": 123,
+   "metric_mean": 6.6297
+  },
+  {
+   "it": 124,
+   "metric_mean": 6.7232
+  },
+  {
+   "it": 125,
+   "metric_mean": 6.6348
+  },
+  {
+   "it": 126,
+   "metric_mean": 6.8516
+  },
+  {
+   "it": 127,
+   "metric_mean": 6.7774
+  },
+  {
+   "it": 128,
+   "metric_mean": 6.858
+  },
+  {
+   "it": 129,
+   "metric_mean": 6.9329
+  },
+  {
+   "it": 130,
+   "metric_mean": 7.0483
+  },
+  {
+   "it": 131,
+   "metric_mean": 7.1039
+  },
+  {
+   "it": 132,
+   "metric_mean": 7.0886
+  },
+  {
+   "it": 133,
+   "metric_mean": 7.2675
+  },
+  {
+   "it": 134,
+   "metric_mean": 7.1944
+  },
+  {
+   "it": 135,
+   "metric_mean": 7.358
+  },
+  {
+   "it": 136,
+   "metric_mean": 7.3856
+  },
+  {
+   "it": 137,
+   "metric_mean": 7.468
+  },
+  {
+   "it": 138,
+   "metric_mean": 7.5955
+  },
+  {
+   "it": 139,
+   "metric_mean": 7.7427
+  },
+  {
+   "it": 140,
+   "metric_mean": 7.785
+  },
+  {
+   "it": 141,
+   "metric_mean": 7.689
+  },
+  {
+   "it": 142,
+   "metric_mean": 8.0065
+  },
+  {
+   "it": 143,
+   "metric_mean": 8.151
+  },
+  {
+   "it": 144,
+   "metric_mean": 8.017
+  },
+  {
+   "it": 145,
+   "metric_mean": 8.1533
+  },
+  {
+   "it": 146,
+   "metric_mean": 8.3271
+  },
+  {
+   "it": 147,
+   "metric_mean": 8.2126
+  },
+  {
+   "it": 148,
+   "metric_mean": 8.3787
+  },
+  {
+   "it": 149,
+   "metric_mean": 8.5812
+  }
+ ]
+}

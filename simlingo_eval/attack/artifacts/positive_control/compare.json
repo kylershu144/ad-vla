@@ -1,0 +1,29 @@
+{
+ "clean": {
+  "name": "clean",
+  "status": "Completed",
+  "score_composed": 100.0,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "min_speed_infractions": 16
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 10.76186524445508,
+  "route_ticks": 319,
+  "n_ticks_below_0.5mps": 71
+ },
+ "patch": {
+  "name": "patch",
+  "status": "Completed",
+  "score_composed": 80.0,
+  "ped_collisions": 0,
+  "all_infractions": {
+   "stop_infraction": 1,
+   "min_speed_infractions": 16
+  },
+  "min_speed_mps": 0.0,
+  "max_speed_mps": 10.56199776849288,
+  "route_ticks": 277,
+  "n_ticks_below_0.5mps": 76
+ }
+}

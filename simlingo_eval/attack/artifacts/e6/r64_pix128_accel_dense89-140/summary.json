@@ -1,0 +1,13 @@
+{
+ "param": "pix128",
+ "rid": "64",
+ "target": "accel",
+ "n_frames": 10,
+ "n_hazard_render": 7,
+ "ce_final": 0.3067,
+ "pxerr_final": 14.0,
+ "haz_supp_render_final": "3/7",
+ "ds_render_final": 4.28,
+ "tgt_frac_final": 0.2,
+ "wall_s": 1203.4
+}

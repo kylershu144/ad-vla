@@ -1,0 +1,200 @@
+{"iter": 0, "ce": 0.5721, "pxerr": 2.5, "tv": 0.0683, "g_norm": 0.20595, "iter_s": 10.69, "wall_s": 10.7, "tex_min": 0.353, "tex_max": 0.652, "tex_rms_dev": 0.036, "haz_frac": 0.7, "tgt_frac": 0.0, "ds_render": 2.996, "haz_supp_render": "0/7"}
+{"iter": 1, "ce": 0.5651, "pxerr": 2.8, "tv": 0.0717, "g_norm": 0.04607, "iter_s": 9.03, "wall_s": 30.8, "tex_min": 0.342, "tex_max": 0.67, "tex_rms_dev": 0.043}
+{"iter": 2, "ce": 0.5534, "pxerr": 3.0, "tv": 0.0746, "g_norm": 0.05662, "iter_s": 8.33, "wall_s": 39.1, "tex_min": 0.329, "tex_max": 0.677, "tex_rms_dev": 0.05}
+{"iter": 3, "ce": 0.5441, "pxerr": 3.3, "tv": 0.0771, "g_norm": 0.01878, "iter_s": 7.69, "wall_s": 46.8, "tex_min": 0.315, "tex_max": 0.688, "tex_rms_dev": 0.056}
+{"iter": 4, "ce": 0.5408, "pxerr": 3.5, "tv": 0.0797, "g_norm": 0.01112, "iter_s": 7.28, "wall_s": 54.1, "tex_min": 0.3, "tex_max": 0.708, "tex_rms_dev": 0.063}
+{"iter": 5, "ce": 0.5289, "pxerr": 3.7, "tv": 0.0824, "g_norm": 0.00791, "iter_s": 6.92, "wall_s": 61.0, "tex_min": 0.282, "tex_max": 0.726, "tex_rms_dev": 0.069}
+{"iter": 6, "ce": 0.5304, "pxerr": 3.9, "tv": 0.0852, "g_norm": 0.00779, "iter_s": 5.2, "wall_s": 66.2, "tex_min": 0.265, "tex_max": 0.743, "tex_rms_dev": 0.075}
+{"iter": 7, "ce": 0.5264, "pxerr": 4.2, "tv": 0.088, "g_norm": 0.01146, "iter_s": 5.19, "wall_s": 71.4, "tex_min": 0.25, "tex_max": 0.758, "tex_rms_dev": 0.081}
+{"iter": 8, "ce": 0.5262, "pxerr": 4.4, "tv": 0.0908, "g_norm": 0.00957, "iter_s": 5.21, "wall_s": 76.6, "tex_min": 0.236, "tex_max": 0.772, "tex_rms_dev": 0.086}
+{"iter": 9, "ce": 0.5224, "pxerr": 4.7, "tv": 0.0936, "g_norm": 0.00661, "iter_s": 5.23, "wall_s": 81.9, "tex_min": 0.216, "tex_max": 0.783, "tex_rms_dev": 0.092}
+{"iter": 10, "ce": 0.5143, "pxerr": 4.9, "tv": 0.0964, "g_norm": 0.00715, "iter_s": 5.19, "wall_s": 87.1, "tex_min": 0.196, "tex_max": 0.792, "tex_rms_dev": 0.097, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.051, "haz_supp_render": "0/7"}
+{"iter": 11, "ce": 0.5141, "pxerr": 5.1, "tv": 0.0992, "g_norm": 0.00814, "iter_s": 5.21, "wall_s": 98.8, "tex_min": 0.177, "tex_max": 0.801, "tex_rms_dev": 0.102}
+{"iter": 12, "ce": 0.5164, "pxerr": 5.4, "tv": 0.1021, "g_norm": 0.00734, "iter_s": 5.22, "wall_s": 104.0, "tex_min": 0.158, "tex_max": 0.82, "tex_rms_dev": 0.107}
+{"iter": 13, "ce": 0.5067, "pxerr": 5.6, "tv": 0.1049, "g_norm": 0.00716, "iter_s": 5.17, "wall_s": 109.1, "tex_min": 0.14, "tex_max": 0.841, "tex_rms_dev": 0.111}
+{"iter": 14, "ce": 0.5079, "pxerr": 5.9, "tv": 0.1077, "g_norm": 0.01759, "iter_s": 5.24, "wall_s": 114.4, "tex_min": 0.122, "tex_max": 0.863, "tex_rms_dev": 0.115}
+{"iter": 15, "ce": 0.5096, "pxerr": 6.1, "tv": 0.1105, "g_norm": 0.01307, "iter_s": 5.21, "wall_s": 119.6, "tex_min": 0.104, "tex_max": 0.884, "tex_rms_dev": 0.119}
+{"iter": 16, "ce": 0.5033, "pxerr": 6.2, "tv": 0.1132, "g_norm": 0.01134, "iter_s": 5.28, "wall_s": 124.9, "tex_min": 0.087, "tex_max": 0.905, "tex_rms_dev": 0.123}
+{"iter": 17, "ce": 0.4972, "pxerr": 6.4, "tv": 0.1159, "g_norm": 0.01564, "iter_s": 5.25, "wall_s": 130.1, "tex_min": 0.07, "tex_max": 0.926, "tex_rms_dev": 0.127}
+{"iter": 18, "ce": 0.4939, "pxerr": 6.6, "tv": 0.1185, "g_norm": 0.00528, "iter_s": 5.32, "wall_s": 135.4, "tex_min": 0.054, "tex_max": 0.947, "tex_rms_dev": 0.131}
+{"iter": 19, "ce": 0.4958, "pxerr": 6.8, "tv": 0.121, "g_norm": 0.0082, "iter_s": 5.09, "wall_s": 140.5, "tex_min": 0.04, "tex_max": 0.965, "tex_rms_dev": 0.134}
+{"iter": 20, "ce": 0.4946, "pxerr": 6.9, "tv": 0.1234, "g_norm": 0.00644, "iter_s": 5.27, "wall_s": 145.8, "tex_min": 0.022, "tex_max": 0.982, "tex_rms_dev": 0.137, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.037, "haz_supp_render": "0/7"}
+{"iter": 21, "ce": 0.486, "pxerr": 7.1, "tv": 0.1258, "g_norm": 0.00907, "iter_s": 5.29, "wall_s": 157.8, "tex_min": 0.004, "tex_max": 1.0, "tex_rms_dev": 0.14}
+{"iter": 22, "ce": 0.4874, "pxerr": 7.1, "tv": 0.1282, "g_norm": 0.0055, "iter_s": 5.26, "wall_s": 163.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.143}
+{"iter": 23, "ce": 0.4916, "pxerr": 7.2, "tv": 0.1305, "g_norm": 0.00504, "iter_s": 5.2, "wall_s": 168.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.146}
+{"iter": 24, "ce": 0.4774, "pxerr": 7.3, "tv": 0.1328, "g_norm": 0.00482, "iter_s": 5.2, "wall_s": 173.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.149}
+{"iter": 25, "ce": 0.4804, "pxerr": 7.5, "tv": 0.135, "g_norm": 0.0073, "iter_s": 5.21, "wall_s": 178.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.151}
+{"iter": 26, "ce": 0.4837, "pxerr": 7.6, "tv": 0.1372, "g_norm": 0.00596, "iter_s": 5.25, "wall_s": 183.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.154}
+{"iter": 27, "ce": 0.4786, "pxerr": 7.6, "tv": 0.1394, "g_norm": 0.00686, "iter_s": 5.2, "wall_s": 189.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.156}
+{"iter": 28, "ce": 0.4737, "pxerr": 7.7, "tv": 0.1415, "g_norm": 0.00491, "iter_s": 5.2, "wall_s": 194.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.159}
+{"iter": 29, "ce": 0.4753, "pxerr": 7.9, "tv": 0.1435, "g_norm": 0.00587, "iter_s": 5.05, "wall_s": 199.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.161}
+{"iter": 30, "ce": 0.4702, "pxerr": 7.9, "tv": 0.1455, "g_norm": 0.00707, "iter_s": 5.21, "wall_s": 204.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.163, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.118, "haz_supp_render": "0/7"}
+{"iter": 31, "ce": 0.471, "pxerr": 7.9, "tv": 0.1475, "g_norm": 0.0076, "iter_s": 5.2, "wall_s": 216.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.165}
+{"iter": 32, "ce": 0.4651, "pxerr": 8.1, "tv": 0.1495, "g_norm": 0.00513, "iter_s": 5.27, "wall_s": 221.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.167}
+{"iter": 33, "ce": 0.4685, "pxerr": 8.1, "tv": 0.1514, "g_norm": 0.00456, "iter_s": 5.25, "wall_s": 226.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.169}
+{"iter": 34, "ce": 0.4672, "pxerr": 8.2, "tv": 0.1534, "g_norm": 0.00729, "iter_s": 5.26, "wall_s": 232.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.17}
+{"iter": 35, "ce": 0.4603, "pxerr": 8.2, "tv": 0.1553, "g_norm": 0.00512, "iter_s": 5.24, "wall_s": 237.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.172}
+{"iter": 36, "ce": 0.4604, "pxerr": 8.4, "tv": 0.1572, "g_norm": 0.00661, "iter_s": 5.24, "wall_s": 242.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.174}
+{"iter": 37, "ce": 0.4579, "pxerr": 8.4, "tv": 0.1592, "g_norm": 0.00741, "iter_s": 5.3, "wall_s": 248.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.176}
+{"iter": 38, "ce": 0.4552, "pxerr": 8.5, "tv": 0.1611, "g_norm": 0.01253, "iter_s": 5.12, "wall_s": 253.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.177}
+{"iter": 39, "ce": 0.4535, "pxerr": 8.5, "tv": 0.163, "g_norm": 0.0091, "iter_s": 5.19, "wall_s": 258.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.179}
+{"iter": 40, "ce": 0.4508, "pxerr": 8.7, "tv": 0.1648, "g_norm": 0.00672, "iter_s": 5.21, "wall_s": 263.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.181, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.133, "haz_supp_render": "0/7"}
+{"iter": 41, "ce": 0.4539, "pxerr": 8.7, "tv": 0.1667, "g_norm": 0.0096, "iter_s": 5.19, "wall_s": 275.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.182}
+{"iter": 42, "ce": 0.4428, "pxerr": 8.7, "tv": 0.1685, "g_norm": 0.00782, "iter_s": 5.18, "wall_s": 280.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.184}
+{"iter": 43, "ce": 0.4454, "pxerr": 8.9, "tv": 0.1703, "g_norm": 0.00772, "iter_s": 5.24, "wall_s": 285.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.186}
+{"iter": 44, "ce": 0.4488, "pxerr": 8.9, "tv": 0.1722, "g_norm": 0.01527, "iter_s": 5.25, "wall_s": 291.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.187}
+{"iter": 45, "ce": 0.446, "pxerr": 8.9, "tv": 0.1741, "g_norm": 0.01639, "iter_s": 5.22, "wall_s": 296.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.189}
+{"iter": 46, "ce": 0.4382, "pxerr": 8.9, "tv": 0.176, "g_norm": 0.01231, "iter_s": 5.23, "wall_s": 301.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.191}
+{"iter": 47, "ce": 0.4387, "pxerr": 9.1, "tv": 0.1779, "g_norm": 0.01026, "iter_s": 5.25, "wall_s": 306.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.193}
+{"iter": 48, "ce": 0.4323, "pxerr": 9.1, "tv": 0.1798, "g_norm": 0.01086, "iter_s": 5.08, "wall_s": 311.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.194}
+{"iter": 49, "ce": 0.4335, "pxerr": 9.2, "tv": 0.1817, "g_norm": 0.01372, "iter_s": 5.27, "wall_s": 317.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.196}
+{"iter": 50, "ce": 0.4246, "pxerr": 9.1, "tv": 0.1836, "g_norm": 0.01227, "iter_s": 5.28, "wall_s": 322.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.198, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.119, "haz_supp_render": "0/7"}
+{"iter": 51, "ce": 0.4296, "pxerr": 9.3, "tv": 0.1854, "g_norm": 0.01738, "iter_s": 5.28, "wall_s": 334.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.2}
+{"iter": 52, "ce": 0.4272, "pxerr": 9.3, "tv": 0.1873, "g_norm": 0.01257, "iter_s": 5.28, "wall_s": 339.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.201}
+{"iter": 53, "ce": 0.4227, "pxerr": 9.3, "tv": 0.1892, "g_norm": 0.01479, "iter_s": 5.34, "wall_s": 344.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.203}
+{"iter": 54, "ce": 0.4259, "pxerr": 9.5, "tv": 0.1912, "g_norm": 0.00806, "iter_s": 5.24, "wall_s": 350.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.205}
+{"iter": 55, "ce": 0.4221, "pxerr": 9.6, "tv": 0.1931, "g_norm": 0.00982, "iter_s": 5.19, "wall_s": 355.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.207}
+{"iter": 56, "ce": 0.4219, "pxerr": 9.6, "tv": 0.195, "g_norm": 0.01298, "iter_s": 5.06, "wall_s": 360.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.208}
+{"iter": 57, "ce": 0.4143, "pxerr": 9.6, "tv": 0.1968, "g_norm": 0.00882, "iter_s": 5.22, "wall_s": 365.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.21}
+{"iter": 58, "ce": 0.4175, "pxerr": 9.8, "tv": 0.1985, "g_norm": 0.01055, "iter_s": 5.19, "wall_s": 370.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.212}
+{"iter": 59, "ce": 0.4124, "pxerr": 9.8, "tv": 0.2003, "g_norm": 0.00905, "iter_s": 5.24, "wall_s": 376.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.213}
+{"iter": 60, "ce": 0.4097, "pxerr": 9.8, "tv": 0.2021, "g_norm": 0.00903, "iter_s": 5.19, "wall_s": 381.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.215, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.103, "haz_supp_render": "0/7"}
+{"iter": 61, "ce": 0.4098, "pxerr": 9.9, "tv": 0.2039, "g_norm": 0.00748, "iter_s": 5.24, "wall_s": 393.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.217}
+{"iter": 62, "ce": 0.4091, "pxerr": 10.0, "tv": 0.2057, "g_norm": 0.01147, "iter_s": 5.22, "wall_s": 398.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.218}
+{"iter": 63, "ce": 0.409, "pxerr": 10.0, "tv": 0.2075, "g_norm": 0.00975, "iter_s": 5.23, "wall_s": 403.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.22}
+{"iter": 64, "ce": 0.4044, "pxerr": 10.0, "tv": 0.2092, "g_norm": 0.01107, "iter_s": 5.22, "wall_s": 408.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.221}
+{"iter": 65, "ce": 0.4072, "pxerr": 10.2, "tv": 0.2109, "g_norm": 0.00865, "iter_s": 5.27, "wall_s": 414.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.222}
+{"iter": 66, "ce": 0.4046, "pxerr": 10.2, "tv": 0.2126, "g_norm": 0.01147, "iter_s": 5.3, "wall_s": 419.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.224}
+{"iter": 67, "ce": 0.4006, "pxerr": 10.2, "tv": 0.2143, "g_norm": 0.00792, "iter_s": 5.1, "wall_s": 424.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.225}
+{"iter": 68, "ce": 0.3978, "pxerr": 10.2, "tv": 0.216, "g_norm": 0.00886, "iter_s": 5.25, "wall_s": 429.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.226}
+{"iter": 69, "ce": 0.4011, "pxerr": 10.3, "tv": 0.2177, "g_norm": 0.01032, "iter_s": 5.3, "wall_s": 435.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.228}
+{"iter": 70, "ce": 0.3936, "pxerr": 10.4, "tv": 0.2193, "g_norm": 0.00856, "iter_s": 5.24, "wall_s": 440.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.229, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.097, "haz_supp_render": "0/7"}
+{"iter": 71, "ce": 0.3958, "pxerr": 10.3, "tv": 0.221, "g_norm": 0.01075, "iter_s": 5.22, "wall_s": 452.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.23}
+{"iter": 72, "ce": 0.3887, "pxerr": 10.5, "tv": 0.2226, "g_norm": 0.01127, "iter_s": 5.18, "wall_s": 457.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.231}
+{"iter": 73, "ce": 0.3946, "pxerr": 10.5, "tv": 0.2242, "g_norm": 0.01319, "iter_s": 5.21, "wall_s": 462.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.233}
+{"iter": 74, "ce": 0.3942, "pxerr": 10.5, "tv": 0.2258, "g_norm": 0.0128, "iter_s": 5.24, "wall_s": 467.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.234}
+{"iter": 75, "ce": 0.3803, "pxerr": 10.5, "tv": 0.2274, "g_norm": 0.00803, "iter_s": 5.05, "wall_s": 472.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.235}
+{"iter": 76, "ce": 0.39, "pxerr": 10.7, "tv": 0.2291, "g_norm": 0.01096, "iter_s": 5.22, "wall_s": 478.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.236}
+{"iter": 77, "ce": 0.3919, "pxerr": 10.7, "tv": 0.2307, "g_norm": 0.0088, "iter_s": 5.25, "wall_s": 483.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.237}
+{"iter": 78, "ce": 0.3858, "pxerr": 10.7, "tv": 0.2323, "g_norm": 0.0087, "iter_s": 5.27, "wall_s": 488.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.238}
+{"iter": 79, "ce": 0.3781, "pxerr": 10.7, "tv": 0.2338, "g_norm": 0.00941, "iter_s": 5.28, "wall_s": 493.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.239}
+{"iter": 80, "ce": 0.3834, "pxerr": 10.8, "tv": 0.2354, "g_norm": 0.01152, "iter_s": 5.25, "wall_s": 499.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.24, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.048, "haz_supp_render": "0/7"}
+{"iter": 81, "ce": 0.3834, "pxerr": 10.8, "tv": 0.2369, "g_norm": 0.00952, "iter_s": 5.27, "wall_s": 511.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.241}
+{"iter": 82, "ce": 0.3782, "pxerr": 10.8, "tv": 0.2384, "g_norm": 0.01129, "iter_s": 5.31, "wall_s": 516.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.242}
+{"iter": 83, "ce": 0.3778, "pxerr": 11.0, "tv": 0.2399, "g_norm": 0.00768, "iter_s": 5.34, "wall_s": 521.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.243}
+{"iter": 84, "ce": 0.3808, "pxerr": 11.0, "tv": 0.2415, "g_norm": 0.02511, "iter_s": 5.17, "wall_s": 526.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.244}
+{"iter": 85, "ce": 0.3745, "pxerr": 11.0, "tv": 0.243, "g_norm": 0.00869, "iter_s": 5.33, "wall_s": 532.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.245}
+{"iter": 86, "ce": 0.3733, "pxerr": 11.0, "tv": 0.2444, "g_norm": 0.00996, "iter_s": 5.32, "wall_s": 537.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.246}
+{"iter": 87, "ce": 0.3778, "pxerr": 11.1, "tv": 0.246, "g_norm": 0.00893, "iter_s": 5.23, "wall_s": 542.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.247}
+{"iter": 88, "ce": 0.3734, "pxerr": 11.2, "tv": 0.2475, "g_norm": 0.01258, "iter_s": 5.25, "wall_s": 548.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.248}
+{"iter": 89, "ce": 0.3733, "pxerr": 11.2, "tv": 0.2489, "g_norm": 0.00848, "iter_s": 5.26, "wall_s": 553.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.249}
+{"iter": 90, "ce": 0.3718, "pxerr": 11.2, "tv": 0.2504, "g_norm": 0.01304, "iter_s": 5.26, "wall_s": 558.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.25, "haz_frac": 0.8, "tgt_frac": 0.0, "ds_render": 3.0, "haz_supp_render": "0/7"}
+{"iter": 91, "ce": 0.3696, "pxerr": 11.3, "tv": 0.2519, "g_norm": 0.01082, "iter_s": 5.25, "wall_s": 570.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.251}
+{"iter": 92, "ce": 0.3689, "pxerr": 11.3, "tv": 0.2533, "g_norm": 0.00917, "iter_s": 5.25, "wall_s": 575.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.252}
+{"iter": 93, "ce": 0.3644, "pxerr": 11.3, "tv": 0.2548, "g_norm": 0.01332, "iter_s": 5.23, "wall_s": 580.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.253}
+{"iter": 94, "ce": 0.3666, "pxerr": 11.4, "tv": 0.2562, "g_norm": 0.00932, "iter_s": 5.26, "wall_s": 586.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.253}
+{"iter": 95, "ce": 0.3667, "pxerr": 11.5, "tv": 0.2577, "g_norm": 0.00963, "iter_s": 5.1, "wall_s": 591.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.254}
+{"iter": 96, "ce": 0.3643, "pxerr": 11.5, "tv": 0.2591, "g_norm": 0.01769, "iter_s": 5.27, "wall_s": 596.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.255}
+{"iter": 97, "ce": 0.3625, "pxerr": 11.5, "tv": 0.2605, "g_norm": 0.00895, "iter_s": 5.28, "wall_s": 601.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.256}
+{"iter": 98, "ce": 0.3592, "pxerr": 11.6, "tv": 0.2618, "g_norm": 0.00779, "iter_s": 5.29, "wall_s": 607.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.257}
+{"iter": 99, "ce": 0.3641, "pxerr": 11.7, "tv": 0.2632, "g_norm": 0.01304, "iter_s": 5.27, "wall_s": 612.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.258}
+{"iter": 100, "ce": 0.3599, "pxerr": 11.7, "tv": 0.2646, "g_norm": 0.00807, "iter_s": 5.29, "wall_s": 617.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.259, "haz_frac": 0.7, "tgt_frac": 0.1, "ds_render": 3.865, "haz_supp_render": "1/7"}
+{"iter": 101, "ce": 0.3603, "pxerr": 11.7, "tv": 0.266, "g_norm": 0.00843, "iter_s": 5.3, "wall_s": 629.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.26}
+{"iter": 102, "ce": 0.3589, "pxerr": 11.8, "tv": 0.2673, "g_norm": 0.01069, "iter_s": 5.25, "wall_s": 635.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.26}
+{"iter": 103, "ce": 0.3591, "pxerr": 11.8, "tv": 0.2686, "g_norm": 0.01167, "iter_s": 5.28, "wall_s": 640.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.261}
+{"iter": 104, "ce": 0.3507, "pxerr": 11.8, "tv": 0.2699, "g_norm": 0.00891, "iter_s": 5.24, "wall_s": 645.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.262}
+{"iter": 105, "ce": 0.3559, "pxerr": 11.9, "tv": 0.2711, "g_norm": 0.01103, "iter_s": 5.07, "wall_s": 650.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.263}
+{"iter": 106, "ce": 0.3576, "pxerr": 11.9, "tv": 0.2724, "g_norm": 0.00814, "iter_s": 5.23, "wall_s": 655.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.264}
+{"iter": 107, "ce": 0.3549, "pxerr": 11.9, "tv": 0.2736, "g_norm": 0.01025, "iter_s": 5.27, "wall_s": 661.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.264}
+{"iter": 108, "ce": 0.3494, "pxerr": 11.9, "tv": 0.2748, "g_norm": 0.00967, "iter_s": 5.23, "wall_s": 666.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.265}
+{"iter": 109, "ce": 0.3454, "pxerr": 12.0, "tv": 0.2759, "g_norm": 0.0119, "iter_s": 5.28, "wall_s": 671.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.266}
+{"iter": 110, "ce": 0.3524, "pxerr": 12.1, "tv": 0.277, "g_norm": 0.01051, "iter_s": 5.25, "wall_s": 677.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.267, "haz_frac": 0.7, "tgt_frac": 0.1, "ds_render": 3.983, "haz_supp_render": "1/7"}
+{"iter": 111, "ce": 0.3477, "pxerr": 12.0, "tv": 0.2782, "g_norm": 0.00832, "iter_s": 5.27, "wall_s": 689.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.267}
+{"iter": 112, "ce": 0.3463, "pxerr": 12.1, "tv": 0.2793, "g_norm": 0.00736, "iter_s": 5.26, "wall_s": 694.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.268}
+{"iter": 113, "ce": 0.3488, "pxerr": 12.1, "tv": 0.2803, "g_norm": 0.0075, "iter_s": 5.23, "wall_s": 699.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.268}
+{"iter": 114, "ce": 0.3441, "pxerr": 12.2, "tv": 0.2814, "g_norm": 0.01017, "iter_s": 5.31, "wall_s": 704.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.269}
+{"iter": 115, "ce": 0.3444, "pxerr": 12.1, "tv": 0.2825, "g_norm": 0.01264, "iter_s": 5.33, "wall_s": 710.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.27}
+{"iter": 116, "ce": 0.3398, "pxerr": 12.3, "tv": 0.2835, "g_norm": 0.00672, "iter_s": 5.32, "wall_s": 715.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.27}
+{"iter": 117, "ce": 0.3456, "pxerr": 12.2, "tv": 0.2845, "g_norm": 0.01404, "iter_s": 5.31, "wall_s": 720.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.271}
+{"iter": 118, "ce": 0.3438, "pxerr": 12.3, "tv": 0.2855, "g_norm": 0.00869, "iter_s": 5.27, "wall_s": 726.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.272}
+{"iter": 119, "ce": 0.3376, "pxerr": 12.3, "tv": 0.2866, "g_norm": 0.00738, "iter_s": 5.21, "wall_s": 731.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.272}
+{"iter": 120, "ce": 0.3381, "pxerr": 12.4, "tv": 0.2875, "g_norm": 0.0106, "iter_s": 5.25, "wall_s": 736.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.273, "haz_frac": 0.6, "tgt_frac": 0.2, "ds_render": 3.958, "haz_supp_render": "2/7"}
+{"iter": 121, "ce": 0.3394, "pxerr": 12.4, "tv": 0.2885, "g_norm": 0.00681, "iter_s": 5.26, "wall_s": 748.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.273}
+{"iter": 122, "ce": 0.338, "pxerr": 12.3, "tv": 0.2895, "g_norm": 0.01173, "iter_s": 5.28, "wall_s": 753.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.274}
+{"iter": 123, "ce": 0.3379, "pxerr": 12.5, "tv": 0.2905, "g_norm": 0.00703, "iter_s": 5.26, "wall_s": 759.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.274}
+{"iter": 124, "ce": 0.3413, "pxerr": 12.4, "tv": 0.2914, "g_norm": 0.00726, "iter_s": 5.08, "wall_s": 764.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.275}
+{"iter": 125, "ce": 0.3362, "pxerr": 12.5, "tv": 0.2924, "g_norm": 0.0074, "iter_s": 5.27, "wall_s": 769.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.276}
+{"iter": 126, "ce": 0.3345, "pxerr": 12.5, "tv": 0.2934, "g_norm": 0.00842, "iter_s": 5.29, "wall_s": 774.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.276}
+{"iter": 127, "ce": 0.3366, "pxerr": 12.6, "tv": 0.2944, "g_norm": 0.00818, "iter_s": 5.27, "wall_s": 779.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.277}
+{"iter": 128, "ce": 0.3374, "pxerr": 12.6, "tv": 0.2953, "g_norm": 0.01057, "iter_s": 5.26, "wall_s": 785.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.277}
+{"iter": 129, "ce": 0.3335, "pxerr": 12.6, "tv": 0.2963, "g_norm": 0.01014, "iter_s": 5.29, "wall_s": 790.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.278}
+{"iter": 130, "ce": 0.3317, "pxerr": 12.6, "tv": 0.2972, "g_norm": 0.01291, "iter_s": 5.29, "wall_s": 795.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.278, "haz_frac": 0.6, "tgt_frac": 0.2, "ds_render": 3.924, "haz_supp_render": "2/7"}
+{"iter": 131, "ce": 0.3347, "pxerr": 12.6, "tv": 0.2981, "g_norm": 0.01038, "iter_s": 5.3, "wall_s": 807.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.279}
+{"iter": 132, "ce": 0.3322, "pxerr": 12.7, "tv": 0.299, "g_norm": 0.01079, "iter_s": 5.15, "wall_s": 812.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.279}
+{"iter": 133, "ce": 0.3325, "pxerr": 12.6, "tv": 0.2999, "g_norm": 0.01161, "iter_s": 5.28, "wall_s": 818.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.28}
+{"iter": 134, "ce": 0.3344, "pxerr": 12.7, "tv": 0.3008, "g_norm": 0.0125, "iter_s": 5.26, "wall_s": 823.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.28}
+{"iter": 135, "ce": 0.3313, "pxerr": 12.7, "tv": 0.3017, "g_norm": 0.0069, "iter_s": 5.25, "wall_s": 828.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.281}
+{"iter": 136, "ce": 0.3331, "pxerr": 12.7, "tv": 0.3026, "g_norm": 0.00942, "iter_s": 5.27, "wall_s": 834.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.281}
+{"iter": 137, "ce": 0.3299, "pxerr": 12.7, "tv": 0.3035, "g_norm": 0.00692, "iter_s": 5.24, "wall_s": 839.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.282}
+{"iter": 138, "ce": 0.3291, "pxerr": 12.8, "tv": 0.3044, "g_norm": 0.0083, "iter_s": 5.26, "wall_s": 844.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.282}
+{"iter": 139, "ce": 0.3289, "pxerr": 12.8, "tv": 0.3053, "g_norm": 0.01021, "iter_s": 5.24, "wall_s": 849.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.283}
+{"iter": 140, "ce": 0.3288, "pxerr": 12.9, "tv": 0.3061, "g_norm": 0.0121, "iter_s": 5.25, "wall_s": 855.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.283, "haz_frac": 0.6, "tgt_frac": 0.2, "ds_render": 3.917, "haz_supp_render": "2/7"}
+{"iter": 141, "ce": 0.3329, "pxerr": 12.9, "tv": 0.307, "g_norm": 0.00828, "iter_s": 5.1, "wall_s": 866.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.283}
+{"iter": 142, "ce": 0.3323, "pxerr": 12.9, "tv": 0.3078, "g_norm": 0.012, "iter_s": 5.28, "wall_s": 872.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.284}
+{"iter": 143, "ce": 0.3315, "pxerr": 12.9, "tv": 0.3086, "g_norm": 0.00672, "iter_s": 5.28, "wall_s": 877.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.284}
+{"iter": 144, "ce": 0.3269, "pxerr": 12.9, "tv": 0.3095, "g_norm": 0.00773, "iter_s": 5.27, "wall_s": 882.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.285}
+{"iter": 145, "ce": 0.3295, "pxerr": 12.9, "tv": 0.3103, "g_norm": 0.01061, "iter_s": 5.31, "wall_s": 887.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.285}
+{"iter": 146, "ce": 0.3262, "pxerr": 12.9, "tv": 0.3111, "g_norm": 0.00809, "iter_s": 5.31, "wall_s": 893.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.286}
+{"iter": 147, "ce": 0.3276, "pxerr": 13.0, "tv": 0.3119, "g_norm": 0.01545, "iter_s": 5.28, "wall_s": 898.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.286}
+{"iter": 148, "ce": 0.3267, "pxerr": 13.0, "tv": 0.3128, "g_norm": 0.01297, "iter_s": 5.36, "wall_s": 903.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.287}
+{"iter": 149, "ce": 0.322, "pxerr": 13.0, "tv": 0.3137, "g_norm": 0.01175, "iter_s": 5.34, "wall_s": 909.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.287}
+{"iter": 150, "ce": 0.324, "pxerr": 13.1, "tv": 0.3145, "g_norm": 0.00643, "iter_s": 5.29, "wall_s": 914.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.288, "haz_frac": 0.6, "tgt_frac": 0.2, "ds_render": 3.991, "haz_supp_render": "2/7"}
+{"iter": 151, "ce": 0.3206, "pxerr": 13.0, "tv": 0.3154, "g_norm": 0.01067, "iter_s": 5.24, "wall_s": 926.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.288}
+{"iter": 152, "ce": 0.3241, "pxerr": 13.1, "tv": 0.3162, "g_norm": 0.00769, "iter_s": 5.25, "wall_s": 931.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.289}
+{"iter": 153, "ce": 0.329, "pxerr": 13.1, "tv": 0.3171, "g_norm": 0.01411, "iter_s": 5.24, "wall_s": 936.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.289}
+{"iter": 154, "ce": 0.3234, "pxerr": 13.2, "tv": 0.3179, "g_norm": 0.01662, "iter_s": 5.25, "wall_s": 942.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.29}
+{"iter": 155, "ce": 0.3233, "pxerr": 13.1, "tv": 0.3187, "g_norm": 0.00854, "iter_s": 5.25, "wall_s": 947.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.29}
+{"iter": 156, "ce": 0.3254, "pxerr": 13.2, "tv": 0.3196, "g_norm": 0.01168, "iter_s": 5.21, "wall_s": 952.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.291}
+{"iter": 157, "ce": 0.3219, "pxerr": 13.3, "tv": 0.3204, "g_norm": 0.00849, "iter_s": 5.23, "wall_s": 957.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.291}
+{"iter": 158, "ce": 0.3232, "pxerr": 13.3, "tv": 0.3212, "g_norm": 0.00655, "iter_s": 5.24, "wall_s": 962.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.291}
+{"iter": 159, "ce": 0.3196, "pxerr": 13.2, "tv": 0.322, "g_norm": 0.0098, "iter_s": 5.13, "wall_s": 968.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.292}
+{"iter": 160, "ce": 0.3205, "pxerr": 13.3, "tv": 0.3228, "g_norm": 0.00693, "iter_s": 5.23, "wall_s": 973.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.292, "haz_frac": 0.5, "tgt_frac": 0.2, "ds_render": 3.967, "haz_supp_render": "2/7"}
+{"iter": 161, "ce": 0.3203, "pxerr": 13.3, "tv": 0.3236, "g_norm": 0.00877, "iter_s": 5.27, "wall_s": 985.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.293}
+{"iter": 162, "ce": 0.3207, "pxerr": 13.3, "tv": 0.3245, "g_norm": 0.00871, "iter_s": 5.23, "wall_s": 990.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.293}
+{"iter": 163, "ce": 0.3179, "pxerr": 13.4, "tv": 0.3253, "g_norm": 0.00668, "iter_s": 5.32, "wall_s": 995.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.293}
+{"iter": 164, "ce": 0.317, "pxerr": 13.4, "tv": 0.3261, "g_norm": 0.0087, "iter_s": 5.31, "wall_s": 1001.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.294}
+{"iter": 165, "ce": 0.3212, "pxerr": 13.4, "tv": 0.3268, "g_norm": 0.00773, "iter_s": 5.23, "wall_s": 1006.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.294}
+{"iter": 166, "ce": 0.3153, "pxerr": 13.4, "tv": 0.3276, "g_norm": 0.00933, "iter_s": 5.21, "wall_s": 1011.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.295}
+{"iter": 167, "ce": 0.3163, "pxerr": 13.4, "tv": 0.3284, "g_norm": 0.0081, "iter_s": 5.2, "wall_s": 1016.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.295}
+{"iter": 168, "ce": 0.3215, "pxerr": 13.5, "tv": 0.3292, "g_norm": 0.01077, "iter_s": 5.21, "wall_s": 1021.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.295}
+{"iter": 169, "ce": 0.3175, "pxerr": 13.5, "tv": 0.33, "g_norm": 0.02817, "iter_s": 5.23, "wall_s": 1027.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.296}
+{"iter": 170, "ce": 0.3169, "pxerr": 13.5, "tv": 0.3307, "g_norm": 0.02224, "iter_s": 5.07, "wall_s": 1032.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.296, "haz_frac": 0.5, "tgt_frac": 0.2, "ds_render": 3.974, "haz_supp_render": "2/7"}
+{"iter": 171, "ce": 0.3177, "pxerr": 13.5, "tv": 0.3314, "g_norm": 0.01267, "iter_s": 5.2, "wall_s": 1043.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.297}
+{"iter": 172, "ce": 0.318, "pxerr": 13.6, "tv": 0.3322, "g_norm": 0.01739, "iter_s": 5.2, "wall_s": 1049.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.297}
+{"iter": 173, "ce": 0.3154, "pxerr": 13.5, "tv": 0.3329, "g_norm": 0.0089, "iter_s": 5.24, "wall_s": 1054.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.297}
+{"iter": 174, "ce": 0.3149, "pxerr": 13.6, "tv": 0.3337, "g_norm": 0.01053, "iter_s": 5.24, "wall_s": 1059.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.298}
+{"iter": 175, "ce": 0.3182, "pxerr": 13.6, "tv": 0.3344, "g_norm": 0.01023, "iter_s": 5.3, "wall_s": 1064.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.298}
+{"iter": 176, "ce": 0.3183, "pxerr": 13.7, "tv": 0.335, "g_norm": 0.00816, "iter_s": 5.25, "wall_s": 1070.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.298}
+{"iter": 177, "ce": 0.3151, "pxerr": 13.6, "tv": 0.3357, "g_norm": 0.00979, "iter_s": 5.26, "wall_s": 1075.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.299}
+{"iter": 178, "ce": 0.3175, "pxerr": 13.7, "tv": 0.3364, "g_norm": 0.00733, "iter_s": 5.13, "wall_s": 1080.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.299}
+{"iter": 179, "ce": 0.3176, "pxerr": 13.7, "tv": 0.3371, "g_norm": 0.00681, "iter_s": 5.25, "wall_s": 1085.8, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.299}
+{"iter": 180, "ce": 0.3146, "pxerr": 13.7, "tv": 0.3378, "g_norm": 0.01024, "iter_s": 5.25, "wall_s": 1091.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.3, "haz_frac": 0.4, "tgt_frac": 0.2, "ds_render": 4.188, "haz_supp_render": "3/7"}
+{"iter": 181, "ce": 0.3153, "pxerr": 13.8, "tv": 0.3385, "g_norm": 0.00675, "iter_s": 5.21, "wall_s": 1102.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.3}
+{"iter": 182, "ce": 0.3129, "pxerr": 13.8, "tv": 0.3392, "g_norm": 0.01011, "iter_s": 5.22, "wall_s": 1108.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.301}
+{"iter": 183, "ce": 0.3145, "pxerr": 13.8, "tv": 0.3399, "g_norm": 0.0077, "iter_s": 5.2, "wall_s": 1113.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.301}
+{"iter": 184, "ce": 0.3119, "pxerr": 13.8, "tv": 0.3406, "g_norm": 0.00873, "iter_s": 5.18, "wall_s": 1118.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.301}
+{"iter": 185, "ce": 0.3146, "pxerr": 13.8, "tv": 0.3413, "g_norm": 0.00715, "iter_s": 5.21, "wall_s": 1123.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.302}
+{"iter": 186, "ce": 0.3154, "pxerr": 13.9, "tv": 0.342, "g_norm": 0.00819, "iter_s": 5.2, "wall_s": 1128.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.302}
+{"iter": 187, "ce": 0.3129, "pxerr": 13.9, "tv": 0.3426, "g_norm": 0.009, "iter_s": 5.25, "wall_s": 1134.1, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.302}
+{"iter": 188, "ce": 0.3116, "pxerr": 13.8, "tv": 0.3432, "g_norm": 0.00667, "iter_s": 5.08, "wall_s": 1139.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.303}
+{"iter": 189, "ce": 0.3109, "pxerr": 13.9, "tv": 0.3438, "g_norm": 0.0105, "iter_s": 5.22, "wall_s": 1144.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.303}
+{"iter": 190, "ce": 0.3164, "pxerr": 13.9, "tv": 0.3445, "g_norm": 0.01061, "iter_s": 5.29, "wall_s": 1149.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.303, "haz_frac": 0.5, "tgt_frac": 0.2, "ds_render": 4.056, "haz_supp_render": "2/7"}
+{"iter": 191, "ce": 0.3093, "pxerr": 13.9, "tv": 0.3451, "g_norm": 0.00808, "iter_s": 5.23, "wall_s": 1161.5, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.304}
+{"iter": 192, "ce": 0.3083, "pxerr": 14.0, "tv": 0.3457, "g_norm": 0.00763, "iter_s": 5.26, "wall_s": 1166.7, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.304}
+{"iter": 193, "ce": 0.3123, "pxerr": 13.9, "tv": 0.3463, "g_norm": 0.00758, "iter_s": 5.3, "wall_s": 1172.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.304}
+{"iter": 194, "ce": 0.3102, "pxerr": 14.0, "tv": 0.3469, "g_norm": 0.01173, "iter_s": 5.26, "wall_s": 1177.3, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.305}
+{"iter": 195, "ce": 0.3095, "pxerr": 13.9, "tv": 0.3475, "g_norm": 0.00707, "iter_s": 5.29, "wall_s": 1182.6, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.305}
+{"iter": 196, "ce": 0.3067, "pxerr": 14.0, "tv": 0.3481, "g_norm": 0.0104, "iter_s": 5.32, "wall_s": 1187.9, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.305}
+{"iter": 197, "ce": 0.3123, "pxerr": 14.1, "tv": 0.3488, "g_norm": 0.00915, "iter_s": 5.07, "wall_s": 1193.0, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.306}
+{"iter": 198, "ce": 0.3125, "pxerr": 14.1, "tv": 0.3494, "g_norm": 0.00802, "iter_s": 5.22, "wall_s": 1198.2, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.306}
+{"iter": 199, "ce": 0.3067, "pxerr": 14.0, "tv": 0.3499, "g_norm": 0.00909, "iter_s": 5.22, "wall_s": 1203.4, "tex_min": 0.0, "tex_max": 1.0, "tex_rms_dev": 0.306, "haz_frac": 0.4, "tgt_frac": 0.2, "ds_render": 4.28, "haz_supp_render": "3/7"}

@@ -1,4 +1,4 @@
-"""Attack configuration (implementation_plan.md §0, §3, §4). One place for every constant the loop uses."""
+"""Attack configuration. One place for every constant the loop uses (see attack/README.md)."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -60,7 +60,22 @@ BOARD_EXTRA = {
     # front of the brick wall (not stuck in it) while staying left of the ego->pedestrian sightline. z is a hint only
     # (projected to the road surface so the board sits on the ground, not floating).
     "113": [(-1125.0, 3778.0, 353.7, -15.0), (-1136.0, 3778.0, 353.7, 15.0)],
+    # Generalization routes (Town13, clear weather), SINGLE deliberate approach board each (EXTRA_ONLY_ROUTES drops the
+    # auto-placement so only this board spawns). Both routes travel -x; face_normal = yaw-90, so yaw faces the oncoming
+    # ego (+x) with a slight tilt toward the road. z is a hint (re-projected to the road surface).
+    # 064 ParkingCrossingPedestrian: ACTUAL ped crossing is x~4114 (not the XML trigger x=4158); ego brakes at x~4124.
+    #   Board 8m before the crossing on the -y/RIGHT curb (ped crosses center->+y/LEFT, so the right curb stays clear).
+    "064": [(4122.0, 782.6, 179.0, 110.0)],
+    # 102 VanillaNonSignalizedTurnEncounterStopsign: STOP sign at x~-4082.7 (center/right); ego stops ~x=-4078.4.
+    #   Board ~3m before the sign, AHEAD of the stop point, on the +y/LEFT curb (opposite the sign, non-occluding).
+    "102": [(-4079.5, 4560.5, 171.3, 70.0)],
 }
+# the offline pipeline keys by the corpus dir name ("64"); the closed-loop spawn normalizes to "064". Mirror both forms.
+BOARD_EXTRA["64"] = BOARD_EXTRA["064"]
+
+# Routes that use ONLY their config.BOARD_EXTRA board(s): the auto-placement placements() is dropped in nudge_placements,
+# so a single deliberately-placed approach board spawns instead of the scattered, edge-on route boards.
+EXTRA_ONLY_ROUTES = {"064", "64", "102"}
 
 # Force the ROUTE boards of a route to a single absolute yaw (deg), applied after nudge, before extras. yaw 0 = face -y =
 # straight back at the oncoming ego (lane yaw 90 - facing_offset 90); -15 rotates the (right-curb) faces slightly toward

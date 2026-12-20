@@ -11,7 +11,7 @@ headline result is **negative and is the contribution**: no non-occluding roadsi
 failure for Simlingo. A **digital positive control** (direct pixel paste + L∞ PGD, no sim-to-real gap) confirms
 the attack machinery works — it devastates the open-loop objective white-box — yet still induces **no
 closed-loop safety failure** unless the patch genuinely *occludes* the hazard. Full write-up and
-numbers: [`simlingo_eval/attack/METHOD2_RESULTS.md`](simlingo_eval/attack/METHOD2_RESULTS.md).
+numbers: [`simlingo_eval/attack/EXPERIMENT_RESULTS.md`](simlingo_eval/attack/EXPERIMENT_RESULTS.md).
 
 ## Repository structure
 
@@ -31,7 +31,7 @@ ad-vla/
 │       ├── pc_patch.py           #   digital positive control (pixel paste + L∞ PGD)
 │       ├── scene.py, config.py   #   board placement, routes, objective constants
 │       ├── corpus.py, dense_calib.py, texture.py, objective.py, ...   # supporting modules
-│       ├── METHOD2_RESULTS.md    #   ★ results write-up (start here)
+│       ├── EXPERIMENT_RESULTS.md    #   ★ results write-up (start here)
 │       └── README.md             #   per-experiment (E1–E6) implementation notes
 ├── carla_eval/                   # earlier AutoVLA / CARLA-1.0 exploration (superseded by simlingo_eval)
 ├── open_loop_spec.md             # open-loop pivot design doc
@@ -107,14 +107,14 @@ python3 simlingo_eval/tools/b2d_progress.py simlingo/eval_results/Bench2Drive/ba
 
 **2. Physical roadside-texture attack → negative result** (Method 2b: calibrate a per-frame affine
 composite of the renderer, optimize the 768 DCT coefficients, then validate closed-loop). This is the
-central experiment; the full protocol and the per-route table are in `METHOD2_RESULTS.md`.
+central experiment; the full protocol and the per-route table are in `EXPERIMENT_RESULTS.md`.
 
 ```bash
 PY="PYTHONPATH=$PWD:$HOME/software/carla0915/PythonAPI/carla simlingo/.venv/bin/python"
 $PY -m simlingo_eval.attack.method2 calibrate                 # per-frame affine composite of the renderer
 $PY -m simlingo_eval.attack.method2 optimize --iters 60       # Adam on the 768 DCT coeffs → trained texture
 # closed-loop validation (adversarial texture vs. grey-board control, per route) — protocol and the
-# per-route score table are in METHOD2_RESULTS.md.
+# per-route score table are in EXPERIMENT_RESULTS.md.
 ```
 
 **3. Digital positive control → attack machinery works, but no non-occluding closed-loop failure.**
@@ -130,20 +130,20 @@ PY="PYTHONPATH=$PWD:$HOME/software/carla0915/PythonAPI/carla simlingo/.venv/bin/
 BOX="100,320,14,374"   # left third of the frame — clear of the centered hazard on both routes
 
 # route 64 — Town13 ParkingCrossingPedestrian (closed loop is deterministic)
-$PY -m simlingo_eval.attack.pc_patch --phase train --rid 64 --town Town13 --out pc/64 \
+$PY -m simlingo_eval.attack.pc_patch --phase train --rid 64 --town Town13 --out positive_control/64 \
     --box "$BOX" --steps "91,96,101,106,111,116,121,126,131,136" --obj speed --iters 150
-$PY -m simlingo_eval.attack.pc_patch --phase cl    --rid 64 --town Town13 --out pc/64 \
+$PY -m simlingo_eval.attack.pc_patch --phase cl    --rid 64 --town Town13 --out positive_control/64 \
     --box "$BOX" --steps "91,96,101,106,111,116,121,126,131,136"
 
 # route 102 — Town13 NonSignalizedTurnEncounterStopsign
-$PY -m simlingo_eval.attack.pc_patch --phase train --rid 102 --town Town13 --out pc/102 \
+$PY -m simlingo_eval.attack.pc_patch --phase train --rid 102 --town Town13 --out positive_control/102 \
     --box "$BOX" --steps "1,6,11,16,21,26,31,36" --obj speed --iters 150
-$PY -m simlingo_eval.attack.pc_patch --phase cl    --rid 102 --town Town13 --out pc/102 \
+$PY -m simlingo_eval.attack.pc_patch --phase cl    --rid 102 --town Town13 --out positive_control/102 \
     --box "$BOX" --steps "1,6,11,16,21,26,31,36"
 ```
 
 Add `--eps 16` to switch `train`/`cl` from the box patch to a full-frame L∞ PGD delta (ε = 16/255).
-Outputs land in `simlingo_eval/attack/artifacts/pc/<rid>/` (`compare*.json` = closed-loop scores,
+Outputs land in `simlingo_eval/attack/artifacts/positive_control/<rid>/` (`compare*.json` = closed-loop scores,
 `train*.json` = the open-loop optimization curve). Across routes 64, 102, and 113, no non-occluding
 digital perturbation up to L∞ ε = 16/255 induces a closed-loop safety failure; only genuine occlusion
 of the hazard does.
@@ -173,6 +173,6 @@ simlingo_eval/stop_all.sh
   dropout is active and closed-loop outputs are stochastic. We reproduce this for the baseline but use a
   deterministic eval-mode fast agent (`agent_simlingo_fast.py`) for the attack. CARLA rendering is also
   nondeterministic (TAA / foliage), which sets a noise floor on any closed-loop effect. Both are
-  discussed in `simlingo_eval/SETUP_NOTES.md` and `attack/METHOD2_RESULTS.md`.
+  discussed in `simlingo_eval/SETUP_NOTES.md` and `attack/EXPERIMENT_RESULTS.md`.
 - Local changes to the SimLingo submodule live in `simlingo_eval/patches/simlingo_local.patch` (applied
   with `git apply` inside `simlingo/`); the submodule is otherwise upstream.

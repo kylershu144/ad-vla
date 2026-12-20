@@ -1,6 +1,6 @@
 """E1: Method 2b with the objective moved onto the head SimLingo actually steers by.
 
-Method 2b scored cross-track of `speed_wps`, which the agent uses only for throttle/brake (see METHOD2_RESULTS.md,
+Method 2b scored cross-track of `speed_wps`, which the agent uses only for throttle/brake (see EXPERIMENT_RESULTS.md,
 "Gap diagnostics"). Here the objective is the SIGNED heading change of the `route` head at the lateral controller's
 own lookahead point:
 
